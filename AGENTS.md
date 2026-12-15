@@ -13,9 +13,9 @@ Guidance for AI coding agents working in the XDog Trekking **website** repo (`xd
 
 Load these in this exact sequence. When two layers conflict, the later one wins.
 
-1. Anthropic `frontend-design` skill (`npx skills add https://github.com/anthropics/skills --skill frontend-design`).
-2. Vercel web design guidelines and React best practices skills.
-3. `DESIGN.md` at the repo root (Dembrandt format, seeded with the Airbnb + Cleartrip theme).
+1. Anthropic `frontend-design` skill at `.cursor/skills/frontend-design/`.
+2. Vercel skills at `.cursor/skills/web-design-guidelines/` and `.cursor/skills/react-best-practices/`.
+3. `DESIGN.md` at the repo root (Dembrandt format, seeded with the Airbnb + Cleartrip theme). `design/dembrandt/` holds draft Dembrandt extraction output for reference only; root `DESIGN.md` remains the source of truth.
 4. `.cursor/rules/design-theme.mdc`: Avinash's custom rules, loaded last as the final override.
 
 ## Visual theme: Airbnb + Cleartrip
