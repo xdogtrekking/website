@@ -9,7 +9,7 @@ import { getStorage, type FirebaseStorage } from "firebase/storage";
  * the XDog website Firebase project pasted by Avinash.
  *
  * Firestore and Storage security rules and Firebase deploy config live in the
- * private xdogtrekking/admin repo (firebase/). See its FIREBASE_SETUP.md.
+ * private xdogtrekking/docs repo (firebase/). See its FIREBASE_SETUP.md.
  * This repo only consumes the public client config at runtime.
  */
 export const firebaseConfig = {

@@ -32,6 +32,6 @@ Walk-in sign-up: https://xdogtrekking.github.io/website/forms/new-customer/
 - `public/catalog.json` — lean catalog seed for later MiniSearch
 - `src/lib/firebase.ts` — public Firebase web client config (Auth / Firestore / Storage); override with `NEXT_PUBLIC_FIREBASE_*` if needed
 
-Firestore and Storage security rules and Firebase deploy config live in the private **xdogtrekking/admin** repo (`firebase/`). See its `FIREBASE_SETUP.md`. This repo only consumes the public client config at runtime.
+Firestore and Storage security rules and Firebase deploy config live in the private **xdogtrekking/docs** repo (`firebase/`). See its `FIREBASE_SETUP.md`. This repo only consumes the public client config at runtime.
 
-Walk-in form (`/forms/new-customer/`) uses Firebase phone OTP and writes `customers/{uid}` after verification. Enable Phone auth and authorized domains before testing on Pages (see admin `FIREBASE_SETUP.md`).
+Walk-in form (`/forms/new-customer/`) uses Firebase phone OTP and writes `customers/{uid}` after verification. Enable Phone auth and authorized domains before testing on Pages (see docs `firebase/FIREBASE_SETUP.md`).
