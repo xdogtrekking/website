@@ -46,6 +46,9 @@ jobs:
       - name: Build static export
         env:
           GITHUB_PAGES: "true"
+          # prebuild runs fetch:common-css again; the secret is not inherited from the step above.
+          DOCS_READ_TOKEN: ${{ secrets.DOCS_READ_TOKEN }}
+          DOCS_COMMIT: "b89a260d307a71ebf0c488668c683c716405d931"
         run: npm run build
 
       - name: Add .nojekyll
