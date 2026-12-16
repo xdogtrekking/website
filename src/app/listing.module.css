@@ -1,23 +1,42 @@
 .page {
-  padding-block: 2rem 1rem;
+  padding-block: 32px 16px;
 }
 
 .title {
-  font-size: 1.5rem;
+  /* page title — observed sizes; 24px not in extraction */
+  font-size: 22px;
   font-weight: 600;
-  margin-bottom: 0.5rem;
+  margin-bottom: 8px;
+}
+
+@media (min-width: 744px) {
+  .title {
+    font-size: 28px;
+  }
 }
 
 .lead {
   color: var(--text-gray);
+  font-size: 14px;
   max-width: 48ch;
-  margin-bottom: 1.5rem;
+  margin-bottom: 24px;
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 24px;
+}
+
+/* UNVERIFIED, proposed, pending Avinash's confirmation — PDP two-column split not observed on scrape */
+@media (min-width: 744px) {
+  .stack.product {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 32px;
+    max-width: var(--content-max);
+  }
 }
 
 .primary {
@@ -25,7 +44,7 @@
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  padding: 0 1.25rem;
+  padding: 0 24px;
   border-radius: var(--radius-md);
   background: var(--color-accent);
   color: var(--text-on-accent);
@@ -44,11 +63,11 @@
 }
 
 .product {
-  max-width: 720px;
+  max-width: var(--content-max);
 }
 
 .category {
-  margin-bottom: 0.25rem;
+  margin-bottom: 4px;
 }
 
 .frame,
@@ -60,6 +79,25 @@
 
 .frame {
   box-shadow: var(--shadow-card);
+}
+
+.thumbs {
+  display: flex;
+  gap: 8px;
+}
+
+.thumb {
+  /* UNVERIFIED, proposed, pending Avinash's confirmation — thumb pixel size not extracted; 1:1 + gap 8px are */
+  width: 64px;
+  flex: 0 0 auto;
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  background: var(--bg-card);
+}
+
+.thumb[data-selected="true"] {
+  border-width: 2px;
+  border-color: var(--border-focus);
 }
 
 .frame svg,

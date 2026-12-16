@@ -1,18 +1,25 @@
 .section {
-  padding: 2.5rem 0 0.5rem;
+  padding: 32px 0 8px;
 }
 
 .title {
-  font-size: 1.5rem;
+  font-size: 20px;
   font-weight: 600;
-  margin-bottom: 1.25rem;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 744px) {
+  .title {
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
 }
 
 .row {
   display: flex;
-  gap: 1.5rem;
+  gap: 24px;
   overflow-x: auto;
-  padding-bottom: 0.75rem;
+  padding-bottom: 12px;
   scroll-snap-type: x mandatory;
 }
 
@@ -22,14 +29,14 @@
   display: inline-flex;
   flex-direction: row;
   align-items: center;
-  gap: 0.65rem;
+  gap: 8px;
   min-height: 48px;
-  padding: 0.35rem 1rem 0.35rem 0.35rem;
+  padding: 4px 16px 4px 4px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-pill);
   background: var(--bg-card);
   color: var(--text-dark);
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: 500;
   transition:
     border-color var(--duration-quick) var(--ease-standard),

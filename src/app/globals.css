@@ -78,7 +78,7 @@ html {
 
 body {
   font-family: var(--font-family);
-  background: var(--bg-card);
+  background: var(--bg-main);
   color: var(--text-dark);
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;

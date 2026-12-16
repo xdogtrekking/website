@@ -1,11 +1,17 @@
-
 .hero {
-  padding: 2.5rem 0 1rem;
+  padding: 32px 0 16px;
 }
 
 @media (min-width: 744px) {
   .hero {
-    padding: 4rem 0 1.5rem;
+    padding: 48px 0 24px;
+  }
+}
+
+@media (min-width: 950px) {
+  .hero {
+    /* 48px from spacing.commonValues (4 hits); larger hero pad UNVERIFIED */
+    padding: 48px 0 24px;
   }
 }
 
@@ -14,17 +20,18 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1.5rem;
+  gap: 24px;
 }
 
 .kicker {
-  font-size: 0.9rem;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-gray);
 }
 
 .title {
-  font-size: 2rem;
+  /* page title phone 20–22 → desktop 28 (DESIGN.md) */
+  font-size: 22px;
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -33,22 +40,31 @@
 
 @media (min-width: 744px) {
   .title {
+    font-size: 28px;
     max-width: 18ch;
   }
 }
 
 .support {
   color: var(--text-gray);
-  font-size: 1rem;
+  font-size: 16px;
   max-width: 42ch;
 }
 
 .section {
-  padding: 2.5rem 0 1rem;
+  padding: 32px 0 16px;
 }
 
 .sectionTitle {
-  font-size: 1.5rem;
+  /* section heading phone 16–20 → desktop 22–28 */
+  font-size: 20px;
   font-weight: 600;
-  margin-bottom: 1.25rem;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 744px) {
+  .sectionTitle {
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
 }

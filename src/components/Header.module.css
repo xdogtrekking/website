@@ -10,11 +10,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 16px;
+  /* UNVERIFIED, proposed, pending Avinash's confirmation — header height not in spacing.commonValues preferential list */
   min-height: 72px;
   max-width: var(--content-max);
   margin-inline: auto;
-  padding: 0.75rem 16px;
+  padding: 12px 16px;
 }
 
 @media (min-width: 744px) {
@@ -32,30 +33,30 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 1.25rem;
+  gap: 8px;
+  font-size: 20px;
   font-weight: 600;
 }
 
 .mark {
-  width: 2rem;
-  height: 2rem;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-md);
   background: var(--color-accent);
   color: var(--text-on-accent);
   display: grid;
   place-items: center;
-  font-size: 0.9rem;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .nav {
   display: none;
-  gap: 1.5rem;
+  gap: 24px;
 }
 
 .nav a {
-  font-size: 0.9rem;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-gray);
   transition: color var(--duration-base) var(--ease-standard);
@@ -68,18 +69,18 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 .login {
   display: none;
   align-items: center;
-  min-height: 44px;
-  padding: 0 1rem;
+  min-height: 48px;
+  padding: 0 16px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--text-dark);
   background: var(--bg-card);
-  font-size: 0.9rem;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
@@ -97,8 +98,8 @@
 }
 
 .menu {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--radius-circle);
   border: 1px solid var(--border-color);
   background: var(--bg-card);
@@ -112,7 +113,8 @@
   background: var(--color-focus-muted);
 }
 
-@media (min-width: 950px) {
+/* DESIGN.md: drawer → full text nav from --bp-md (744px) */
+@media (min-width: 744px) {
   .nav,
   .login {
     display: inline-flex;
@@ -135,15 +137,16 @@
   top: 0;
   right: 0;
   height: 100%;
-  width: min(86vw, 340px);
+  /* UNVERIFIED, proposed, pending Avinash's confirmation — drawer width not extracted */
+  width: min(86vw, 320px);
   background: var(--bg-card);
   z-index: calc(var(--drawer-z) + 1);
-  padding: 1.5rem;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 24px;
   box-shadow: var(--shadow-sheet);
-  animation: slideIn var(--duration-base) var(--ease-standard);
+  animation: slideIn var(--duration-slow) var(--ease-standard);
 }
 
 @keyframes slideIn {
@@ -158,8 +161,8 @@
 }
 
 .close {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--radius-circle);
   border: 1px solid var(--border-color);
   background: var(--bg-card);
@@ -171,12 +174,12 @@
 .drawerNav {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 4px;
 }
 
 .drawerNav a {
-  padding: 0.85rem 0;
-  font-size: 1.125rem;
+  padding: 16px 0;
+  font-size: 16px;
   font-weight: 500;
   border-bottom: 1px solid var(--border-color);
 }
