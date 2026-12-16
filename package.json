@@ -20,6 +20,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dembrandt": "^0.48.0",
     "typescript": "^5"
   }
 }

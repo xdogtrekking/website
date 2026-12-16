@@ -5,14 +5,15 @@ alwaysApply: true
 
 # Design theme overrides (final layer)
 
-Load order for design work: 1) Anthropic frontend-design skill, 2) Vercel web design and React best-practice skills, 3) `DESIGN.md`, 4) this file. This file is last and overrides the others where they conflict.
+Load order for design work: 1) Anthropic `frontend-design` skill, 2) Vercel web design and React best-practice skills, 3) root `DESIGN.md` (single source of truth), 4) this file. This file is last and overrides the others where they conflict.
 
 ## Theme
 
 - Look and feel is **Airbnb only**: sticky white header with a light bottom border, centred pill-shaped segmented search bar with small labels above each value, outlined pill Login/account, large rounded photo-first cards with a soft low-contrast shadow, horizontally scrolling icon-led category pills, pill chips/filters, generous whitespace, bottom-sheet filters and slide-in drawer on mobile.
-- Use the tokens in `DESIGN.md` exactly. Brand accent colours are **TBD**—use the neutral grey/white placeholders until XDog chooses them. Do not invent orange, navy, or other accent hexes.
-- System font stack only unless a brand font is chosen. Large card radius (~12–16px), pill chips/search/Login, soft card shadows only.
-- One primary action per view once brand colour exists. No second accent colour. No heavy gradients, no neon, no decorative web fonts, even if the frontend-design skill suggests a bolder style.
-- Reuse the CSS variables; never hardcode colours, radii or shadows.
+- Use the tokens in root `DESIGN.md` exactly (including provisional Airbnb hexes, radius, shadow and motion). XDog brand colours are still undecided — do not invent custom brand hexes, and do not reintroduce `#F26B1F`, `#0B3D91`, Global Air Travels or Cleartrip.
+- System font stack for product UI until a brand font is chosen. Do not hotlink Airbnb Cereal. Card radius from `DESIGN.md` (`--radius-lg` / `--radius-xl`), pill chips/search/Login, soft Airbnb-style card shadows only.
+- One primary action per view. No second accent colour. No heavy gradients, no neon, no decorative web fonts, even if the frontend-design skill suggests a bolder style.
+- Reuse the CSS variables; never hardcode colours, radii, shadows or motion curves.
+- Website is airy; admin (other repo) is denser on the same tokens.
 - Mobile first.
-- Refresh Dembrandt drafts from `https://www.airbnb.com` into `design/dembrandt/`, trim, and merge into root `DESIGN.md`—never paste raw Dembrandt over the root file.
+- Refresh Dembrandt drafts from `https://www.airbnb.com` into `design/dembrandt/`, trim, and merge into root `DESIGN.md` — never paste raw Dembrandt over the root file.
