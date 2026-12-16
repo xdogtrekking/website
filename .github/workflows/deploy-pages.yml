@@ -30,6 +30,19 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Fetch shared design/common.css from docs (pinned)
+        env:
+          DOCS_READ_TOKEN: ${{ secrets.DOCS_READ_TOKEN }}
+          # Pin: docs commit that added design/common.css (see docs design/README.md)
+          DOCS_COMMIT: "b89a260d307a71ebf0c488668c683c716405d931"
+        run: |
+          set -euo pipefail
+          if [ -z "${DOCS_READ_TOKEN:-}" ]; then
+            echo "::error::DOCS_READ_TOKEN secret is missing on xdogtrekking/website. Add a fine-grained PAT with Contents: Read on xdogtrekking/docs only, then re-run this workflow. Refusing to build/deploy without the shared stylesheet."
+            exit 1
+          fi
+          npm run fetch:common-css
+
       - name: Build static export
         env:
           GITHUB_PAGES: "true"

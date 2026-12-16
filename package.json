@@ -4,7 +4,10 @@
   "private": true,
   "description": "XDog Trekking customer storefront",
   "scripts": {
+    "fetch:common-css": "node scripts/fetch-docs-common-css.mjs",
+    "predev": "npm run fetch:common-css",
     "dev": "next dev --turbopack",
+    "prebuild": "npm run fetch:common-css",
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit"

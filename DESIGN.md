@@ -11,4 +11,6 @@ Including the **[## Responsiveness](https://github.com/xdogtrekking/docs/blob/e7
 
 Dembrandt drafts: docs [`design/dembrandt/`](https://github.com/xdogtrekking/docs/tree/e73f6842ddbabbcb489a9e2ae4ec466830de1840/design/dembrandt) (see also this repo’s `design/dembrandt/README.md` pointer).
 
-Any token or responsiveness change is made in **docs first**, then applied here. This repo must stay in sync with docs on every commit. CSS `:root` variables in `src/app/globals.css` remain local so the static GitHub Pages build works without private-repo access; keep them aligned with the canonical file — do not invent values here.
+Any token or responsiveness change is made in **docs first**, then applied here. This repo must stay in sync with docs on every commit.
+
+**Shared CSS:** docs [`design/common.css`](https://github.com/xdogtrekking/docs/blob/b89a260d307a71ebf0c488668c683c716405d931/design/common.css) is fetched at **build time** from pinned docs commit [`b89a260d307a71ebf0c488668c683c716405d931`](https://github.com/xdogtrekking/docs/commit/b89a260d307a71ebf0c488668c683c716405d931) (see docs `design/README.md`). Requires repo secret `DOCS_READ_TOKEN` (Contents: Read on `xdogtrekking/docs` only). The generated file is `src/styles/xdog-common.css` (gitignored) and is bundled into the Pages export — never loaded from the private docs repo at runtime. `src/app/globals.css` imports that generated file and keeps only website-specific layers (stacking z-index, `.container` alias, link/reset tweaks).

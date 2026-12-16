@@ -6,20 +6,27 @@ Customer storefront. Visual theme is Airbnb-style; canonical design lives in **x
 
 ```bash
 npm install
+# Fetches docs design/common.css into src/styles/xdog-common.css (gitignored)
+# Needs DOCS_READ_TOKEN, or a local docs clone (DOCS_LOCAL_PATH / sibling checkout)
+npm run fetch:common-css
 npm run dev
 ```
 
 Open http://localhost:3000 and check 375px width.
 
 ```bash
-GITHUB_PAGES=true npm run build
+GITHUB_PAGES=true npm run build   # runs fetch:common-css via prebuild
 ```
 
 Static files land in `out/`. With `GITHUB_PAGES=true`, `basePath` is `/website`.
 
+Shared design CSS is pinned to docs commit [`b89a260`](https://github.com/xdogtrekking/docs/commit/b89a260d307a71ebf0c488668c683c716405d931) (`design/common.css`). See docs `design/README.md`.
+
 ## Deploy
 
-Push to `main`. Workflow: `.github/workflows/deploy-pages.yml` (checkout/setup-node v5, Node 24, upload-pages-artifact v5, deploy-pages v5).
+Push to `main`. Workflow: `.github/workflows/deploy-pages.yml` (checkout/setup-node v5, Node 24, fetch shared CSS, upload-pages-artifact v5, deploy-pages v5).
+
+**Required secret:** `DOCS_READ_TOKEN` — fine-grained PAT with **Contents: Read** on **`xdogtrekking/docs` only**. Without it the Pages build fails on purpose so a site without the shared stylesheet is not published.
 
 Live: https://xdogtrekking.github.io/website/
 

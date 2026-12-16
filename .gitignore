@@ -6,3 +6,6 @@ next-env.d.ts
 .env*
 .DS_Store
 npm-debug.log*
+
+# Generated from xdogtrekking/docs design/common.css (pinned commit) — not a SoT
+/src/styles/xdog-common.css
