@@ -34,11 +34,13 @@ const newCustomerId = customAlphabet(
 
 export class CustomerServiceError extends Error {
   readonly field?: "email";
+  readonly customerId?: string;
 
-  constructor(message: string, field?: "email") {
+  constructor(message: string, field?: "email", customerId?: string) {
     super(message);
     this.name = "CustomerServiceError";
     this.field = field;
+    this.customerId = customerId;
   }
 }
 
@@ -214,6 +216,28 @@ async function releaseEmail(
   }
 }
 
+function customerIdFromSnapshot(id: unknown, fallback: string): string {
+  return typeof id === "string" && id ? id : fallback;
+}
+
+/** Customer id for this signed-in phone, or null when the number has no record yet. */
+export async function existingCustomerId(phone: string): Promise<string | null> {
+  const auth = getFirebaseAuth();
+  const user = auth.currentUser;
+  if (!user) {
+    throw new CustomerServiceError("Sign in with the OTP before submitting details.");
+  }
+  if (user.phoneNumber !== phone) {
+    throw new CustomerServiceError("The verified number does not match this form. Start again.");
+  }
+  const existing = await getDocs(
+    query(collection(getFirebaseFirestore(), "customers"), where("authUid", "==", user.uid)),
+  );
+  const first = existing.docs[0];
+  if (!first) return null;
+  return customerIdFromSnapshot(first.data().id, first.id);
+}
+
 export async function createWalkInCustomer(customer: WalkInCustomer): Promise<string> {
   const auth = getFirebaseAuth();
   const user = auth.currentUser;
@@ -237,11 +261,9 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
   let emailClaimed = false;
 
   try {
-    const existing = await getDocs(
-      query(collection(db, "customers"), where("authUid", "==", user.uid)),
-    );
-    if (!existing.empty) {
-      throw new CustomerServiceError("A customer record already exists for this number.");
+    const already = await existingCustomerId(customer.phone);
+    if (already) {
+      throw new CustomerServiceError("This mobile number is already a customer.", undefined, already);
     }
     if (email) {
       await reserveEmail(db, user.uid, email, id);

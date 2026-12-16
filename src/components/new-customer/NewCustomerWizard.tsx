@@ -19,7 +19,13 @@ import {
   type IdFiles,
   type LatLng,
 } from "@/lib/newCustomerForm";
-import { createWalkInCustomer, CustomerServiceError, sendPhoneOtp, verifyPhoneOtp } from "@/lib/walkInCustomer";
+import {
+  createWalkInCustomer,
+  CustomerServiceError,
+  existingCustomerId,
+  sendPhoneOtp,
+  verifyPhoneOtp,
+} from "@/lib/walkInCustomer";
 import { LocationField } from "./LocationField";
 import styles from "./NewCustomerWizard.module.css";
 
@@ -43,6 +49,7 @@ export function NewCustomerWizard() {
   const [formError, setFormError] = useState("");
   const [pending, setPending] = useState(false);
   const [customerId, setCustomerId] = useState("");
+  const [existingCustomer, setExistingCustomer] = useState(false);
   const [copyNote, setCopyNote] = useState("");
   const stepRef = useRef<Step>("phone");
 
@@ -87,8 +94,17 @@ export function NewCustomerWizard() {
     setFormError("");
     try {
       await verifyPhoneOtp(`+91${phone}`, digits);
+      const id = await existingCustomerId(`+91${phone}`);
       setErrors({});
-      setStep("details");
+      setCopyNote("");
+      if (id) {
+        setCustomerId(id);
+        setExistingCustomer(true);
+        setStep("done");
+      } else {
+        setExistingCustomer(false);
+        setStep("details");
+      }
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Could not verify the code.");
     } finally {
@@ -139,10 +155,17 @@ export function NewCustomerWizard() {
         idDocuments.map((item) => idDocumentTypes.find((type) => type.value === item.type)?.label ?? item.type),
       );
       setCustomerId(id);
+      setExistingCustomer(false);
       setCopyNote("");
       setStep("done");
     } catch (error) {
-      if (error instanceof CustomerServiceError && error.field === "email") {
+      if (error instanceof CustomerServiceError && error.customerId) {
+        setCustomerId(error.customerId);
+        setExistingCustomer(true);
+        setCopyNote("");
+        setFormError("");
+        setStep("done");
+      } else if (error instanceof CustomerServiceError && error.field === "email") {
         setErrors((current) => ({ ...current, email: error.message }));
         document.getElementById("email")?.focus();
       } else {
@@ -160,7 +183,9 @@ export function NewCustomerWizard() {
       <div className={styles.panel}>
         {recaptchaHost}
         <p className={styles.note} role="status">
-          Customer created for {displayPhone(phone)}. Staff use this ID for counter bookings.
+          {existingCustomer
+            ? "This mobile number is already a customer."
+            : `Customer created for ${displayPhone(phone)}. Staff use this ID for counter bookings.`}
         </p>
         <dl className={styles.summary}>
           <dt>Customer ID</dt>
@@ -171,19 +196,25 @@ export function NewCustomerWizard() {
               <span className={styles.sr}>Copy customer ID</span>
             </button>
           </dd>
-          <dt>Full Name</dt>
-          <dd>{billingName.trim()}</dd>
-          <dt>Delivery Address</dt>
-          <dd className={styles.address}>{address.trim()}</dd>
-          <dt>Documents</dt>
-          <dd>{uploadedDocs.join(", ")}</dd>
+          {existingCustomer ? null : (
+            <>
+              <dt>Full Name</dt>
+              <dd>{billingName.trim()}</dd>
+              <dt>Delivery Address</dt>
+              <dd className={styles.address}>{address.trim()}</dd>
+              <dt>Documents</dt>
+              <dd>{uploadedDocs.join(", ")}</dd>
+            </>
+          )}
         </dl>
         {copyNote ? (
           <p className={styles.hint} role="status">
             {copyNote}
           </p>
         ) : null}
-        <p className={styles.hint}>This full name is locked and is used on every invoice.</p>
+        {existingCustomer ? null : (
+          <p className={styles.hint}>This full name is locked and is used on every invoice.</p>
+        )}
       </div>
     );
   }
