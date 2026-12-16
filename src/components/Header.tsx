@@ -60,7 +60,7 @@ export function Header() {
           <button
             type="button"
             className={styles.backdrop}
-            aria-label="Close menu"
+            aria-label="Dismiss menu"
             onClick={() => setOpen(false)}
           />
           <div id={drawerId} className={styles.drawer} role="dialog" aria-modal="true" aria-label="Menu">
