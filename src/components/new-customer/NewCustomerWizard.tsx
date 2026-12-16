@@ -128,9 +128,12 @@ export function NewCustomerWizard() {
     }
   }
 
+  const recaptchaHost = <div id="recaptcha-container" className={styles.recaptcha} aria-hidden />;
+
   if (step === "done") {
     return (
       <div className={styles.panel}>
+        {recaptchaHost}
         <p className={styles.note} role="status">
           Customer created for {displayPhone(phone)}. Staff can attach counter bookings to this record.
         </p>
@@ -146,6 +149,7 @@ export function NewCustomerWizard() {
   if (step === "otp") {
     return (
       <form className={styles.form} onSubmit={onVerify} noValidate>
+        {recaptchaHost}
         <h2>Enter the code</h2>
         <p className={styles.hint}>Sent to {displayPhone(phone)}.</p>
         <div className={styles.field} data-invalid={errors.otp ? "true" : "false"}>
@@ -206,6 +210,7 @@ export function NewCustomerWizard() {
   if (step === "details") {
     return (
       <form className={styles.form} onSubmit={onCreate} noValidate>
+        {recaptchaHost}
         <h2>Your details</h2>
         <p className={styles.hint}>Verified mobile {displayPhone(phone)}.</p>
         <div className={styles.field} data-invalid={errors.billingName ? "true" : "false"}>
@@ -356,6 +361,7 @@ export function NewCustomerWizard() {
         void requestCode();
       }}
     >
+      {recaptchaHost}
       <h2>Mobile number</h2>
       <PhoneControl
         id="phone"

@@ -30,3 +30,6 @@ Walk-in sign-up: https://xdogtrekking.github.io/website/forms/new-customer/
 - `src/config/site.ts` — brand, contact, nav
 - `src/config/catalog.ts` — categories and featured gear
 - `public/catalog.json` — lean catalog seed for later MiniSearch
+- `src/lib/firebase.ts` — public Firebase web client config (Auth / Firestore / Storage); override with `NEXT_PUBLIC_FIREBASE_*` if needed
+
+Walk-in form (`/forms/new-customer/`) uses Firebase phone OTP and writes `customers/{uid}` after verification. Enable Phone auth and authorized domains in the Firebase console before testing on Pages.
