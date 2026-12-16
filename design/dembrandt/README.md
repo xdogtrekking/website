@@ -1,33 +1,21 @@
-# Dembrandt drafts (Airbnb)
+# Dembrandt drafts
 
-Raw extraction drafts. Root `DESIGN.md` remains the source of truth — trim and merge into it; never overwrite root with raw output.
+Extraction layer drafts. Root `DESIGN.md` is the source of truth — trim and merge; do not overwrite it with raw output.
 
-## Last successful run
+## Current draft (Airbnb)
 
-- **Tool:** `dembrandt@0.48.0` (devDependency)
-- **Command:**
+Generated with dembrandt **v0.48.0** (extracted 2026-12-16T03:37:30.320Z UTC):
 
 ```bash
 npx dembrandt https://www.airbnb.com --design-md --save-output --dtcg
 ```
 
-- **Extracted at:** 2026-12-16T03:37:30.320Z (UTC)
-- **Landing URL after redirects:** `https://www.airbnb.com/login?redirect_url=%2Fbecome-a-host` (same-domain interstitial; content still Airbnb)
-
-## Files in this folder
-
-| File | Source |
+| File | Role |
 |---|---|
-| `airbnb.DESIGN.md` | `--design-md` export (as generated) |
-| `airbnb.tokens.json` | `--dtcg` W3C Design Tokens export |
-| `airbnb.raw.json` | `--save-output` full extraction JSON |
+| `airbnb.DESIGN.md` | Raw `--design-md` output (used as-is as the draft) |
+| `airbnb.tokens.json` | W3C Design Tokens (`--dtcg`) export |
+| `airbnb.raw.json` | Full `--save-output` extraction JSON (stable name; prefer over Dembrandt's timestamped filename) |
 
-CLI also writes under `output/airbnb.com/` locally; that folder is not committed.
+CLI also writes under `output/airbnb.com/` locally; that folder is not committed. Landing URL after redirects may be a same-domain interstitial; content is still Airbnb.
 
-## Refresh
-
-```bash
-npx dembrandt https://www.airbnb.com --design-md --save-output --dtcg
-```
-
-Copy the new `output/airbnb.com/DESIGN.md`, `*.tokens.json`, and `*_v*.json` over the `airbnb.*` names above, then merge into root `DESIGN.md`.
+Refresh by re-running the command above, copy the new files over the `airbnb.*` names, then merge useful token/motion/radius changes into root `DESIGN.md`.
