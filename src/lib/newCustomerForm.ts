@@ -101,9 +101,9 @@ export function validateDetails(values: DetailValues): DetailErrors {
   if (!values.location) errors.location = "Pin the location on the map.";
 
   const alternate = nationalNumber(values.alternatePhone);
-  if (values.alternatePhone.replace(/\D/g, "") && !/^\d{10}$/.test(alternate)) {
-    errors.alternatePhone = "Enter a 10-digit number, or leave it blank.";
-  } else if (alternate && alternate === values.primaryPhone) {
+  if (!/^\d{10}$/.test(alternate)) {
+    errors.alternatePhone = "Enter the 10-digit alternate number.";
+  } else if (alternate === values.primaryPhone) {
     errors.alternatePhone = "Use a different number from the mobile above.";
   }
 

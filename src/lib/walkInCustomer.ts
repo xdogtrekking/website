@@ -33,10 +33,10 @@ const newCustomerId = customAlphabet(
 );
 
 export class CustomerServiceError extends Error {
-  readonly field?: "email";
+  readonly field?: "email" | "alternatePhone";
   readonly customerId?: string;
 
-  constructor(message: string, field?: "email", customerId?: string) {
+  constructor(message: string, field?: "email" | "alternatePhone", customerId?: string) {
     super(message);
     this.name = "CustomerServiceError";
     this.field = field;
@@ -50,7 +50,7 @@ export type WalkInCustomer = {
   address: string;
   location: LatLng;
   idDocuments: { type: IdDocumentType; file: File }[];
-  alternatePhone?: string;
+  alternatePhone: string;
   email?: string;
 };
 
@@ -309,6 +309,12 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
   if (customer.idDocuments.length < 1) {
     throw new CustomerServiceError("Upload at least one ID document. You can upload all of them.");
   }
+  if (!/^\+91\d{10}$/.test(customer.alternatePhone)) {
+    throw new CustomerServiceError("Enter the 10-digit alternate number.", "alternatePhone");
+  }
+  if (customer.alternatePhone === customer.phone) {
+    throw new CustomerServiceError("Use a different number from the mobile above.", "alternatePhone");
+  }
 
   const db = getFirebaseFirestore();
   const id = newCustomerId();
@@ -356,7 +362,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       location: new GeoPoint(customer.location.lat, customer.location.lng),
       idDocuments,
     };
-    if (customer.alternatePhone) payload.alternatePhone = customer.alternatePhone;
+    payload.alternatePhone = customer.alternatePhone;
     if (email) payload.email = email;
 
     await setDoc(doc(db, "customers", id), payload);

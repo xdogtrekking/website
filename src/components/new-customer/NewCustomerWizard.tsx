@@ -151,7 +151,7 @@ export function NewCustomerWizard() {
         address: address.trim(),
         location,
         idDocuments,
-        alternatePhone: alternate ? `+91${alternate}` : undefined,
+        alternatePhone: `+91${alternate}`,
         email: normalizeEmail(email) || undefined,
       });
       setUploadedDocs(
@@ -168,9 +168,10 @@ export function NewCustomerWizard() {
         setCopyNote("");
         setFormError("");
         setStep("done");
-      } else if (error instanceof CustomerServiceError && error.field === "email") {
-        setErrors((current) => ({ ...current, email: error.message }));
-        document.getElementById("email")?.focus();
+      } else if (error instanceof CustomerServiceError && error.field) {
+        const field = error.field;
+        setErrors((current) => ({ ...current, [field]: error.message }));
+        document.getElementById(field)?.focus();
       } else {
         setFormError(error instanceof Error ? error.message : "Could not save the customer.");
       }
@@ -379,7 +380,7 @@ export function NewCustomerWizard() {
         <PhoneControl
           id="alternatePhone"
           label="Alternate phone"
-          hint="Optional. Used when the primary number cannot be reached."
+          hint="Used when the primary number cannot be reached."
           value={alternatePhone}
           error={errors.alternatePhone}
           onChange={setAlternatePhone}
