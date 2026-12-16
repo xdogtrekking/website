@@ -341,6 +341,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       address: customer.address,
       location: new GeoPoint(customer.location.lat, customer.location.lng),
       idDocuments,
+      role: "user",
     };
     payload.alternatePhone = customer.alternatePhone;
     if (email) payload.email = email;
