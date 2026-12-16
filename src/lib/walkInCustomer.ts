@@ -20,7 +20,8 @@ import {
  *
  * Document id is letters and digits, also stored as `id`. `authUid` is the
  * phone-login uid. reserveCustomerId issues the id (8 letters or digits) and
- * puts it on the auth token before the upload. Rules allow any length of that
+ * puts customerId, phone, and the optional email on the auth token before the
+ * upload. Rules allow any length of that
  * alphabet. Ids already issued stay valid. ID files stay at
  * `customers/{id}/id-document/{type}/…`, using that same customer id. One file
  * per type, from one document up to all four.
@@ -192,20 +193,34 @@ async function reserveEmail(
 }
 
 /**
- * Ask reserveCustomerId to mint this phone's customer id and put it on the
- * auth token. Storage accepts customers/{customerId}/… only after that.
- * A failed signup leaves the claim so the next try reuses the same unused id.
+ * Ask reserveCustomerId to mint this phone's customer id and put customerId,
+ * phone, and the optional email on the auth token. Storage accepts
+ * customers/{customerId}/… only after that. A failed signup leaves the claim
+ * so the next try reuses the same unused id.
  */
-async function reserveCustomerId(user: User): Promise<{ customerId: string; existing: boolean }> {
+async function reserveCustomerId(
+  user: User,
+  phone: string,
+  email: string,
+): Promise<{ customerId: string; existing: boolean }> {
   const call = httpsCallable(getFirebaseFunctions(), "reserveCustomerId");
   let data: { customerId?: unknown; existing?: unknown };
   try {
-    const result = await call();
+    const result = await call({ phone, email: email || null });
     data = (result.data ?? {}) as { customerId?: unknown; existing?: unknown };
   } catch (error) {
     const code = errorCode(error);
     if (code.includes("unauthenticated")) {
       throw new CustomerServiceError("Sign in with the OTP before submitting details.");
+    }
+    if (code.includes("already-exists")) {
+      throw new CustomerServiceError(emailTakenMessage, "email");
+    }
+    if (code.includes("invalid-argument")) {
+      throw new CustomerServiceError("Enter a valid email, or leave it blank.", "email");
+    }
+    if (code.includes("permission-denied")) {
+      throw new CustomerServiceError("The verified number does not match this form. Start again.");
     }
     if (code.includes("unavailable") || code.includes("deadline") || code.includes("network")) {
       throw new CustomerServiceError("Network error. Check your connection and try again.");
@@ -293,7 +308,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
     if (already) {
       throw new CustomerServiceError("This mobile number is already a customer.", undefined, already);
     }
-    const reserved = await reserveCustomerId(user);
+    const reserved = await reserveCustomerId(user, customer.phone, email);
     if (reserved.existing) {
       throw new CustomerServiceError("This mobile number is already a customer.", undefined, reserved.customerId);
     }
