@@ -8,6 +8,7 @@ import {
   firstDetailError,
   idDocumentTypes,
   nationalNumber,
+  normalizeEmail,
   otpError,
   otpLength,
   phoneError,
@@ -18,7 +19,7 @@ import {
   type IdFiles,
   type LatLng,
 } from "@/lib/newCustomerForm";
-import { createWalkInCustomer, sendPhoneOtp, verifyPhoneOtp } from "@/lib/walkInCustomer";
+import { createWalkInCustomer, CustomerServiceError, sendPhoneOtp, verifyPhoneOtp } from "@/lib/walkInCustomer";
 import { LocationField } from "./LocationField";
 import styles from "./NewCustomerWizard.module.css";
 
@@ -132,7 +133,7 @@ export function NewCustomerWizard() {
         location,
         idDocuments,
         alternatePhone: alternate ? `+91${alternate}` : undefined,
-        email: email.trim() || undefined,
+        email: normalizeEmail(email) || undefined,
       });
       setUploadedDocs(
         idDocuments.map((item) => idDocumentTypes.find((type) => type.value === item.type)?.label ?? item.type),
@@ -141,7 +142,12 @@ export function NewCustomerWizard() {
       setCopyNote("");
       setStep("done");
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Could not save the customer.");
+      if (error instanceof CustomerServiceError && error.field === "email") {
+        setErrors((current) => ({ ...current, email: error.message }));
+        document.getElementById("email")?.focus();
+      } else {
+        setFormError(error instanceof Error ? error.message : "Could not save the customer.");
+      }
     } finally {
       setPending(false);
     }
@@ -373,10 +379,13 @@ export function NewCustomerWizard() {
             value={email}
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={errors.email ? "email-error" : "email-hint"}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setErrors((current) => ({ ...current, email: undefined }));
+            }}
           />
           <p id="email-hint" className={styles.hint}>
-            Optional. For promotional email later.
+            Optional. It must not already belong to a customer.
           </p>
           {errors.email ? (
             <p id="email-error" className={styles.error}>

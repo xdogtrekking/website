@@ -3,10 +3,10 @@ import {
   signInWithPhoneNumber,
   type ConfirmationResult,
 } from "firebase/auth";
-import { collection, doc, GeoPoint, getDocs, query, setDoc, where } from "firebase/firestore";
+import { collection, deleteDoc, doc, GeoPoint, getDoc, getDocs, query, setDoc, where } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { customAlphabet } from "nanoid";
-import type { IdDocumentType, LatLng } from "@/lib/newCustomerForm";
+import { normalizeEmail, optionalEmailError, type IdDocumentType, type LatLng } from "@/lib/newCustomerForm";
 import {
   getFirebaseAuth,
   getFirebaseFirestore,
@@ -33,9 +33,12 @@ const newCustomerId = customAlphabet(
 );
 
 export class CustomerServiceError extends Error {
-  constructor(message: string) {
+  readonly field?: "email";
+
+  constructor(message: string, field?: "email") {
     super(message);
     this.name = "CustomerServiceError";
+    this.field = field;
   }
 }
 
@@ -139,6 +142,78 @@ export async function verifyPhoneOtp(_phone: string, code: string): Promise<void
   }
 }
 
+const emailTakenMessage =
+  "That email already belongs to a customer. Use a different one, or leave it blank.";
+
+function errorCode(error: unknown): string {
+  return error && typeof error === "object" && "code" in error
+    ? String((error as { code: unknown }).code)
+    : "";
+}
+
+/**
+ * Lock the email to this phone before the customer document is written.
+ * A missing claim can be read. Someone else's claim cannot, which means it is taken.
+ * An earlier failed signup may have left this phone's own claim; that one is replaced.
+ */
+async function reserveEmail(
+  db: ReturnType<typeof getFirebaseFirestore>,
+  uid: string,
+  email: string,
+  customerId: string,
+): Promise<void> {
+  const claimRef = doc(db, "customerEmails", email);
+  let snap;
+  try {
+    snap = await getDoc(claimRef);
+  } catch (error) {
+    if (errorCode(error).includes("permission-denied")) {
+      throw new CustomerServiceError(emailTakenMessage, "email");
+    }
+    throw error;
+  }
+  if (snap.exists()) {
+    if (snap.data().authUid !== uid) {
+      throw new CustomerServiceError(emailTakenMessage, "email");
+    }
+    try {
+      await deleteDoc(claimRef);
+    } catch (error) {
+      if (errorCode(error).includes("permission-denied")) {
+        throw new CustomerServiceError("A customer record already exists for this number.");
+      }
+      throw error;
+    }
+  }
+  try {
+    await setDoc(claimRef, { email, authUid: uid, customerId });
+  } catch (error) {
+    if (errorCode(error).includes("permission-denied") || errorCode(error).includes("already-exists")) {
+      throw new CustomerServiceError(emailTakenMessage, "email");
+    }
+    throw error;
+  }
+}
+
+/** Drop a claim from a signup that never saved the customer. */
+async function releaseEmail(
+  db: ReturnType<typeof getFirebaseFirestore>,
+  email: string,
+  customerId: string,
+): Promise<void> {
+  try {
+    const saved = await getDoc(doc(db, "customers", customerId));
+    if (saved.exists()) return;
+  } catch (error) {
+    if (!errorCode(error).includes("permission-denied")) return;
+  }
+  try {
+    await deleteDoc(doc(db, "customerEmails", email));
+  } catch {
+    /* The signup already failed. A leftover claim only blocks this phone. */
+  }
+}
+
 export async function createWalkInCustomer(customer: WalkInCustomer): Promise<string> {
   const auth = getFirebaseAuth();
   const user = auth.currentUser;
@@ -155,6 +230,11 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
   const db = getFirebaseFirestore();
   const id = newCustomerId();
   const storage = getFirebaseStorage();
+  const email = customer.email ? normalizeEmail(customer.email) : "";
+  if (email && optionalEmailError(email)) {
+    throw new CustomerServiceError("Enter a valid email, or leave it blank.", "email");
+  }
+  let emailClaimed = false;
 
   try {
     const existing = await getDocs(
@@ -162,6 +242,10 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
     );
     if (!existing.empty) {
       throw new CustomerServiceError("A customer record already exists for this number.");
+    }
+    if (email) {
+      await reserveEmail(db, user.uid, email, id);
+      emailClaimed = true;
     }
 
     const seen = new Set<IdDocumentType>();
@@ -189,11 +273,12 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       idDocuments,
     };
     if (customer.alternatePhone) payload.alternatePhone = customer.alternatePhone;
-    if (customer.email) payload.email = customer.email;
+    if (email) payload.email = email;
 
     await setDoc(doc(db, "customers", id), payload);
     return id;
   } catch (error) {
+    if (emailClaimed) await releaseEmail(db, email, id);
     if (error instanceof CustomerServiceError) throw error;
     const code =
       error && typeof error === "object" && "code" in error

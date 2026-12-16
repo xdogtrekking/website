@@ -80,6 +80,20 @@ export function validateDocuments(files: IdFiles): {
   return { rows };
 }
 
+/** Lowercased and trimmed. Uniqueness is case-insensitive. */
+export function normalizeEmail(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+export function optionalEmailError(value: string): string | null {
+  const email = normalizeEmail(value);
+  if (!email) return null;
+  if (email.length > 319 || !/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(email)) {
+    return "Enter a valid email, or leave it blank.";
+  }
+  return null;
+}
+
 export function validateDetails(values: DetailValues): DetailErrors {
   const errors: DetailErrors = {};
   if (!values.billingName.trim()) errors.billingName = "Enter the full name.";
@@ -93,10 +107,8 @@ export function validateDetails(values: DetailValues): DetailErrors {
     errors.alternatePhone = "Use a different number from the mobile above.";
   }
 
-  const email = values.email.trim();
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.email = "Enter a valid email, or leave it blank.";
-  }
+  const emailError = optionalEmailError(values.email);
+  if (emailError) errors.email = emailError;
   return errors;
 }
 
