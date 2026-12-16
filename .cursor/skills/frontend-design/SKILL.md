@@ -4,6 +4,16 @@ description: Guidance for distinctive, intentional visual design when building n
 license: Complete terms in LICENSE.txt
 ---
 
+# XDog design source (read first)
+
+**Canonical design:** xdogtrekking/docs → [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/38dd028f3d4e39449da91cf0ec37ef96e2898765/design/DESIGN.md) (docs commit `38dd028f3d4e39449da91cf0ec37ef96e2898765`), including [## Responsiveness](https://github.com/xdogtrekking/docs/blob/38dd028f3d4e39449da91cf0ec37ef96e2898765/design/DESIGN.md#responsiveness). Folder: docs [`design/`](https://github.com/xdogtrekking/docs/tree/38dd028f3d4e39449da91cf0ec37ef96e2898765/design).
+
+**Load order:** (1) this skill → (2) Vercel web-design-guidelines + react-best-practices → (3) docs `design/DESIGN.md` → (4) `.cursor/rules/design-theme.mdc` (reference-only, no overrides).
+
+**Hard rule:** This repo makes NO local design decisions. Every design decision (colours, tokens, typography, spacing, radius, shadows, motion, breakpoints, responsiveness rules and component styling conventions) lives only in xdogtrekking/docs → design/. This repo may only reference and consume those decisions; it never authors or overrides them. If you hit a design gap or ambiguity, flag it and propose an addition to the docs canonical files instead of deciding locally.
+
+Any token or responsiveness change is made in docs first, then applied here. Stay in sync with docs on every commit. For XDog work, prefer the canonical tokens and responsiveness rules over generic aesthetic suggestions in this skill when they conflict.
+
 # Frontend Design
 
 Approach this as the design lead at a design studio known for giving every client a distinct visual identity that is not mistaken for anyone else's. This client has already rejected proposals that felt cliché or templated, and is paying for a distinctive point of view: make deliberate, opinionated choices about palette, typography, and layout that are specific to this brief, and take aesthetic risk if justified.

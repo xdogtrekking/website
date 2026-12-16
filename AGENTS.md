@@ -9,25 +9,22 @@ Guidance for AI coding agents working in the XDog Trekking **website** repo (`xd
 - Order statuses: confirmed, delivered, returned, cancelled, refunded.
 - Do not add other backends or databases. Check `docs/plan.md` "Agreed decisions" before proposing a stack change.
 
+## Design: hard rule
+
+This repo makes NO local design decisions. Every design decision (colours, tokens, typography, spacing, radius, shadows, motion, breakpoints, responsiveness rules and component styling conventions) lives only in xdogtrekking/docs → design/. This repo may only reference and consume those decisions; it never authors or overrides them. If you hit a design gap or ambiguity, flag it and propose an addition to the docs canonical files instead of deciding locally.
+
 ## Design system: load order
 
-Load these in this exact sequence. When two layers conflict, the later one wins.
+Load these in this exact sequence. When two layers conflict, the later one wins — except that **layer 3 is the only place design tokens and rules are authored**, and layer 4 is reference-only (no overrides).
 
 1. Anthropic `frontend-design` skill at `.cursor/skills/frontend-design/`.
 2. Vercel web design guidelines at `.cursor/skills/web-design-guidelines/` and React best practices at `.cursor/skills/react-best-practices/`.
-3. `DESIGN.md` at the repo root — **single source of truth** for tokens, typography, spacing, radius, shadow and motion (Airbnb-style; provisional Airbnb palette until XDog brand colours are chosen). Raw Dembrandt drafts under `design/dembrandt/` are reference only; refresh with `npx dembrandt https://www.airbnb.com --design-md --save-output --dtcg` and trim — never overwrite root `DESIGN.md` with raw output. Dembrandt MCP is wired in `.mcp.json` (`npx -y dembrandt mcp`). `dembrandt` is also a package `devDependency`.
-4. `.cursor/rules/design-theme.mdc`: Avinash's custom rules, loaded last as the final override.
+3. **DESIGN** = **xdogtrekking/docs → [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/38dd028f3d4e39449da91cf0ec37ef96e2898765/design/DESIGN.md)** — **single source of truth** for all design tokens, style, and responsiveness (including the [## Responsiveness](https://github.com/xdogtrekking/docs/blob/38dd028f3d4e39449da91cf0ec37ef96e2898765/design/DESIGN.md#responsiveness) section). Docs commit [`38dd028f3d4e39449da91cf0ec37ef96e2898765`](https://github.com/xdogtrekking/docs/commit/38dd028f3d4e39449da91cf0ec37ef96e2898765). Root `DESIGN.md` in this repo is a pointer only. Dembrandt drafts: docs [`design/dembrandt/`](https://github.com/xdogtrekking/docs/tree/38dd028f3d4e39449da91cf0ec37ef96e2898765/design/dembrandt); re-run Dembrandt from docs, never recreate drafts here. Dembrandt MCP remains in `.mcp.json`; `dembrandt` stays a `devDependency`.
+4. `.cursor/rules/design-theme.mdc`: loaded last, **reference-only** — no local overrides; points at docs `design/`.
 
-## Visual theme: Airbnb
-
-The storefront uses the **same** shared tokens as admin (see `DESIGN.md`): pill search, rounded photo-first cards with soft shadows, pill chips/filters, generous whitespace. Admin is denser (tighter spacing, tables over cards) on those same tokens.
-
-- All colours, radii, shadows, type sizes, spacing and motion come from `DESIGN.md`. Define them once as CSS variables (`:root`) and reuse them; never hardcode values in components.
-- Accent colours in `DESIGN.md` are **provisional** (from Airbnb extraction). Replace when XDog's palette is chosen; do not invent other stand-in accents; do not reintroduce Cleartrip / Global Air Travels colours.
-- System font stack only unless a brand font is picked (do not load Airbnb Cereal VF).
-- Mobile first. Check at 360px.
+Any token or responsiveness change is made in **docs first**, then applied here. This repo must stay in sync with docs on every commit. Consume shared tokens via CSS variables in `src/app/globals.css` (keep the Pages build self-contained; do not invent values).
 
 ## Conventions
 
 - Do not hardcode prices, contact details or catalog data in pages; read them from config or Firestore.
-- Keep `DESIGN.md` and `.cursor/rules/design-theme.mdc` in sync when the theme changes; update `docs/plan.md` too. Website and admin should keep matching shared token values.
+- Do not hardcode colours, radii, shadows, breakpoints or motion; use CSS variables aligned with docs `design/DESIGN.md`.
