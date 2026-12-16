@@ -3,8 +3,9 @@ import {
   signInWithPhoneNumber,
   type ConfirmationResult,
 } from "firebase/auth";
-import { doc, getDoc, GeoPoint, setDoc } from "firebase/firestore";
+import { collection, doc, GeoPoint, getDocs, query, setDoc, where } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { customAlphabet } from "nanoid";
 import type { IdDocumentType, LatLng } from "@/lib/newCustomerForm";
 import {
   getFirebaseAuth,
@@ -13,12 +14,18 @@ import {
 } from "@/lib/firebase";
 
 /**
- * Walk-in signup via Firebase Auth phone OTP + Firestore customer write.
+ * Walk-in signup via Firebase Auth phone OTP + one Firestore create on submit.
  *
- * Spec: docs `features/forms/new-customer.md`.
- * Collection / doc id: not named in that spec — using `customers/{auth.uid}` from docs `plan.md`.
- * ID file storage path: not named in the spec — using `customers/{uid}/id-document/{filename}`.
+ * Document id is a 7-character nanoid, also stored as `id`. `authUid` is the
+ * phone-login uid. That pair is what docs `firebase/firestore.rules` allows.
+ * The ID file stays at `customers/{auth.uid}/id-document/…` (storage.rules).
  */
+
+/** Same alphabet as the Firestore rule `[A-Za-z0-9_-]{7}`. */
+const newCustomerId = customAlphabet(
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-",
+  7,
+);
 
 export class CustomerServiceError extends Error {
   constructor(message: string) {
@@ -127,7 +134,7 @@ export async function verifyPhoneOtp(_phone: string, code: string): Promise<void
   }
 }
 
-export async function createWalkInCustomer(customer: WalkInCustomer): Promise<void> {
+export async function createWalkInCustomer(customer: WalkInCustomer): Promise<string> {
   const auth = getFirebaseAuth();
   const user = auth.currentUser;
   if (!user) {
@@ -138,24 +145,28 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<vo
   }
 
   const db = getFirebaseFirestore();
-  const customerRef = doc(db, "customers", user.uid);
-  const existing = await getDoc(customerRef);
-  if (existing.exists()) {
-    throw new CustomerServiceError("A customer record already exists for this number.");
-  }
-
+  const id = newCustomerId();
   const storage = getFirebaseStorage();
   const safeName = customer.idDocument.file.name.replace(/[^\w.\-]+/g, "_") || "id-document";
   const objectPath = `customers/${user.uid}/id-document/${safeName}`;
   const objectRef = ref(storage, objectPath);
 
   try {
+    const existing = await getDocs(
+      query(collection(db, "customers"), where("authUid", "==", user.uid)),
+    );
+    if (!existing.empty) {
+      throw new CustomerServiceError("A customer record already exists for this number.");
+    }
+
     await uploadBytes(objectRef, customer.idDocument.file, {
       contentType: customer.idDocument.file.type || undefined,
     });
     const fileUrl = await getDownloadURL(objectRef);
 
     const payload: Record<string, unknown> = {
+      id,
+      authUid: user.uid,
       phone: customer.phone,
       billingName: customer.billingName,
       address: customer.address,
@@ -168,7 +179,8 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<vo
     if (customer.alternatePhone) payload.alternatePhone = customer.alternatePhone;
     if (customer.email) payload.email = customer.email;
 
-    await setDoc(customerRef, payload);
+    await setDoc(doc(db, "customers", id), payload);
+    return id;
   } catch (error) {
     if (error instanceof CustomerServiceError) throw error;
     const code =

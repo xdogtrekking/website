@@ -36,6 +36,8 @@ export function NewCustomerWizard() {
   const [errors, setErrors] = useState<DetailErrors & { phone?: string; otp?: string }>({});
   const [formError, setFormError] = useState("");
   const [pending, setPending] = useState(false);
+  const [customerId, setCustomerId] = useState("");
+  const [copyNote, setCopyNote] = useState("");
   const stepRef = useRef<Step>("phone");
 
   useEffect(() => {
@@ -111,7 +113,7 @@ export function NewCustomerWizard() {
     setFormError("");
     try {
       const alternate = nationalNumber(alternatePhone);
-      await createWalkInCustomer({
+      const id = await createWalkInCustomer({
         phone: `+91${phone}`,
         billingName: billingName.trim(),
         address: address.trim(),
@@ -120,6 +122,8 @@ export function NewCustomerWizard() {
         alternatePhone: alternate ? `+91${alternate}` : undefined,
         email: email.trim() || undefined,
       });
+      setCustomerId(id);
+      setCopyNote("");
       setStep("done");
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Could not save the customer.");
@@ -135,12 +139,25 @@ export function NewCustomerWizard() {
       <div className={styles.panel}>
         {recaptchaHost}
         <p className={styles.note} role="status">
-          Customer created for {displayPhone(phone)}. Staff can attach counter bookings to this record.
+          Customer created for {displayPhone(phone)}. Staff use this ID for counter bookings.
         </p>
         <dl className={styles.summary}>
+          <dt>Customer ID</dt>
+          <dd className={styles.idRow}>
+            <span>{customerId}</span>
+            <button type="button" className={styles.copy} onClick={() => void copyCustomerId(customerId, setCopyNote)}>
+              <CopyIcon />
+              <span className={styles.sr}>Copy customer ID</span>
+            </button>
+          </dd>
           <dt>Billing name</dt>
           <dd>{billingName.trim()}</dd>
         </dl>
+        {copyNote ? (
+          <p className={styles.hint} role="status">
+            {copyNote}
+          </p>
+        ) : null}
         <p className={styles.hint}>This billing name is locked and is used on every invoice.</p>
       </div>
     );
@@ -433,6 +450,24 @@ function PhoneControl({
         </p>
       ) : null}
     </div>
+  );
+}
+
+async function copyCustomerId(id: string, setNote: (note: string) => void): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(id);
+    setNote("Copied.");
+  } catch {
+    setNote("Could not copy. Select the ID and copy it.");
+  }
+}
+
+function CopyIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
+      <rect x="7" y="7" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M5 13H4.5A1.5 1.5 0 0 1 3 11.5v-7A1.5 1.5 0 0 1 4.5 3h7A1.5 1.5 0 0 1 13 4.5V5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
   );
 }
 

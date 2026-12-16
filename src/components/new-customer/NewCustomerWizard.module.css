@@ -138,6 +138,7 @@
 .primary,
 .quiet,
 .eye,
+.copy,
 .locate,
 .results button {
   font: inherit;
@@ -187,7 +188,8 @@
   text-underline-offset: 0.15em;
 }
 
-.eye {
+.eye,
+.copy {
   width: 48px;
   height: 48px;
   display: grid;
@@ -199,7 +201,8 @@
   transition: background-color var(--duration-quick) var(--ease-standard);
 }
 
-.eye:hover {
+.eye:hover,
+.copy:hover {
   background: var(--color-focus-muted);
 }
 
@@ -330,6 +333,13 @@
 
 .summary dd {
   font-weight: 500;
+}
+
+.idRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .sr {
