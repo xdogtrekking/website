@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { destinations } from "@/config/catalog";
 import styles from "./SearchBar.module.css";
 
 export function SearchBar() {
@@ -16,16 +15,16 @@ export function SearchBar() {
   }
 
   return (
-    <form className={styles.wrap} onSubmit={onSubmit} role="search">
+    <form className={styles.wrap} onSubmit={onSubmit} role="search" aria-label="Search products">
       <div className={styles.bar}>
         <label className={styles.field}>
-          <span className={styles.label}>Where</span>
+          <span className={styles.label}>What</span>
           <input
             className={styles.input}
             name="q"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={destinations[0]}
+            placeholder="Camping Tent"
             autoComplete="off"
           />
         </label>
