@@ -16,15 +16,15 @@ import {
 /**
  * Walk-in signup via Firebase Auth phone OTP + one Firestore create on submit.
  *
- * Document id is a 7-character nanoid, also stored as `id`. `authUid` is the
+ * Document id is 8 letters or digits, also stored as `id`. `authUid` is the
  * phone-login uid. That pair is what docs `firebase/firestore.rules` allows.
  * The ID file stays at `customers/{auth.uid}/id-document/…` (storage.rules).
  */
 
-/** Same alphabet as the Firestore rule `[A-Za-z0-9_-]{7}`. */
+/** Same alphabet as the Firestore rule `[A-Za-z0-9]{8}`. */
 const newCustomerId = customAlphabet(
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-",
-  7,
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
+  8,
 );
 
 export class CustomerServiceError extends Error {
