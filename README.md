@@ -30,7 +30,7 @@ Walk-in sign-up: https://xdogtrekking.github.io/website/forms/new-customer/
 - `src/config/site.ts` — brand, contact, nav
 - `src/config/catalog.ts` — categories and featured gear
 - `public/catalog.json` — lean catalog seed for later MiniSearch
-- `src/lib/firebase.ts` — public Firebase web client config (Auth / Firestore / Storage); override with `NEXT_PUBLIC_FIREBASE_*` if needed
+- `src/lib/firebase.ts` — public Firebase web client config for the website app (inlined; not env vars; not the admin appId/measurementId)
 
 Firestore and Storage security rules and Firebase deploy config live in the private **xdogtrekking/docs** repo (`firebase/`). See its `FIREBASE_SETUP.md`. This repo only consumes the public client config at runtime.
 
