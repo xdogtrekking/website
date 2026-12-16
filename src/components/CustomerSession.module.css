@@ -1,0 +1,9 @@
+.notice {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--error-red);
+  font-size: var(--font-size-14);
+  text-align: center;
+}

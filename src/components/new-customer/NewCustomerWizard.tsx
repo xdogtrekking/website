@@ -55,6 +55,19 @@ export function NewCustomerWizard() {
   const stepRef = useRef<Step>("phone");
 
   useEffect(() => {
+    const onSignedOut = (event: Event) => {
+      const message = event instanceof CustomEvent && typeof event.detail === "string" ? event.detail : "";
+      setPending(false);
+      setCustomerId("");
+      setExistingCustomer(false);
+      setFormError(message || "This account is blacklisted.");
+      setStep("phone");
+    };
+    window.addEventListener("xdog-customer-signed-out", onSignedOut);
+    return () => window.removeEventListener("xdog-customer-signed-out", onSignedOut);
+  }, []);
+
+  useEffect(() => {
     const previous = stepRef.current;
     if (previous !== "otp" && step === "otp") document.getElementById("otp")?.focus();
     if (previous === "otp" && step === "phone") document.getElementById("phone")?.focus();

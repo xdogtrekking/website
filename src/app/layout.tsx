@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CustomerSession } from "@/components/CustomerSession";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { siteConfig } from "@/config/site";
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
+        <CustomerSession />
         <Header />
         <main>{children}</main>
         <Footer />
