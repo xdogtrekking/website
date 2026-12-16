@@ -58,8 +58,8 @@ function acceptedIdFile(file: File): boolean {
 
 export function validateDetails(values: DetailValues): DetailErrors {
   const errors: DetailErrors = {};
-  if (!values.billingName.trim()) errors.billingName = "Enter the billing name.";
-  if (!values.address.trim()) errors.address = "Enter the address.";
+  if (!values.billingName.trim()) errors.billingName = "Enter the full name.";
+  if (!values.address.trim()) errors.address = "Enter the delivery address.";
   if (!values.location) errors.location = "Pin the location on the map.";
   if (!idDocumentTypes.some((item) => item.value === values.idType)) errors.idType = "Choose an ID.";
   if (!values.file) errors.file = "Upload a photo or PDF of that ID.";

@@ -150,9 +150,9 @@ export function NewCustomerWizard() {
               <span className={styles.sr}>Copy customer ID</span>
             </button>
           </dd>
-          <dt>Billing name</dt>
+          <dt>Full Name</dt>
           <dd>{billingName.trim()}</dd>
-          <dt>Billing address</dt>
+          <dt>Delivery Address</dt>
           <dd className={styles.address}>{address.trim()}</dd>
         </dl>
         {copyNote ? (
@@ -160,7 +160,7 @@ export function NewCustomerWizard() {
             {copyNote}
           </p>
         ) : null}
-        <p className={styles.hint}>This billing name is locked and is used on every invoice.</p>
+        <p className={styles.hint}>This full name is locked and is used on every invoice.</p>
       </div>
     );
   }
@@ -234,7 +234,7 @@ export function NewCustomerWizard() {
         <p className={styles.hint}>Verified mobile {displayPhone(phone)}.</p>
         <div className={styles.field} data-invalid={errors.billingName ? "true" : "false"}>
           <div className={styles.labelRow}>
-            <label htmlFor="billingName">Billing name</label>
+            <label htmlFor="billingName">Full Name</label>
             <button
               type="button"
               className={styles.eye}
@@ -243,7 +243,7 @@ export function NewCustomerWizard() {
               onClick={() => setNameNote((open) => !open)}
             >
               <EyeIcon />
-              <span className={styles.sr}>About billing name</span>
+              <span className={styles.sr}>About full name</span>
             </button>
           </div>
           <input
@@ -266,7 +266,7 @@ export function NewCustomerWizard() {
           ) : null}
         </div>
         <div className={styles.field} data-invalid={errors.address ? "true" : "false"}>
-          <label htmlFor="address">Address</label>
+          <label htmlFor="address">Delivery Address</label>
           <textarea
             id="address"
             name="address"
