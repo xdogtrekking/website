@@ -16,15 +16,19 @@ import {
 /**
  * Walk-in signup via Firebase Auth phone OTP + one Firestore create on submit.
  *
- * Document id is 8 letters or digits, also stored as `id`. `authUid` is the
- * phone-login uid. That pair is what docs `firebase/firestore.rules` allows.
- * The ID file stays at `customers/{auth.uid}/id-document/…` (storage.rules).
+ * Document id is letters and digits, also stored as `id`. `authUid` is the
+ * phone-login uid. Rules allow any length of that alphabet, so raising
+ * `customerIdLength` later does not require a rules change. Ids already
+ * issued stay valid. The ID file stays at `customers/{auth.uid}/id-document/…`.
  */
 
-/** Same alphabet as the Firestore rule `[A-Za-z0-9]{8}`. */
+/** Current issued length. Not enforced by Firestore rules. */
+const customerIdLength = 8;
+
+/** Same alphabet as the Firestore rule `[A-Za-z0-9]+`. */
 const newCustomerId = customAlphabet(
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
-  8,
+  customerIdLength,
 );
 
 export class CustomerServiceError extends Error {
