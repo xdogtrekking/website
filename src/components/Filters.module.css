@@ -94,7 +94,7 @@
   border: 0;
   border-radius: var(--radius-md);
   background: var(--color-accent);
-  color: var(--text-white);
+  color: var(--text-on-accent);
   font-weight: 700;
   cursor: pointer;
   transition:

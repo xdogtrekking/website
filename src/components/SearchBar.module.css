@@ -58,7 +58,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-accent);
-  color: var(--text-white);
+  color: var(--text-on-accent);
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;

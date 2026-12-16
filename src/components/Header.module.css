@@ -36,7 +36,7 @@
   height: 2rem;
   border-radius: var(--radius-md);
   background: var(--color-accent);
-  color: var(--text-white);
+  color: var(--text-on-accent);
   display: grid;
   place-items: center;
   font-size: 0.9rem;

@@ -9,9 +9,9 @@ This file is **reference-only**. It does **not** override tokens, colours, typog
 
 ## Canonical source
 
-**xdogtrekking/docs → [`design/`](https://github.com/xdogtrekking/docs/tree/38dd028f3d4e39449da91cf0ec37ef96e2898765/design)** is the single source of truth — especially [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/38dd028f3d4e39449da91cf0ec37ef96e2898765/design/DESIGN.md) and its **[## Responsiveness](https://github.com/xdogtrekking/docs/blob/38dd028f3d4e39449da91cf0ec37ef96e2898765/design/DESIGN.md#responsiveness)** section.
+**xdogtrekking/docs → [`design/`](https://github.com/xdogtrekking/docs/tree/8d07c576cac4b960d6172e7cf90b5599514e8e3d/design)** is the single source of truth — especially [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/8d07c576cac4b960d6172e7cf90b5599514e8e3d/design/DESIGN.md) and its **[## Responsiveness](https://github.com/xdogtrekking/docs/blob/8d07c576cac4b960d6172e7cf90b5599514e8e3d/design/DESIGN.md#responsiveness)** section.
 
-Pinned docs commit: `38dd028f3d4e39449da91cf0ec37ef96e2898765`.
+Pinned docs commit: `8d07c576cac4b960d6172e7cf90b5599514e8e3d`.
 
 ## Load order (unchanged)
 

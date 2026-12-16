@@ -6,7 +6,7 @@ import styles from "./ProductCard.module.css";
 
 export function ProductGrid({ products }: { products: Product[] }) {
   if (products.length === 0) {
-    return <p className={styles.sub}>Nothing in this list yet. Check back after the catalog publish.</p>;
+    return <p className={styles.empty}>Nothing in this list yet. Check back after the catalog publish.</p>;
   }
   return (
     <div className={styles.grid}>
@@ -19,18 +19,16 @@ export function ProductGrid({ products }: { products: Product[] }) {
 
 function ProductCard({ product }: { product: Product }) {
   const category = categories.find((item) => item.id === product.categoryId);
+  const metaParts = [category?.name, product.label].filter(Boolean);
   return (
     <Link href={`/product/${product.slug}/`} className={styles.card}>
       <div className={styles.photo}>
         <GearPhoto kind={product.categoryId} label={product.name} />
       </div>
-      <div className={styles.meta}>
-        <div className={styles.nameRow}>
-          <span className={styles.name}>{product.name}</span>
-          {product.label ? <span className={styles.label}>{product.label}</span> : null}
-        </div>
-        <span className={styles.sub}>{category?.name}</span>
-        <span className={styles.sub}>{product.priceBand}</span>
+      <div className={styles.body}>
+        <span className={styles.title}>{product.name}</span>
+        <span className={styles.price}>{product.priceBand}</span>
+        {metaParts.length > 0 ? <span className={styles.meta}>{metaParts.join(" · ")}</span> : null}
       </div>
     </Link>
   );
