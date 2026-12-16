@@ -39,21 +39,45 @@ export type DetailValues = {
   billingName: string;
   address: string;
   location: LatLng | null;
-  idType: string;
-  file: File | null;
   alternatePhone: string;
   email: string;
   primaryPhone: string;
 };
 
-export type DetailField = "billingName" | "address" | "location" | "idType" | "file" | "alternatePhone" | "email";
+export type DetailField = "billingName" | "address" | "location" | "alternatePhone" | "email";
 export type DetailErrors = Partial<Record<DetailField, string>>;
 
-const detailOrder: DetailField[] = ["billingName", "address", "location", "idType", "file", "alternatePhone", "email"];
+const detailOrder: DetailField[] = ["billingName", "address", "location", "alternatePhone", "email"];
+
+export type IdUpload = { type: IdDocumentType; file: File };
+export type IdFiles = Partial<Record<IdDocumentType, File | null>>;
 
 function acceptedIdFile(file: File): boolean {
   if (file.type.startsWith("image/") || file.type === "application/pdf") return true;
   return /\.(png|jpe?g|webp|gif|pdf|heic|heif)$/i.test(file.name);
+}
+
+export function chosenIdDocuments(files: IdFiles): IdUpload[] {
+  return idDocumentTypes.flatMap((item) => {
+    const file = files[item.value];
+    return file ? [{ type: item.value, file }] : [];
+  });
+}
+
+export function validateDocuments(files: IdFiles): {
+  form?: string;
+  rows: Partial<Record<IdDocumentType, string>>;
+} {
+  const chosen = chosenIdDocuments(files);
+  const rows: Partial<Record<IdDocumentType, string>> = {};
+  if (chosen.length === 0) {
+    return { form: "Upload at least one ID document. You can upload all of them.", rows };
+  }
+  for (const item of chosen) {
+    if (!acceptedIdFile(item.file)) rows[item.type] = "Upload a photo or PDF.";
+    else if (item.file.size > maxIdBytes) rows[item.type] = "That file is larger than 5 MB.";
+  }
+  return { rows };
 }
 
 export function validateDetails(values: DetailValues): DetailErrors {
@@ -61,10 +85,6 @@ export function validateDetails(values: DetailValues): DetailErrors {
   if (!values.billingName.trim()) errors.billingName = "Enter the full name.";
   if (!values.address.trim()) errors.address = "Enter the delivery address.";
   if (!values.location) errors.location = "Pin the location on the map.";
-  if (!idDocumentTypes.some((item) => item.value === values.idType)) errors.idType = "Choose an ID.";
-  if (!values.file) errors.file = "Upload a photo or PDF of that ID.";
-  else if (!acceptedIdFile(values.file)) errors.file = "Upload a photo or PDF.";
-  else if (values.file.size > maxIdBytes) errors.file = "That file is larger than 5 MB.";
 
   const alternate = nationalNumber(values.alternatePhone);
   if (values.alternatePhone.replace(/\D/g, "") && !/^\d{10}$/.test(alternate)) {
@@ -86,7 +106,5 @@ export function firstDetailError(errors: DetailErrors): DetailField | null {
 
 export function detailFocusId(field: DetailField): string {
   if (field === "location") return "place";
-  if (field === "idType") return "id-aadhaar";
-  if (field === "file") return "idFile";
   return field;
 }

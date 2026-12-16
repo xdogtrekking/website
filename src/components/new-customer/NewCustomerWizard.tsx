@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
+  chosenIdDocuments,
   detailFocusId,
   displayPhone,
   firstDetailError,
@@ -11,8 +12,10 @@ import {
   otpLength,
   phoneError,
   validateDetails,
+  validateDocuments,
   type DetailErrors,
   type IdDocumentType,
+  type IdFiles,
   type LatLng,
 } from "@/lib/newCustomerForm";
 import { createWalkInCustomer, sendPhoneOtp, verifyPhoneOtp } from "@/lib/walkInCustomer";
@@ -29,8 +32,10 @@ export function NewCustomerWizard() {
   const [nameNote, setNameNote] = useState(false);
   const [address, setAddress] = useState("");
   const [location, setLocation] = useState<LatLng | null>(null);
-  const [idType, setIdType] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<IdFiles>({});
+  const [docFormError, setDocFormError] = useState("");
+  const [docErrors, setDocErrors] = useState<Partial<Record<IdDocumentType, string>>>({});
+  const [uploadedDocs, setUploadedDocs] = useState<string[]>([]);
   const [alternatePhone, setAlternatePhone] = useState("");
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<DetailErrors & { phone?: string; otp?: string }>({});
@@ -96,19 +101,26 @@ export function NewCustomerWizard() {
       billingName,
       address,
       location,
-      idType,
-      file,
       alternatePhone,
       email,
       primaryPhone: phone,
     });
+    const documents = validateDocuments(files);
     setErrors(next);
+    setDocErrors(documents.rows);
+    setDocFormError(documents.form ?? "");
     const invalid = firstDetailError(next);
     if (invalid) {
       document.getElementById(detailFocusId(invalid))?.focus();
       return;
     }
-    if (!location || !file) return;
+    const badType = idDocumentTypes.find((item) => documents.rows[item.value])?.value;
+    if (documents.form || badType) {
+      document.getElementById(`id-${badType ?? "aadhaar"}`)?.focus();
+      return;
+    }
+    if (!location) return;
+    const idDocuments = chosenIdDocuments(files);
     setPending(true);
     setFormError("");
     try {
@@ -118,10 +130,13 @@ export function NewCustomerWizard() {
         billingName: billingName.trim(),
         address: address.trim(),
         location,
-        idDocument: { type: idType as IdDocumentType, file },
+        idDocuments,
         alternatePhone: alternate ? `+91${alternate}` : undefined,
         email: email.trim() || undefined,
       });
+      setUploadedDocs(
+        idDocuments.map((item) => idDocumentTypes.find((type) => type.value === item.type)?.label ?? item.type),
+      );
       setCustomerId(id);
       setCopyNote("");
       setStep("done");
@@ -154,6 +169,8 @@ export function NewCustomerWizard() {
           <dd>{billingName.trim()}</dd>
           <dt>Delivery Address</dt>
           <dd className={styles.address}>{address.trim()}</dd>
+          <dt>Documents</dt>
+          <dd>{uploadedDocs.join(", ")}</dd>
         </dl>
         {copyNote ? (
           <p className={styles.hint} role="status">
@@ -292,43 +309,51 @@ export function NewCustomerWizard() {
             setErrors((current) => ({ ...current, location: undefined }));
           }}
         />
-        <fieldset className={styles.docs} data-invalid={errors.idType ? "true" : "false"}>
-          <legend>ID document</legend>
-          <div className={styles.chips}>
-            {idDocumentTypes.map((item) => (
-              <label key={item.value} className={styles.chip}>
-                <input
-                  id={item.value === "aadhaar" ? "id-aadhaar" : undefined}
-                  type="radio"
-                  name="idType"
-                  value={item.value}
-                  checked={idType === item.value}
-                  onChange={() => setIdType(item.value)}
-                />
-                {item.label}
-              </label>
-            ))}
-          </div>
-          {errors.idType ? <p className={styles.error}>{errors.idType}</p> : null}
+        <fieldset className={styles.docs} data-invalid={docFormError ? "true" : "false"}>
+          <legend>ID documents</legend>
+          <p className={styles.hint}>Upload at least one. You can upload all of them.</p>
+          {idDocumentTypes.map((item) => (
+            <div key={item.value} className={styles.field} data-invalid={docErrors[item.value] ? "true" : "false"}>
+              <label htmlFor={`id-${item.value}`}>{item.label}</label>
+              <input
+                key={files[item.value] ? `${item.value}-set` : `${item.value}-empty`}
+                id={`id-${item.value}`}
+                name={`id-${item.value}`}
+                type="file"
+                accept="image/*,.pdf"
+                aria-invalid={docErrors[item.value] ? true : undefined}
+                aria-describedby={docErrors[item.value] ? `id-${item.value}-error` : undefined}
+                onChange={(event) => {
+                  const next = event.target.files?.[0] ?? null;
+                  setFiles((current) => ({ ...current, [item.value]: next }));
+                  setDocErrors((current) => ({ ...current, [item.value]: undefined }));
+                  setDocFormError("");
+                }}
+              />
+              {files[item.value] ? (
+                <div className={styles.labelRow}>
+                  <p className={styles.hint}>{files[item.value]?.name}</p>
+                  <button
+                    type="button"
+                    className={styles.quiet}
+                    onClick={() => {
+                      setFiles((current) => ({ ...current, [item.value]: null }));
+                      setDocErrors((current) => ({ ...current, [item.value]: undefined }));
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : null}
+              {docErrors[item.value] ? (
+                <p id={`id-${item.value}-error`} className={styles.error}>
+                  {docErrors[item.value]}
+                </p>
+              ) : null}
+            </div>
+          ))}
+          {docFormError ? <p className={styles.error}>{docFormError}</p> : null}
         </fieldset>
-        <div className={styles.field} data-invalid={errors.file ? "true" : "false"}>
-          <label htmlFor="idFile">Upload</label>
-          <input
-            id="idFile"
-            name="idFile"
-            type="file"
-            accept="image/*,.pdf"
-            aria-invalid={errors.file ? true : undefined}
-            aria-describedby={errors.file ? "file-error" : undefined}
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-          />
-          {file ? <p className={styles.hint}>{file.name}</p> : null}
-          {errors.file ? (
-            <p id="file-error" className={styles.error}>
-              {errors.file}
-            </p>
-          ) : null}
-        </div>
         <PhoneControl
           id="alternatePhone"
           label="Alternate phone"

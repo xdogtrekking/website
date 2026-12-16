@@ -19,7 +19,8 @@ import {
  * Document id is letters and digits, also stored as `id`. `authUid` is the
  * phone-login uid. Rules allow any length of that alphabet, so raising
  * `customerIdLength` later does not require a rules change. Ids already
- * issued stay valid. The ID file stays at `customers/{auth.uid}/id-document/…`.
+ * issued stay valid. ID files stay at `customers/{auth.uid}/id-document/{type}/…`,
+ * one file per type, from one document up to all four.
  */
 
 /** Current issued length. Not enforced by Firestore rules. */
@@ -43,7 +44,7 @@ export type WalkInCustomer = {
   billingName: string;
   address: string;
   location: LatLng;
-  idDocument: { type: IdDocumentType; file: File };
+  idDocuments: { type: IdDocumentType; file: File }[];
   alternatePhone?: string;
   email?: string;
 };
@@ -147,13 +148,13 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
   if (user.phoneNumber !== customer.phone) {
     throw new CustomerServiceError("The verified number does not match this form. Start again.");
   }
+  if (customer.idDocuments.length < 1) {
+    throw new CustomerServiceError("Upload at least one ID document. You can upload all of them.");
+  }
 
   const db = getFirebaseFirestore();
   const id = newCustomerId();
   const storage = getFirebaseStorage();
-  const safeName = customer.idDocument.file.name.replace(/[^\w.\-]+/g, "_") || "id-document";
-  const objectPath = `customers/${user.uid}/id-document/${safeName}`;
-  const objectRef = ref(storage, objectPath);
 
   try {
     const existing = await getDocs(
@@ -163,10 +164,20 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       throw new CustomerServiceError("A customer record already exists for this number.");
     }
 
-    await uploadBytes(objectRef, customer.idDocument.file, {
-      contentType: customer.idDocument.file.type || undefined,
-    });
-    const fileUrl = await getDownloadURL(objectRef);
+    const seen = new Set<IdDocumentType>();
+    const idDocuments: { type: IdDocumentType; file: string }[] = [];
+    for (const item of customer.idDocuments) {
+      if (seen.has(item.type) || idDocuments.length >= 4) {
+        throw new CustomerServiceError("Upload each ID type once, up to all four.");
+      }
+      seen.add(item.type);
+      const safeName = item.file.name.replace(/[^\w.\-]+/g, "_") || "id-document";
+      const objectRef = ref(storage, `customers/${user.uid}/id-document/${item.type}/${safeName}`);
+      await uploadBytes(objectRef, item.file, {
+        contentType: item.file.type || undefined,
+      });
+      idDocuments.push({ type: item.type, file: await getDownloadURL(objectRef) });
+    }
 
     const payload: Record<string, unknown> = {
       id,
@@ -175,10 +186,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       billingName: customer.billingName,
       address: customer.address,
       location: new GeoPoint(customer.location.lat, customer.location.lng),
-      idDocument: {
-        type: customer.idDocument.type,
-        file: fileUrl,
-      },
+      idDocuments,
     };
     if (customer.alternatePhone) payload.alternatePhone = customer.alternatePhone;
     if (customer.email) payload.email = customer.email;
