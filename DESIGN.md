@@ -102,7 +102,6 @@ Short ease (~0.15–0.2s) for hover and colour; light press scale on buttons; co
 
 ## Don't
 
-- Don't reference Cleartrip, Global Air Travels, or any prior cab-site tokens.
 - Don't invent brand accent hex values; leave primaries as TBD placeholders until XDog chooses them.
 - Don't add web fonts without updating this file.
 - Don't introduce a second accent colour.
