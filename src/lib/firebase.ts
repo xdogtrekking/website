@@ -7,6 +7,10 @@ import { getStorage, type FirebaseStorage } from "firebase/storage";
  * Public Firebase web client config (safe in the browser).
  * Override with NEXT_PUBLIC_FIREBASE_* env vars when needed; defaults match
  * the XDog website Firebase project pasted by Avinash.
+ *
+ * Firestore and Storage security rules and Firebase deploy config live in the
+ * private xdogtrekking/admin repo (firebase/). See its FIREBASE_SETUP.md.
+ * This repo only consumes the public client config at runtime.
  */
 export const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "AIzaSyDegHvgh_wytcml6CGSATWcQGdS1-OdzJE",

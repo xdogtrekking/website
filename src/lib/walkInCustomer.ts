@@ -177,7 +177,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<vo
         : "";
     if (code.includes("permission-denied")) {
       throw new CustomerServiceError(
-        "Could not save the customer. Firestore or Storage rules blocked the write.",
+        "Could not save the customer. Access was denied by the shop database.",
       );
     }
     if (code.includes("network") || code === "storage/retry-limit-exceeded") {
