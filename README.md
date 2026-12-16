@@ -1,6 +1,6 @@
 # XDog Trekking — website
 
-Customer storefront. Visual theme is Airbnb-style; canonical design lives in **xdogtrekking/docs → design/** at commit [`bc717a17236b9698e2ac07306e3746c0e1a219b4`](https://github.com/xdogtrekking/docs/commit/bc717a17236b9698e2ac07306e3746c0e1a219b4) (see root `DESIGN.md` pointer). Brand accent colours are still TBD.
+Customer storefront. Visual theme is Airbnb-style; canonical design lives in **xdogtrekking/docs → design/** at commit [`e73f6842ddbabbcb489a9e2ae4ec466830de1840`](https://github.com/xdogtrekking/docs/commit/e73f6842ddbabbcb489a9e2ae4ec466830de1840) (see root `DESIGN.md` pointer). Brand accent colours are still TBD.
 
 ## Local
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and check 360px width.
+Open http://localhost:3000 and check 375px width.
 
 ```bash
 GITHUB_PAGES=true npm run build

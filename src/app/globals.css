@@ -1,5 +1,5 @@
 :root {
-  /* Colors — provisional Airbnb (docs design/DESIGN.md @ bc717a1) */
+  /* Colors — docs design/DESIGN.md @ e73f684 (Extraction-first, zero tolerance) */
   --color-accent: #ff385c;
   --color-accent-hover: #da1249;
   --color-accent-muted: #fff5f6;
@@ -15,16 +15,17 @@
   --border-color: #dddddd;
   --border-focus: #222222;
   --border-hover: #c1c1c1;
+  /* UNVERIFIED in docs — working value only, not treated as decided */
   --overlay-scrim: rgba(0, 0, 0, 0.4);
   --success-green: #008a05;
-  --success-green-light: #eaf6f0;
+  --success-green-light: #f1faf2;
   --error-red: #c13515;
   --error-red-light: #fff5f3;
 
   /* Typography */
   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  /* Radius ladder — docs @ bc717a1 (extraction-first; square = 1:1, not 0 radius) */
+  /* Radius ladder — square = 1:1 aspect, not 0 radius */
   --radius-none: 0;
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -38,6 +39,7 @@
   /* Elevation */
   --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.04), 0 4px 8px rgba(0, 0, 0, 0.1);
   --shadow-sheet: 0 0 0 1px rgba(0, 0, 0, 0.02), 0 8px 24px rgba(0, 0, 0, 0.1);
+  /* --shadow-focus UNVERIFIED in docs (3px ring); working value only */
   --shadow-focus: 0 0 0 3px var(--color-focus-muted);
 
   /* Motion */

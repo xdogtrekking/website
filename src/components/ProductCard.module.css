@@ -1,7 +1,7 @@
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 12px;
 }
 
 @media (min-width: 480px) {
@@ -13,7 +13,7 @@
 @media (min-width: 744px) {
   .grid {
     grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
+    gap: 16px;
   }
 }
 
@@ -36,6 +36,7 @@
     transform var(--duration-emphasized) var(--ease-standard);
 }
 
+/* Hover lift/shadow roles UNVERIFIED in docs — working values only */
 .card:hover {
   box-shadow: var(--shadow-sheet);
   transform: translateY(-2px);
@@ -62,12 +63,14 @@
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
+  /* height UNVERIFIED in docs — working 20px */
   height: 20px;
   padding: 4px 8px;
+  /* radius / New·Popular colour pairing UNVERIFIED — working values */
   border-radius: var(--radius-none);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.33;
 }
 
 .badgeNew {
@@ -92,17 +95,18 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 16px;
+  padding: 12px;
 }
 
 .title {
   font-size: 14px;
   font-weight: 600;
-  line-height: 1.29;
+  line-height: 1.43;
   color: var(--text-dark);
 }
 
 .price {
+  /* weight 700 at 14px UNVERIFIED in docs — working value */
   font-size: 14px;
   font-weight: 700;
   color: var(--text-dark);
