@@ -349,46 +349,63 @@ export function NewCustomerWizard() {
         <fieldset className={styles.docs} data-invalid={docFormError ? "true" : "false"}>
           <legend>ID documents</legend>
           <p className={styles.hint}>Upload at least one. You can upload all of them.</p>
-          {idDocumentTypes.map((item) => (
-            <div key={item.value} className={styles.field} data-invalid={docErrors[item.value] ? "true" : "false"}>
-              <label htmlFor={`id-${item.value}`}>{item.label}</label>
-              <input
-                key={files[item.value] ? `${item.value}-set` : `${item.value}-empty`}
-                id={`id-${item.value}`}
-                name={`id-${item.value}`}
-                type="file"
-                accept="image/*,.pdf"
-                aria-invalid={docErrors[item.value] ? true : undefined}
-                aria-describedby={docErrors[item.value] ? `id-${item.value}-error` : undefined}
-                onChange={(event) => {
-                  const next = event.target.files?.[0] ?? null;
-                  setFiles((current) => ({ ...current, [item.value]: next }));
-                  setDocErrors((current) => ({ ...current, [item.value]: undefined }));
-                  setDocFormError("");
-                }}
-              />
-              {files[item.value] ? (
-                <div className={styles.labelRow}>
-                  <p className={styles.hint}>{files[item.value]?.name}</p>
-                  <button
-                    type="button"
-                    className={styles.quiet}
-                    onClick={() => {
-                      setFiles((current) => ({ ...current, [item.value]: null }));
-                      setDocErrors((current) => ({ ...current, [item.value]: undefined }));
-                    }}
-                  >
-                    Remove
-                  </button>
-                </div>
-              ) : null}
-              {docErrors[item.value] ? (
-                <p id={`id-${item.value}-error`} className={styles.error}>
-                  {docErrors[item.value]}
+          <div className={styles.docRow}>
+            {idDocumentTypes.map((item) => (
+              <label
+                key={item.value}
+                className={styles.docPill}
+                data-selected={files[item.value] ? "true" : "false"}
+                data-invalid={docErrors[item.value] ? "true" : "false"}
+              >
+                <input
+                  key={files[item.value] ? `${item.value}-set` : `${item.value}-empty`}
+                  id={`id-${item.value}`}
+                  className={styles.docFile}
+                  name={`id-${item.value}`}
+                  type="file"
+                  accept="image/*,.pdf"
+                  aria-invalid={docErrors[item.value] ? true : undefined}
+                  aria-describedby={docErrors[item.value] ? `id-${item.value}-error` : undefined}
+                  onChange={(event) => {
+                    const next = event.target.files?.[0] ?? null;
+                    setFiles((current) => ({ ...current, [item.value]: next }));
+                    setDocErrors((current) => ({ ...current, [item.value]: undefined }));
+                    setDocFormError("");
+                  }}
+                />
+                <span className={styles.docIcon} aria-hidden>
+                  <DocIcon type={item.value} />
+                </span>
+                {item.label}
+              </label>
+            ))}
+          </div>
+          {idDocumentTypes.map((item) =>
+            files[item.value] ? (
+              <div key={`${item.value}-chosen`} className={styles.labelRow}>
+                <p className={styles.hint}>
+                  {item.label}: {files[item.value]?.name}
                 </p>
-              ) : null}
-            </div>
-          ))}
+                <button
+                  type="button"
+                  className={styles.quiet}
+                  onClick={() => {
+                    setFiles((current) => ({ ...current, [item.value]: null }));
+                    setDocErrors((current) => ({ ...current, [item.value]: undefined }));
+                  }}
+                >
+                  Remove
+                </button>
+              </div>
+            ) : null,
+          )}
+          {idDocumentTypes.map((item) =>
+            docErrors[item.value] ? (
+              <p key={`${item.value}-error`} id={`id-${item.value}-error`} className={styles.error}>
+                {docErrors[item.value]}
+              </p>
+            ) : null,
+          )}
           {docFormError ? <p className={styles.error}>{docFormError}</p> : null}
         </fieldset>
         <PhoneControl
@@ -527,6 +544,45 @@ async function copyCustomerId(id: string, setNote: (note: string) => void): Prom
   } catch {
     setNote("Could not copy. Select the ID and copy it.");
   }
+}
+
+function DocIcon({ type }: { type: IdDocumentType }) {
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.6,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+  return (
+    <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden>
+      {type === "aadhaar" ? (
+        <>
+          <rect x="5" y="7" width="18" height="14" rx="2" {...common} />
+          <circle cx="11" cy="14" r="2" {...common} />
+          <path d="M16 12h4M16 16h4" {...common} />
+        </>
+      ) : null}
+      {type === "pan" ? (
+        <>
+          <path d="M8 6h8l5 5v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" {...common} />
+          <path d="M16 6v5h5M10 16h8M10 19h5" {...common} />
+        </>
+      ) : null}
+      {type === "voter_id" ? (
+        <>
+          <rect x="6" y="7" width="16" height="14" rx="2" {...common} />
+          <path d="M11 14.5l2 2 4.5-4.5" {...common} />
+        </>
+      ) : null}
+      {type === "college_id" ? (
+        <>
+          <path d="M4 12l10-5 10 5-10 5z" {...common} />
+          <path d="M8 14.5V19c2.2 1.6 9.8 1.6 12 0v-4.5" {...common} />
+        </>
+      ) : null}
+    </svg>
+  );
 }
 
 function CopyIcon() {
