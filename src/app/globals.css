@@ -1,29 +1,51 @@
 :root {
-  --color-primary: #222222;
-  --color-primary-hover: #000000;
+  /* Colors — provisional Airbnb (DESIGN.md) */
+  --color-accent: #ff385c;
+  --color-accent-hover: #da1249;
+  --color-accent-muted: #fff5f6;
   --color-focus: #222222;
-  --color-focus-tint: #f7f7f7;
+  --color-focus-muted: #f7f7f7;
   --bg-main: #f7f7f7;
   --bg-card: #ffffff;
   --text-dark: #222222;
-  --text-gray: #6a6a6a;
-  --text-muted: #b0b0b0;
+  --text-gray: #6c6c6c;
+  --text-muted: #c1c1c1;
   --text-white: #ffffff;
-  --border-color: #ebebeb;
-  --border-focus: var(--color-focus);
-  --border-hover: #dddddd;
+  --border-color: #dddddd;
+  --border-focus: #222222;
+  --border-hover: #c1c1c1;
   --success-green: #008a05;
-  --success-green-light: #eaf6ee;
+  --success-green-light: #eaf6f0;
   --error-red: #c13515;
-  --error-red-light: #fdf2f0;
-  --selected-fill: #f7f7f7;
+  --error-red-light: #fff5f3;
+  --overlay-scrim: rgba(0, 0, 0, 0.4);
+
+  /* Typography */
   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --radius-sm: 8px;
-  --radius-lg: 16px;
-  --radius-pill: 50px;
-  --shadow-card: 0 6px 16px rgba(0, 0, 0, 0.08);
-  --shadow-sheet: 0 8px 28px rgba(0, 0, 0, 0.18);
-  --shadow-focus: 0 0 0 3px var(--color-focus-tint);
+
+  /* Radius ladder */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-pill: 9999px;
+  --radius-circle: 50%;
+
+  /* Elevation */
+  --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.04), 0 4px 8px rgba(0, 0, 0, 0.1);
+  --shadow-sheet: 0 0 0 1px rgba(0, 0, 0, 0.02), 0 8px 24px rgba(0, 0, 0, 0.1);
+  --shadow-focus: 0 0 0 3px var(--color-focus-muted);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 0.1s;
+  --duration-quick: 0.15s;
+  --duration-base: 0.2s;
+  --duration-emphasized: 0.25s;
+  --duration-slow: 0.3s;
+
+  /* Layout */
   --content-max: 1200px;
   --header-z: 40;
   --drawer-z: 80;
@@ -46,7 +68,7 @@ body {
   font-family: var(--font-family);
   background: var(--bg-card);
   color: var(--text-dark);
-  line-height: 1.5;
+  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
 }

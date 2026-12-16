@@ -79,7 +79,7 @@ export function LocationField({
     pinAt(L, map, value);
     const zoom = Math.max(map.getZoom(), 16);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) map.setView([value.lat, value.lng], zoom);
-    else map.flyTo([value.lat, value.lng], zoom, { duration: 0.35 });
+    else map.flyTo([value.lat, value.lng], zoom, { duration: 0.3 });
   }, [value]);
 
   useEffect(() => {

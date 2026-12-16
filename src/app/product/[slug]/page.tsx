@@ -28,7 +28,7 @@ export default async function ProductPage({ params }: Props) {
           <GearPhoto kind={product.categoryId} label={product.name} />
         </div>
         <div>
-          <p className={styles.lead} style={{ marginBottom: "0.25rem" }}>{category?.name}</p>
+          <p className={`${styles.lead} ${styles.category}`}>{category?.name}</p>
           <h1 className={styles.title}>{product.name}</h1>
           <p className={styles.lead}>{product.priceBand}. Sizes and free counts come from Firestore before checkout reserves stock.</p>
           <Link href="/search/" className={styles.primary}>
