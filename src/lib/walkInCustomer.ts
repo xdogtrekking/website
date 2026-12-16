@@ -19,8 +19,8 @@ import {
  * Document id is letters and digits, also stored as `id`. `authUid` is the
  * phone-login uid. Rules allow any length of that alphabet, so raising
  * `customerIdLength` later does not require a rules change. Ids already
- * issued stay valid. ID files stay at `customers/{auth.uid}/id-document/{type}/…`,
- * one file per type, from one document up to all four.
+ * issued stay valid. ID files stay at `customers/{id}/id-document/{type}/…`,
+ * using that same customer id. One file per type, from one document up to all four.
  */
 
 /** Current issued length. Not enforced by Firestore rules. */
@@ -197,6 +197,65 @@ async function reserveEmail(
   }
 }
 
+/**
+ * Record that this phone owns `customerId` so Storage will accept
+ * `customers/{customerId}/id-document/…` before the customer document exists.
+ */
+async function reserveStorage(
+  db: ReturnType<typeof getFirebaseFirestore>,
+  uid: string,
+  customerId: string,
+): Promise<void> {
+  const claimRef = doc(db, "customerStorage", customerId);
+  let snap;
+  try {
+    snap = await getDoc(claimRef);
+  } catch (error) {
+    if (errorCode(error).includes("permission-denied")) {
+      throw new CustomerServiceError("Could not save the customer. Try again.");
+    }
+    throw error;
+  }
+  if (snap.exists()) {
+    if (snap.data().authUid !== uid) {
+      throw new CustomerServiceError("Could not save the customer. Try again.");
+    }
+    try {
+      await deleteDoc(claimRef);
+    } catch (error) {
+      if (errorCode(error).includes("permission-denied")) {
+        throw new CustomerServiceError("A customer record already exists for this number.");
+      }
+      throw error;
+    }
+  }
+  try {
+    await setDoc(claimRef, { authUid: uid });
+  } catch (error) {
+    if (errorCode(error).includes("permission-denied") || errorCode(error).includes("already-exists")) {
+      throw new CustomerServiceError("Could not save the customer. Try again.");
+    }
+    throw error;
+  }
+}
+
+async function releaseStorage(
+  db: ReturnType<typeof getFirebaseFirestore>,
+  customerId: string,
+): Promise<void> {
+  try {
+    const saved = await getDoc(doc(db, "customers", customerId));
+    if (saved.exists()) return;
+  } catch (error) {
+    if (!errorCode(error).includes("permission-denied")) return;
+  }
+  try {
+    await deleteDoc(doc(db, "customerStorage", customerId));
+  } catch {
+    /* The signup already failed. A leftover claim only blocks this id. */
+  }
+}
+
 /** Drop a claim from a signup that never saved the customer. */
 async function releaseEmail(
   db: ReturnType<typeof getFirebaseFirestore>,
@@ -259,6 +318,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
     throw new CustomerServiceError("Enter a valid email, or leave it blank.", "email");
   }
   let emailClaimed = false;
+  let storageClaimed = false;
 
   try {
     const already = await existingCustomerId(customer.phone);
@@ -269,6 +329,8 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       await reserveEmail(db, user.uid, email, id);
       emailClaimed = true;
     }
+    await reserveStorage(db, user.uid, id);
+    storageClaimed = true;
 
     const seen = new Set<IdDocumentType>();
     const idDocuments: { type: IdDocumentType; file: string }[] = [];
@@ -278,7 +340,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       }
       seen.add(item.type);
       const safeName = item.file.name.replace(/[^\w.\-]+/g, "_") || "id-document";
-      const objectRef = ref(storage, `customers/${user.uid}/id-document/${item.type}/${safeName}`);
+      const objectRef = ref(storage, `customers/${id}/id-document/${item.type}/${safeName}`);
       await uploadBytes(objectRef, item.file, {
         contentType: item.file.type || undefined,
       });
@@ -301,6 +363,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
     return id;
   } catch (error) {
     if (emailClaimed) await releaseEmail(db, email, id);
+    if (storageClaimed) await releaseStorage(db, id);
     if (error instanceof CustomerServiceError) throw error;
     const code =
       error && typeof error === "object" && "code" in error
