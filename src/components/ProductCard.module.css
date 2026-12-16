@@ -23,12 +23,6 @@
   }
 }
 
-@media (min-width: 1128px) {
-  .grid {
-    grid-template-columns: repeat(5, 1fr);
-  }
-}
-
 .card {
   display: flex;
   flex-direction: column;
@@ -54,10 +48,37 @@
 }
 
 .photo {
+  position: relative;
   aspect-ratio: 1 / 1;
   border-radius: var(--radius-card);
   overflow: hidden;
   background: var(--bg-main);
+}
+
+.badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 4px 8px;
+  border-radius: var(--radius-card);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.badgeNew {
+  background: var(--color-accent);
+  color: var(--text-on-accent);
+}
+
+.badgePopular {
+  background: var(--bg-card);
+  color: var(--text-dark);
+  border: 1px solid var(--border-color);
 }
 
 .photo svg,

@@ -6,7 +6,7 @@ license: Complete terms in LICENSE.txt
 
 # XDog design source (read first)
 
-**Canonical design:** xdogtrekking/docs → [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/8d07c576cac4b960d6172e7cf90b5599514e8e3d/design/DESIGN.md) (docs commit `8d07c576cac4b960d6172e7cf90b5599514e8e3d`), including [## Responsiveness](https://github.com/xdogtrekking/docs/blob/8d07c576cac4b960d6172e7cf90b5599514e8e3d/design/DESIGN.md#responsiveness). Folder: docs [`design/`](https://github.com/xdogtrekking/docs/tree/8d07c576cac4b960d6172e7cf90b5599514e8e3d/design).
+**Canonical design:** xdogtrekking/docs → [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/bf4a0a5717d58bd5268445d96bb638b72b116327/design/DESIGN.md) (docs commit `bf4a0a5717d58bd5268445d96bb638b72b116327`), including [## Responsiveness](https://github.com/xdogtrekking/docs/blob/bf4a0a5717d58bd5268445d96bb638b72b116327/design/DESIGN.md#responsiveness). Folder: docs [`design/`](https://github.com/xdogtrekking/docs/tree/bf4a0a5717d58bd5268445d96bb638b72b116327/design).
 
 **Load order:** (1) this skill → (2) Vercel web-design-guidelines + react-best-practices → (3) docs `design/DESIGN.md` → (4) `.cursor/rules/design-theme.mdc` (reference-only, no overrides).
 

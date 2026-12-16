@@ -1,6 +1,6 @@
 # XDog Trekking — website
 
-Customer storefront. Visual theme is Airbnb-style; canonical design lives in **xdogtrekking/docs → design/** at commit [`8d07c576cac4b960d6172e7cf90b5599514e8e3d`](https://github.com/xdogtrekking/docs/commit/8d07c576cac4b960d6172e7cf90b5599514e8e3d) (see root `DESIGN.md` pointer). Brand accent colours are still TBD.
+Customer storefront. Visual theme is Airbnb-style; canonical design lives in **xdogtrekking/docs → design/** at commit [`bf4a0a5717d58bd5268445d96bb638b72b116327`](https://github.com/xdogtrekking/docs/commit/bf4a0a5717d58bd5268445d96bb638b72b116327) (see root `DESIGN.md` pointer). Brand accent colours are still TBD.
 
 ## Local
 

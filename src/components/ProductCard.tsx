@@ -17,18 +17,28 @@ export function ProductGrid({ products }: { products: Product[] }) {
   );
 }
 
+function cardBadge(label: string | undefined): "New" | "Popular" | null {
+  if (!label) return null;
+  const text = label.toLowerCase();
+  if (text.includes("new")) return "New";
+  if (text.includes("popular")) return "Popular";
+  return null;
+}
+
 function ProductCard({ product }: { product: Product }) {
   const category = categories.find((item) => item.id === product.categoryId);
-  const metaParts = [category?.name, product.label].filter(Boolean);
+  const badge = cardBadge(product.label);
   return (
     <Link href={`/product/${product.slug}/`} className={styles.card}>
       <div className={styles.photo}>
         <GearPhoto kind={product.categoryId} label={product.name} />
+        {badge === "New" ? <span className={`${styles.badge} ${styles.badgeNew}`}>New</span> : null}
+        {badge === "Popular" ? <span className={`${styles.badge} ${styles.badgePopular}`}>Popular</span> : null}
       </div>
       <div className={styles.body}>
         <span className={styles.title}>{product.name}</span>
         <span className={styles.price}>{product.priceBand}</span>
-        {metaParts.length > 0 ? <span className={styles.meta}>{metaParts.join(" · ")}</span> : null}
+        {category ? <span className={styles.meta}>{category.name}</span> : null}
       </div>
     </Link>
   );
