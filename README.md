@@ -1,1 +1,30 @@
-# website
+# XDog Trekking — website
+
+Customer storefront. Visual theme is Airbnb-style (see `DESIGN.md`). Brand accent colours are still TBD.
+
+## Local
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 and check 360px width.
+
+```bash
+GITHUB_PAGES=true npm run build
+```
+
+Static files land in `out/`. With `GITHUB_PAGES=true`, `basePath` is `/website`.
+
+## Deploy
+
+Push to `main`. Workflow: `.github/workflows/deploy-pages.yml` (checkout/setup-node v5, Node 24, upload-pages-artifact v5, deploy-pages v5).
+
+Live: https://xdogtrekking.github.io/website/
+
+## Config
+
+- `src/config/site.ts` — brand, contact, nav
+- `src/config/catalog.ts` — categories and featured gear
+- `public/catalog.json` — lean catalog seed for later MiniSearch

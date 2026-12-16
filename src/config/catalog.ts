@@ -1,0 +1,136 @@
+export type GearMode = "rent" | "buy";
+
+export type Category = {
+  id: string;
+  slug: string;
+  name: string;
+  blurb: string;
+};
+
+export type Product = {
+  id: string;
+  slug: string;
+  name: string;
+  categoryId: string;
+  mode: GearMode;
+  priceBand: string;
+  keywords: string[];
+  destinations: string[];
+  available: boolean;
+  featured?: boolean;
+  label?: string;
+};
+
+export const categories: Category[] = [
+  { id: "backpacks", slug: "backpacks", name: "Backpacks", blurb: "Packs for multi-day trails" },
+  { id: "tents", slug: "tents", name: "Tents", blurb: "Shelter that packs small" },
+  { id: "sleeping", slug: "sleeping-bags", name: "Sleeping", blurb: "Bags for cold camps" },
+  { id: "footwear", slug: "footwear", name: "Footwear", blurb: "Boots and shoes" },
+  { id: "jackets", slug: "jackets", name: "Jackets", blurb: "Shells and insulation" },
+  { id: "poles", slug: "trek-poles", name: "Trek poles", blurb: "Support on steep ground" },
+];
+
+export const destinations = [
+  "Kedarnath",
+  "Triund",
+  "Valley of Flowers",
+  "Roopkund",
+  "Hampta Pass",
+] as const;
+
+export const products: Product[] = [
+  {
+    id: "pack-65",
+    slug: "65l-trekking-backpack",
+    name: "65L trekking backpack",
+    categoryId: "backpacks",
+    mode: "rent",
+    priceBand: "From ₹120 / day",
+    keywords: ["backpack", "rucksack", "65l"],
+    destinations: ["Kedarnath", "Roopkund"],
+    available: true,
+    featured: true,
+    label: "Popular",
+  },
+  {
+    id: "tent-2",
+    slug: "2-person-dome-tent",
+    name: "2-person dome tent",
+    categoryId: "tents",
+    mode: "rent",
+    priceBand: "From ₹250 / day",
+    keywords: ["tent", "dome"],
+    destinations: ["Triund", "Hampta Pass"],
+    available: true,
+    featured: true,
+    label: "New",
+  },
+  {
+    id: "bag-10",
+    slug: "minus-10-sleeping-bag",
+    name: "−10°C sleeping bag",
+    categoryId: "sleeping",
+    mode: "rent",
+    priceBand: "From ₹180 / day",
+    keywords: ["sleeping bag", "winter"],
+    destinations: ["Roopkund"],
+    available: true,
+    featured: true,
+  },
+  {
+    id: "boots",
+    slug: "waterproof-hiking-boots",
+    name: "Waterproof hiking boots",
+    categoryId: "footwear",
+    mode: "rent",
+    priceBand: "From ₹150 / day",
+    keywords: ["boots", "shoes", "hiking"],
+    destinations: ["Valley of Flowers", "Kedarnath"],
+    available: true,
+    featured: true,
+  },
+  {
+    id: "shell",
+    slug: "rain-shell-jacket",
+    name: "Rain shell jacket",
+    categoryId: "jackets",
+    mode: "rent",
+    priceBand: "From ₹90 / day",
+    keywords: ["jacket", "rain", "shell"],
+    destinations: ["Hampta Pass", "Triund"],
+    available: true,
+  },
+  {
+    id: "poles",
+    slug: "collapsible-trek-poles",
+    name: "Collapsible trek poles",
+    categoryId: "poles",
+    mode: "rent",
+    priceBand: "From ₹40 / day",
+    keywords: ["poles", "sticks"],
+    destinations: ["Kedarnath", "Triund"],
+    available: true,
+  },
+];
+
+export function categoryBySlug(slug: string) {
+  return categories.find((item) => item.slug === slug);
+}
+
+export function productsForCategory(slug: string) {
+  if (slug === "all") return products;
+  if (slug === "buy") return products.filter((item) => item.mode === "buy");
+  const category = categoryBySlug(slug);
+  if (!category) return [];
+  return products.filter((item) => item.categoryId === category.id);
+}
+
+export function productBySlug(slug: string) {
+  return products.find((item) => item.slug === slug);
+}
+
+export const categoryParams = [
+  { slug: "all" },
+  { slug: "buy" },
+  ...categories.map((item) => ({ slug: item.slug })),
+];
