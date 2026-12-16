@@ -4,11 +4,11 @@
 
 The single source of truth for all design tokens, style, responsiveness, and component conventions is:
 
-**xdogtrekking/docs → [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/bf4a0a5717d58bd5268445d96bb638b72b116327/design/DESIGN.md)**  
-(docs commit [`bf4a0a5717d58bd5268445d96bb638b72b116327`](https://github.com/xdogtrekking/docs/commit/bf4a0a5717d58bd5268445d96bb638b72b116327))
+**xdogtrekking/docs → [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/bc717a17236b9698e2ac07306e3746c0e1a219b4/design/DESIGN.md)**  
+(docs commit [`bc717a17236b9698e2ac07306e3746c0e1a219b4`](https://github.com/xdogtrekking/docs/commit/bc717a17236b9698e2ac07306e3746c0e1a219b4))
 
-Including the **[## Responsiveness](https://github.com/xdogtrekking/docs/blob/bf4a0a5717d58bd5268445d96bb638b72b116327/design/DESIGN.md#responsiveness)** section (breakpoint tokens, device mapping, cards/search/nav per breakpoint).
+Including the **[## Responsiveness](https://github.com/xdogtrekking/docs/blob/bc717a17236b9698e2ac07306e3746c0e1a219b4/design/DESIGN.md#responsiveness)** section and the docs **Extraction-first** hard rule (check `design/dembrandt/` before any design value; “square” means 1:1 aspect, not 0 radius).
 
-Dembrandt drafts: docs [`design/dembrandt/`](https://github.com/xdogtrekking/docs/tree/bf4a0a5717d58bd5268445d96bb638b72b116327/design/dembrandt) (see also this repo’s `design/dembrandt/README.md` pointer).
+Dembrandt drafts: docs [`design/dembrandt/`](https://github.com/xdogtrekking/docs/tree/bc717a17236b9698e2ac07306e3746c0e1a219b4/design/dembrandt) (see also this repo’s `design/dembrandt/README.md` pointer).
 
 Any token or responsiveness change is made in **docs first**, then applied here. This repo must stay in sync with docs on every commit. CSS `:root` variables in `src/app/globals.css` remain local so the static GitHub Pages build works without private-repo access; keep them aligned with the canonical file — do not invent values here.

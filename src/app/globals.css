@@ -1,5 +1,5 @@
 :root {
-  /* Colors — provisional Airbnb (docs design/DESIGN.md @ bf4a0a5) */
+  /* Colors — provisional Airbnb (docs design/DESIGN.md @ bc717a1) */
   --color-accent: #ff385c;
   --color-accent-hover: #da1249;
   --color-accent-muted: #fff5f6;
@@ -24,13 +24,13 @@
   /* Typography */
   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  /* Radius ladder */
-  --radius-card: 0;
-  --radius-none: var(--radius-card);
+  /* Radius ladder — docs @ bc717a1 (extraction-first; square = 1:1, not 0 radius) */
+  --radius-none: 0;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 14px;
+  --radius-card: 20px;
   --radius-2xl: 20px;
   --radius-pill: 9999px;
   --radius-circle: 50%;

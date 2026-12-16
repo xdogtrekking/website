@@ -6,11 +6,13 @@ license: Complete terms in LICENSE.txt
 
 # XDog design source (read first)
 
-**Canonical design:** xdogtrekking/docs → [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/bf4a0a5717d58bd5268445d96bb638b72b116327/design/DESIGN.md) (docs commit `bf4a0a5717d58bd5268445d96bb638b72b116327`), including [## Responsiveness](https://github.com/xdogtrekking/docs/blob/bf4a0a5717d58bd5268445d96bb638b72b116327/design/DESIGN.md#responsiveness). Folder: docs [`design/`](https://github.com/xdogtrekking/docs/tree/bf4a0a5717d58bd5268445d96bb638b72b116327/design).
+**Canonical design:** xdogtrekking/docs → [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/bc717a17236b9698e2ac07306e3746c0e1a219b4/design/DESIGN.md) (docs commit `bc717a17236b9698e2ac07306e3746c0e1a219b4`), including [## Responsiveness](https://github.com/xdogtrekking/docs/blob/bc717a17236b9698e2ac07306e3746c0e1a219b4/design/DESIGN.md#responsiveness). Folder: docs [`design/`](https://github.com/xdogtrekking/docs/tree/bc717a17236b9698e2ac07306e3746c0e1a219b4/design).
 
 **Load order:** (1) this skill → (2) Vercel web-design-guidelines + react-best-practices → (3) docs `design/DESIGN.md` → (4) `.cursor/rules/design-theme.mdc` (reference-only, no overrides).
 
 **Hard rule:** This repo makes NO local design decisions. Every design decision (colours, tokens, typography, spacing, radius, shadows, motion, breakpoints, responsiveness rules and component styling conventions) lives only in xdogtrekking/docs → design/. This repo may only reference and consume those decisions; it never authors or overrides them. If you hit a design gap or ambiguity, flag it and propose an addition to the docs canonical files instead of deciding locally.
+
+**Extraction-first:** Check docs `design/dembrandt/` before any design value; “square” means 1:1 aspect, not 0 radius. Product cards/PDP use `--radius-card: 20px`.
 
 Any token or responsiveness change is made in docs first, then applied here. Stay in sync with docs on every commit. For XDog work, prefer the canonical tokens and responsiveness rules over generic aesthetic suggestions in this skill when they conflict.
 
