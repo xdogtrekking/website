@@ -1,6 +1,7 @@
 import { initializeApp, getApps, getApp, type FirebaseApp, type FirebaseOptions } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
+import { getFunctions, type Functions } from "firebase/functions";
 import { getStorage, type FirebaseStorage } from "firebase/storage";
 
 /**
@@ -44,4 +45,9 @@ export function getFirebaseFirestore(): Firestore {
 
 export function getFirebaseStorage(): FirebaseStorage {
   return getStorage(getFirebaseApp());
+}
+
+/** reserveCustomerId is deployed in asia-south1. */
+export function getFirebaseFunctions(): Functions {
+  return getFunctions(getFirebaseApp(), "asia-south1");
 }

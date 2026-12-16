@@ -2,14 +2,16 @@ import {
   RecaptchaVerifier,
   signInWithPhoneNumber,
   type ConfirmationResult,
+  type User,
 } from "firebase/auth";
 import { collection, deleteDoc, doc, GeoPoint, getDoc, getDocs, query, setDoc, where } from "firebase/firestore";
+import { httpsCallable } from "firebase/functions";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
-import { customAlphabet } from "nanoid";
 import { normalizeEmail, optionalEmailError, type IdDocumentType, type LatLng } from "@/lib/newCustomerForm";
 import {
   getFirebaseAuth,
   getFirebaseFirestore,
+  getFirebaseFunctions,
   getFirebaseStorage,
 } from "@/lib/firebase";
 
@@ -17,20 +19,12 @@ import {
  * Walk-in signup via Firebase Auth phone OTP + one Firestore create on submit.
  *
  * Document id is letters and digits, also stored as `id`. `authUid` is the
- * phone-login uid. Rules allow any length of that alphabet, so raising
- * `customerIdLength` later does not require a rules change. Ids already
- * issued stay valid. ID files stay at `customers/{id}/id-document/{type}/…`,
- * using that same customer id. One file per type, from one document up to all four.
+ * phone-login uid. reserveCustomerId issues the id (8 letters or digits) and
+ * puts it on the auth token before the upload. Rules allow any length of that
+ * alphabet. Ids already issued stay valid. ID files stay at
+ * `customers/{id}/id-document/{type}/…`, using that same customer id. One file
+ * per type, from one document up to all four.
  */
-
-/** Current issued length. Not enforced by Firestore rules. */
-const customerIdLength = 8;
-
-/** Same alphabet as the Firestore rule `[A-Za-z0-9]+`. */
-const newCustomerId = customAlphabet(
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
-  customerIdLength,
-);
 
 export class CustomerServiceError extends Error {
   readonly field?: "email" | "alternatePhone";
@@ -164,7 +158,7 @@ async function reserveEmail(
   email: string,
   customerId: string,
 ): Promise<void> {
-  const claimRef = doc(db, "customerEmails", email);
+  const claimRef = doc(db, "emails", email);
   let snap;
   try {
     snap = await getDoc(claimRef);
@@ -198,62 +192,31 @@ async function reserveEmail(
 }
 
 /**
- * Record that this phone owns `customerId` so Storage will accept
- * `customers/{customerId}/id-document/…` before the customer document exists.
+ * Ask reserveCustomerId to mint this phone's customer id and put it on the
+ * auth token. Storage accepts customers/{customerId}/… only after that.
+ * A failed signup leaves the claim so the next try reuses the same unused id.
  */
-async function reserveStorage(
-  db: ReturnType<typeof getFirebaseFirestore>,
-  uid: string,
-  customerId: string,
-): Promise<void> {
-  const claimRef = doc(db, "customerStorage", customerId);
-  let snap;
+async function reserveCustomerId(user: User): Promise<{ customerId: string; existing: boolean }> {
+  const call = httpsCallable(getFirebaseFunctions(), "reserveCustomerId");
+  let data: { customerId?: unknown; existing?: unknown };
   try {
-    snap = await getDoc(claimRef);
+    const result = await call();
+    data = (result.data ?? {}) as { customerId?: unknown; existing?: unknown };
   } catch (error) {
-    if (errorCode(error).includes("permission-denied")) {
-      throw new CustomerServiceError("Could not save the customer. Try again.");
+    const code = errorCode(error);
+    if (code.includes("unauthenticated")) {
+      throw new CustomerServiceError("Sign in with the OTP before submitting details.");
     }
-    throw error;
-  }
-  if (snap.exists()) {
-    if (snap.data().authUid !== uid) {
-      throw new CustomerServiceError("Could not save the customer. Try again.");
+    if (code.includes("unavailable") || code.includes("deadline") || code.includes("network")) {
+      throw new CustomerServiceError("Network error. Check your connection and try again.");
     }
-    try {
-      await deleteDoc(claimRef);
-    } catch (error) {
-      if (errorCode(error).includes("permission-denied")) {
-        throw new CustomerServiceError("A customer record already exists for this number.");
-      }
-      throw error;
-    }
+    throw new CustomerServiceError("Could not save the customer. Try again.");
   }
-  try {
-    await setDoc(claimRef, { authUid: uid });
-  } catch (error) {
-    if (errorCode(error).includes("permission-denied") || errorCode(error).includes("already-exists")) {
-      throw new CustomerServiceError("Could not save the customer. Try again.");
-    }
-    throw error;
+  if (typeof data.customerId !== "string" || !/^[A-Za-z0-9]+$/.test(data.customerId)) {
+    throw new CustomerServiceError("Could not save the customer. Try again.");
   }
-}
-
-async function releaseStorage(
-  db: ReturnType<typeof getFirebaseFirestore>,
-  customerId: string,
-): Promise<void> {
-  try {
-    const saved = await getDoc(doc(db, "customers", customerId));
-    if (saved.exists()) return;
-  } catch (error) {
-    if (!errorCode(error).includes("permission-denied")) return;
-  }
-  try {
-    await deleteDoc(doc(db, "customerStorage", customerId));
-  } catch {
-    /* The signup already failed. A leftover claim only blocks this id. */
-  }
+  await user.getIdToken(true);
+  return { customerId: data.customerId, existing: data.existing === true };
 }
 
 /** Drop a claim from a signup that never saved the customer. */
@@ -269,7 +232,7 @@ async function releaseEmail(
     if (!errorCode(error).includes("permission-denied")) return;
   }
   try {
-    await deleteDoc(doc(db, "customerEmails", email));
+    await deleteDoc(doc(db, "emails", email));
   } catch {
     /* The signup already failed. A leftover claim only blocks this phone. */
   }
@@ -317,26 +280,28 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
   }
 
   const db = getFirebaseFirestore();
-  const id = newCustomerId();
   const storage = getFirebaseStorage();
   const email = customer.email ? normalizeEmail(customer.email) : "";
   if (email && optionalEmailError(email)) {
     throw new CustomerServiceError("Enter a valid email, or leave it blank.", "email");
   }
+  let id = "";
   let emailClaimed = false;
-  let storageClaimed = false;
 
   try {
     const already = await existingCustomerId(customer.phone);
     if (already) {
       throw new CustomerServiceError("This mobile number is already a customer.", undefined, already);
     }
+    const reserved = await reserveCustomerId(user);
+    if (reserved.existing) {
+      throw new CustomerServiceError("This mobile number is already a customer.", undefined, reserved.customerId);
+    }
+    id = reserved.customerId;
     if (email) {
       await reserveEmail(db, user.uid, email, id);
       emailClaimed = true;
     }
-    await reserveStorage(db, user.uid, id);
-    storageClaimed = true;
 
     const seen = new Set<IdDocumentType>();
     const idDocuments: { type: IdDocumentType; file: string }[] = [];
@@ -369,7 +334,6 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
     return id;
   } catch (error) {
     if (emailClaimed) await releaseEmail(db, email, id);
-    if (storageClaimed) await releaseStorage(db, id);
     if (error instanceof CustomerServiceError) throw error;
     const code =
       error && typeof error === "object" && "code" in error
