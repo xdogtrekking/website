@@ -1,0 +1,312 @@
+.form,
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 40rem;
+}
+
+.form h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field label,
+.docs legend,
+.labelRow label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-gray);
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.field input,
+.field textarea,
+.phone input {
+  min-height: 48px;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input::placeholder,
+.phone input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.field input:hover,
+.field textarea:hover,
+.phone:hover {
+  border-color: var(--border-hover);
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.phone {
+  display: flex;
+  align-items: stretch;
+  min-height: 48px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.phone input {
+  border: 0;
+  border-radius: 0;
+  min-width: 0;
+  flex: 1;
+  box-shadow: none;
+}
+
+.prefix {
+  display: flex;
+  align-items: center;
+  padding: 0 0.9rem;
+  border-right: 1px solid var(--border-color);
+  font-weight: 600;
+}
+
+.field[data-invalid="true"] > input,
+.field[data-invalid="true"] > textarea,
+.field[data-invalid="true"] > .phone {
+  border-color: var(--error-red);
+  background: var(--error-red-light);
+}
+
+.hint {
+  color: var(--text-gray);
+  font-size: 0.875rem;
+}
+
+.error {
+  color: var(--error-red);
+  font-size: 0.875rem;
+}
+
+.primary,
+.quiet,
+.eye,
+.locate,
+.results button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--text-white);
+  font-weight: 600;
+}
+
+.primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.primary:disabled {
+  cursor: wait;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.quiet {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.eye {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--text-dark);
+}
+
+.eye:hover {
+  background: var(--color-focus-tint);
+}
+
+.docs {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.chip:has(input:checked) {
+  border-color: var(--text-dark);
+  background: var(--selected-fill);
+}
+
+.chip input {
+  accent-color: var(--color-primary);
+  width: 1rem;
+  height: 1rem;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.results button {
+  text-align: left;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-dark);
+}
+
+.results button:last-child {
+  border-bottom: 0;
+}
+
+.results button:hover {
+  background: var(--selected-fill);
+}
+
+.frame {
+  height: 280px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  background: var(--bg-main);
+}
+
+.frame :global(.leaflet-container) {
+  height: 100%;
+  width: 100%;
+  background: var(--bg-main);
+  font-family: var(--font-family);
+}
+
+.frame :global(.leaflet-div-icon) {
+  background: var(--color-primary);
+  border: 2px solid var(--bg-card);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+}
+
+.locate {
+  display: none;
+  min-height: 48px;
+  padding: 0 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--text-dark);
+  background: var(--bg-card);
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+.note {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--success-green-light);
+  color: var(--text-dark);
+}
+
+.summary dt {
+  margin-top: 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-gray);
+}
+
+.summary dd {
+  font-weight: 500;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 743px) {
+  .primary {
+    width: 100%;
+  }
+
+  .locate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,92 @@
+export const idDocumentTypes = [
+  { value: "aadhaar", label: "Aadhaar" },
+  { value: "pan", label: "PAN" },
+  { value: "voter_id", label: "Voter ID" },
+  { value: "college_id", label: "College ID" },
+] as const;
+
+export type IdDocumentType = (typeof idDocumentTypes)[number]["value"];
+
+export const maxIdBytes = 5 * 1024 * 1024;
+export const otpLength = 6;
+
+export type LatLng = { lat: number; lng: number };
+
+/** Keep a 10-digit national number. Drops a leading 91 or 0 when it was pasted with the country code. */
+export function nationalNumber(value: string): string {
+  let digits = value.replace(/\D/g, "");
+  if (digits.startsWith("91") && digits.length > 10) digits = digits.slice(2);
+  else if (digits.startsWith("0") && digits.length > 10) digits = digits.slice(1);
+  return digits.slice(0, 10);
+}
+
+export function displayPhone(national: string): string {
+  if (national.length !== 10) return `+91 ${national}`.trim();
+  return `+91 ${national.slice(0, 5)} ${national.slice(5)}`;
+}
+
+export function phoneError(national: string): string | null {
+  if (!/^\d{10}$/.test(national)) return "Enter the 10-digit mobile number.";
+  return null;
+}
+
+export function otpError(code: string): string | null {
+  if (!new RegExp(`^\\d{${otpLength}}$`).test(code)) return `Enter the ${otpLength}-digit code.`;
+  return null;
+}
+
+export type DetailValues = {
+  billingName: string;
+  address: string;
+  location: LatLng | null;
+  idType: string;
+  file: File | null;
+  alternatePhone: string;
+  email: string;
+  primaryPhone: string;
+};
+
+export type DetailField = "billingName" | "address" | "location" | "idType" | "file" | "alternatePhone" | "email";
+export type DetailErrors = Partial<Record<DetailField, string>>;
+
+const detailOrder: DetailField[] = ["billingName", "address", "location", "idType", "file", "alternatePhone", "email"];
+
+function acceptedIdFile(file: File): boolean {
+  if (file.type.startsWith("image/") || file.type === "application/pdf") return true;
+  return /\.(png|jpe?g|webp|gif|pdf|heic|heif)$/i.test(file.name);
+}
+
+export function validateDetails(values: DetailValues): DetailErrors {
+  const errors: DetailErrors = {};
+  if (!values.billingName.trim()) errors.billingName = "Enter the billing name.";
+  if (!values.address.trim()) errors.address = "Enter the address.";
+  if (!values.location) errors.location = "Pin the location on the map.";
+  if (!idDocumentTypes.some((item) => item.value === values.idType)) errors.idType = "Choose an ID.";
+  if (!values.file) errors.file = "Upload a photo or PDF of that ID.";
+  else if (!acceptedIdFile(values.file)) errors.file = "Upload a photo or PDF.";
+  else if (values.file.size > maxIdBytes) errors.file = "That file is larger than 5 MB.";
+
+  const alternate = nationalNumber(values.alternatePhone);
+  if (values.alternatePhone.replace(/\D/g, "") && !/^\d{10}$/.test(alternate)) {
+    errors.alternatePhone = "Enter a 10-digit number, or leave it blank.";
+  } else if (alternate && alternate === values.primaryPhone) {
+    errors.alternatePhone = "Use a different number from the mobile above.";
+  }
+
+  const email = values.email.trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = "Enter a valid email, or leave it blank.";
+  }
+  return errors;
+}
+
+export function firstDetailError(errors: DetailErrors): DetailField | null {
+  return detailOrder.find((field) => errors[field]) ?? null;
+}
+
+export function detailFocusId(field: DetailField): string {
+  if (field === "location") return "place";
+  if (field === "idType") return "id-aadhaar";
+  if (field === "file") return "idFile";
+  return field;
+}

@@ -1,0 +1,445 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  detailFocusId,
+  displayPhone,
+  firstDetailError,
+  idDocumentTypes,
+  nationalNumber,
+  otpError,
+  otpLength,
+  phoneError,
+  validateDetails,
+  type DetailErrors,
+  type IdDocumentType,
+  type LatLng,
+} from "@/lib/newCustomerForm";
+import { createWalkInCustomer, sendPhoneOtp, verifyPhoneOtp } from "@/lib/walkInCustomer";
+import { LocationField } from "./LocationField";
+import styles from "./NewCustomerWizard.module.css";
+
+type Step = "phone" | "otp" | "details" | "done";
+
+export function NewCustomerWizard() {
+  const [step, setStep] = useState<Step>("phone");
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [billingName, setBillingName] = useState("");
+  const [nameNote, setNameNote] = useState(false);
+  const [address, setAddress] = useState("");
+  const [location, setLocation] = useState<LatLng | null>(null);
+  const [idType, setIdType] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [alternatePhone, setAlternatePhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [errors, setErrors] = useState<DetailErrors & { phone?: string; otp?: string }>({});
+  const [formError, setFormError] = useState("");
+  const [pending, setPending] = useState(false);
+  const stepRef = useRef<Step>("phone");
+
+  useEffect(() => {
+    const previous = stepRef.current;
+    if (previous !== "otp" && step === "otp") document.getElementById("otp")?.focus();
+    if (previous === "otp" && step === "phone") document.getElementById("phone")?.focus();
+    stepRef.current = step;
+  }, [step]);
+
+  async function requestCode() {
+    const message = phoneError(phone);
+    if (message) {
+      setErrors({ phone: message });
+      document.getElementById("phone")?.focus();
+      return;
+    }
+    setPending(true);
+    setFormError("");
+    try {
+      await sendPhoneOtp(`+91${phone}`);
+      setCode("");
+      setErrors({});
+      setStep("otp");
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Could not send the code.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function onVerify(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const digits = code.replace(/\D/g, "").slice(0, otpLength);
+    const message = otpError(digits);
+    if (message) {
+      setErrors({ otp: message });
+      document.getElementById("otp")?.focus();
+      return;
+    }
+    setPending(true);
+    setFormError("");
+    try {
+      await verifyPhoneOtp(`+91${phone}`, digits);
+      setErrors({});
+      setStep("details");
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Could not verify the code.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function onCreate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const next = validateDetails({
+      billingName,
+      address,
+      location,
+      idType,
+      file,
+      alternatePhone,
+      email,
+      primaryPhone: phone,
+    });
+    setErrors(next);
+    const invalid = firstDetailError(next);
+    if (invalid) {
+      document.getElementById(detailFocusId(invalid))?.focus();
+      return;
+    }
+    if (!location || !file) return;
+    setPending(true);
+    setFormError("");
+    try {
+      const alternate = nationalNumber(alternatePhone);
+      await createWalkInCustomer({
+        phone: `+91${phone}`,
+        billingName: billingName.trim(),
+        address: address.trim(),
+        location,
+        idDocument: { type: idType as IdDocumentType, file },
+        alternatePhone: alternate ? `+91${alternate}` : undefined,
+        email: email.trim() || undefined,
+      });
+      setStep("done");
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Could not save the customer.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (step === "done") {
+    return (
+      <div className={styles.panel}>
+        <p className={styles.note} role="status">
+          Customer created for {displayPhone(phone)}. Staff can attach counter bookings to this record.
+        </p>
+        <dl className={styles.summary}>
+          <dt>Billing name</dt>
+          <dd>{billingName.trim()}</dd>
+        </dl>
+        <p className={styles.hint}>This billing name is locked and is used on every invoice.</p>
+      </div>
+    );
+  }
+
+  if (step === "otp") {
+    return (
+      <form className={styles.form} onSubmit={onVerify} noValidate>
+        <h2>Enter the code</h2>
+        <p className={styles.hint}>Sent to {displayPhone(phone)}.</p>
+        <div className={styles.field} data-invalid={errors.otp ? "true" : "false"}>
+          <label htmlFor="otp">Code</label>
+          <input
+            id="otp"
+            name="otp"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            value={code}
+            aria-invalid={errors.otp ? true : undefined}
+            aria-describedby={errors.otp ? "otp-error" : undefined}
+            onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, otpLength))}
+          />
+          {errors.otp ? (
+            <p id="otp-error" className={styles.error}>
+              {errors.otp}
+            </p>
+          ) : null}
+        </div>
+        {formError ? (
+          <p className={styles.error} role="alert">
+            {formError}
+          </p>
+        ) : null}
+        <div className={styles.actions}>
+          <button type="submit" className={styles.primary} disabled={pending}>
+            {pending ? "Checking…" : "Verify"}
+          </button>
+          <button
+            type="button"
+            className={styles.quiet}
+            disabled={pending}
+            onClick={() => {
+              void requestCode();
+            }}
+          >
+            Resend OTP
+          </button>
+          <button
+            type="button"
+            className={styles.quiet}
+            onClick={() => {
+              setFormError("");
+              setErrors({});
+              setCode("");
+              setStep("phone");
+            }}
+          >
+            Change phone number
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  if (step === "details") {
+    return (
+      <form className={styles.form} onSubmit={onCreate} noValidate>
+        <h2>Your details</h2>
+        <p className={styles.hint}>Verified mobile {displayPhone(phone)}.</p>
+        <div className={styles.field} data-invalid={errors.billingName ? "true" : "false"}>
+          <div className={styles.labelRow}>
+            <label htmlFor="billingName">Billing name</label>
+            <button
+              type="button"
+              className={styles.eye}
+              aria-expanded={nameNote}
+              aria-controls="billing-note"
+              onClick={() => setNameNote((open) => !open)}
+            >
+              <EyeIcon />
+              <span className={styles.sr}>About billing name</span>
+            </button>
+          </div>
+          <input
+            id="billingName"
+            name="billingName"
+            type="text"
+            autoComplete="name"
+            value={billingName}
+            aria-invalid={errors.billingName ? true : undefined}
+            aria-describedby={errors.billingName ? "billingName-error" : nameNote ? "billing-note" : undefined}
+            onChange={(event) => setBillingName(event.target.value)}
+          />
+          <p id="billing-note" className={styles.hint} hidden={!nameNote}>
+            This name is locked forever. It is used on every invoice.
+          </p>
+          {errors.billingName ? (
+            <p id="billingName-error" className={styles.error}>
+              {errors.billingName}
+            </p>
+          ) : null}
+        </div>
+        <div className={styles.field} data-invalid={errors.address ? "true" : "false"}>
+          <label htmlFor="address">Address</label>
+          <textarea
+            id="address"
+            name="address"
+            autoComplete="street-address"
+            rows={3}
+            value={address}
+            aria-invalid={errors.address ? true : undefined}
+            aria-describedby={errors.address ? "address-error" : undefined}
+            onChange={(event) => setAddress(event.target.value)}
+          />
+          {errors.address ? (
+            <p id="address-error" className={styles.error}>
+              {errors.address}
+            </p>
+          ) : null}
+        </div>
+        <LocationField
+          value={location}
+          invalid={Boolean(errors.location)}
+          error={errors.location}
+          onChange={(next) => {
+            setLocation(next);
+            setErrors((current) => ({ ...current, location: undefined }));
+          }}
+        />
+        <fieldset className={styles.docs} data-invalid={errors.idType ? "true" : "false"}>
+          <legend>ID document</legend>
+          <div className={styles.chips}>
+            {idDocumentTypes.map((item) => (
+              <label key={item.value} className={styles.chip}>
+                <input
+                  id={item.value === "aadhaar" ? "id-aadhaar" : undefined}
+                  type="radio"
+                  name="idType"
+                  value={item.value}
+                  checked={idType === item.value}
+                  onChange={() => setIdType(item.value)}
+                />
+                {item.label}
+              </label>
+            ))}
+          </div>
+          {errors.idType ? <p className={styles.error}>{errors.idType}</p> : null}
+        </fieldset>
+        <div className={styles.field} data-invalid={errors.file ? "true" : "false"}>
+          <label htmlFor="idFile">Upload</label>
+          <input
+            id="idFile"
+            name="idFile"
+            type="file"
+            accept="image/*,.pdf"
+            aria-invalid={errors.file ? true : undefined}
+            aria-describedby={errors.file ? "file-error" : undefined}
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          />
+          {file ? <p className={styles.hint}>{file.name}</p> : null}
+          {errors.file ? (
+            <p id="file-error" className={styles.error}>
+              {errors.file}
+            </p>
+          ) : null}
+        </div>
+        <PhoneControl
+          id="alternatePhone"
+          label="Alternate phone"
+          hint="Optional. Used when the primary number cannot be reached."
+          value={alternatePhone}
+          error={errors.alternatePhone}
+          onChange={setAlternatePhone}
+        />
+        <div className={styles.field} data-invalid={errors.email ? "true" : "false"}>
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            value={email}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? "email-error" : "email-hint"}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+          <p id="email-hint" className={styles.hint}>
+            Optional. For promotional email later.
+          </p>
+          {errors.email ? (
+            <p id="email-error" className={styles.error}>
+              {errors.email}
+            </p>
+          ) : null}
+        </div>
+        {formError ? (
+          <p className={styles.error} role="alert">
+            {formError}
+          </p>
+        ) : null}
+        <button type="submit" className={styles.primary} disabled={pending}>
+          {pending ? "Saving…" : "Submit"}
+        </button>
+      </form>
+    );
+  }
+
+  return (
+    <form
+      className={styles.form}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void requestCode();
+      }}
+    >
+      <h2>Mobile number</h2>
+      <PhoneControl
+        id="phone"
+        label="Mobile"
+        value={phone}
+        error={errors.phone}
+        onChange={(next) => {
+          setPhone(next);
+          setErrors((current) => ({ ...current, phone: undefined }));
+        }}
+      />
+      {formError ? (
+        <p className={styles.error} role="alert">
+          {formError}
+        </p>
+      ) : null}
+      <button type="submit" className={styles.primary} disabled={pending}>
+        {pending ? "Sending…" : "Send OTP"}
+      </button>
+    </form>
+  );
+}
+
+function PhoneControl({
+  id,
+  label,
+  value,
+  error,
+  hint,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  error?: string;
+  hint?: string;
+  onChange: (next: string) => void;
+}) {
+  const errorId = `${id}-error`;
+  const hintId = hint ? `${id}-hint` : undefined;
+  return (
+    <div className={styles.field} data-invalid={error ? "true" : "false"}>
+      <label htmlFor={id}>{label}</label>
+      <div className={styles.phone}>
+        <span className={styles.prefix} aria-hidden>
+          +91
+        </span>
+        <input
+          id={id}
+          name={id}
+          type="tel"
+          inputMode="numeric"
+          autoComplete={id === "phone" ? "tel-national" : "tel"}
+          aria-label={`${label}, country code +91`}
+          value={value}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : hintId}
+          onChange={(event) => onChange(nationalNumber(event.target.value))}
+        />
+      </div>
+      {hint ? (
+        <p id={hintId} className={styles.hint}>
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} className={styles.error}>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function EyeIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
+      <path
+        d="M2.5 10S5.5 5.5 10 5.5 17.5 10 17.5 10 14.5 14.5 10 14.5 2.5 10 2.5 10z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <circle cx="10" cy="10" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}

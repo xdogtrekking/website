@@ -23,6 +23,8 @@ Push to `main`. Workflow: `.github/workflows/deploy-pages.yml` (checkout/setup-n
 
 Live: https://xdogtrekking.github.io/website/
 
+Walk-in sign-up: https://xdogtrekking.github.io/website/forms/new-customer/
+
 ## Config
 
 - `src/config/site.ts` — brand, contact, nav
