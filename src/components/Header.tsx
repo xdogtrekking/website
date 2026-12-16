@@ -40,9 +40,9 @@ export function Header() {
           ))}
         </nav>
         <div className={styles.actions}>
-          <button type="button" className={styles.login}>
+          <Link href="/new-customer/" className={styles.login}>
             Log in
-          </button>
+          </Link>
           <button
             type="button"
             className={styles.menu}
@@ -77,9 +77,9 @@ export function Header() {
                 </Link>
               ))}
             </nav>
-            <button type="button" className={styles.drawerLogin}>
+            <Link href="/new-customer/" className={styles.drawerLogin} onClick={() => setOpen(false)}>
               Log in
-            </button>
+            </Link>
           </div>
         </>
       ) : null}
