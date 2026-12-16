@@ -40,6 +40,7 @@ export function NewCustomerWizard() {
   const [address, setAddress] = useState("");
   const [location, setLocation] = useState<LatLng | null>(null);
   const [files, setFiles] = useState<IdFiles>({});
+  const [openDoc, setOpenDoc] = useState<IdDocumentType | null>(null);
   const [docFormError, setDocFormError] = useState("");
   const [docErrors, setDocErrors] = useState<Partial<Record<IdDocumentType, string>>>({});
   const [uploadedDocs, setUploadedDocs] = useState<string[]>([]);
@@ -133,7 +134,9 @@ export function NewCustomerWizard() {
     }
     const badType = idDocumentTypes.find((item) => documents.rows[item.value])?.value;
     if (documents.form || badType) {
-      document.getElementById(`id-${badType ?? "aadhaar"}`)?.focus();
+      const focusType = badType ?? "aadhaar";
+      setOpenDoc(focusType);
+      document.getElementById(`id-${focusType}`)?.focus();
       return;
     }
     if (!location) return;
@@ -351,61 +354,26 @@ export function NewCustomerWizard() {
           <p className={styles.hint}>Upload at least one. You can upload all of them.</p>
           <div className={styles.docRow}>
             {idDocumentTypes.map((item) => (
-              <label
+              <DocumentChoice
                 key={item.value}
-                className={styles.docPill}
-                data-selected={files[item.value] ? "true" : "false"}
-                data-invalid={docErrors[item.value] ? "true" : "false"}
-              >
-                <input
-                  key={files[item.value] ? `${item.value}-set` : `${item.value}-empty`}
-                  id={`id-${item.value}`}
-                  className={styles.docFile}
-                  name={`id-${item.value}`}
-                  type="file"
-                  accept="image/*,.pdf"
-                  aria-invalid={docErrors[item.value] ? true : undefined}
-                  aria-describedby={docErrors[item.value] ? `id-${item.value}-error` : undefined}
-                  onChange={(event) => {
-                    const next = event.target.files?.[0] ?? null;
-                    setFiles((current) => ({ ...current, [item.value]: next }));
-                    setDocErrors((current) => ({ ...current, [item.value]: undefined }));
-                    setDocFormError("");
-                  }}
-                />
-                <span className={styles.docIcon} aria-hidden>
-                  <DocIcon type={item.value} />
-                </span>
-                {item.label}
-              </label>
+                type={item.value}
+                label={item.label}
+                file={files[item.value]}
+                error={docErrors[item.value]}
+                expanded={openDoc === item.value}
+                onToggle={() => {
+                  if (files[item.value]) return;
+                  setOpenDoc((current) => (current === item.value ? null : item.value));
+                }}
+                onFile={(next) => {
+                  setFiles((current) => ({ ...current, [item.value]: next }));
+                  setDocErrors((current) => ({ ...current, [item.value]: undefined }));
+                  setDocFormError("");
+                  if (!next) setOpenDoc((current) => (current === item.value ? null : current));
+                }}
+              />
             ))}
           </div>
-          {idDocumentTypes.map((item) =>
-            files[item.value] ? (
-              <div key={`${item.value}-chosen`} className={styles.labelRow}>
-                <p className={styles.hint}>
-                  {item.label}: {files[item.value]?.name}
-                </p>
-                <button
-                  type="button"
-                  className={styles.quiet}
-                  onClick={() => {
-                    setFiles((current) => ({ ...current, [item.value]: null }));
-                    setDocErrors((current) => ({ ...current, [item.value]: undefined }));
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
-            ) : null,
-          )}
-          {idDocumentTypes.map((item) =>
-            docErrors[item.value] ? (
-              <p key={`${item.value}-error`} id={`id-${item.value}-error`} className={styles.error}>
-                {docErrors[item.value]}
-              </p>
-            ) : null,
-          )}
           {docFormError ? <p className={styles.error}>{docFormError}</p> : null}
         </fieldset>
         <PhoneControl
@@ -544,6 +512,137 @@ async function copyCustomerId(id: string, setNote: (note: string) => void): Prom
   } catch {
     setNote("Could not copy. Select the ID and copy it.");
   }
+}
+
+function DocumentChoice({
+  type,
+  label,
+  file,
+  error,
+  expanded,
+  onToggle,
+  onFile,
+}: {
+  type: IdDocumentType;
+  label: string;
+  file: File | null | undefined;
+  error?: string;
+  expanded: boolean;
+  onToggle: () => void;
+  onFile: (file: File | null) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const previewUrl = useObjectUrl(file);
+  const [large, setLarge] = useState(false);
+  const isPdf = Boolean(file && (file.type === "application/pdf" || /\.pdf$/i.test(file.name)));
+
+  return (
+    <div className={styles.docSlot}>
+      <button
+        type="button"
+        className={styles.docPill}
+        aria-expanded={expanded || Boolean(file)}
+        data-selected={file ? "true" : "false"}
+        data-invalid={error ? "true" : "false"}
+        onClick={onToggle}
+      >
+        <span className={styles.docIcon} aria-hidden>
+          <DocIcon type={type} />
+        </span>
+        {label}
+      </button>
+      <input
+        ref={inputRef}
+        key={file ? `${type}-set` : `${type}-empty`}
+        id={`id-${type}`}
+        className={styles.docFile}
+        name={`id-${type}`}
+        type="file"
+        tabIndex={-1}
+        accept="image/*,.pdf"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `id-${type}-error` : undefined}
+        onChange={(event) => onFile(event.target.files?.[0] ?? null)}
+      />
+      {file && previewUrl ? (
+        <>
+          <div className={styles.previewWrap}>
+            <button type="button" className={styles.previewOpen} onClick={() => setLarge(true)} aria-label={`Preview ${label}`}>
+              {isPdf ? <span className={styles.previewPdf}>PDF</span> : <img src={previewUrl} alt="" className={styles.previewImg} />}
+            </button>
+            <button type="button" className={styles.replace} onClick={() => inputRef.current?.click()}>
+              Replace
+            </button>
+          </div>
+          <p className={styles.hint}>{file.name}</p>
+          <button type="button" className={styles.quiet} onClick={() => onFile(null)}>
+            Remove
+          </button>
+          {large ? (
+            <FilePreviewDialog label={label} url={previewUrl} pdf={isPdf} onClose={() => setLarge(false)} />
+          ) : null}
+        </>
+      ) : expanded ? (
+        <div className={styles.docActions}>
+          <button type="button" className={styles.docAction} onClick={() => inputRef.current?.click()}>
+            Upload
+          </button>
+          <button type="button" className={styles.docAction} disabled>
+            Preview
+          </button>
+        </div>
+      ) : null}
+      {error ? (
+        <p id={`id-${type}-error`} className={styles.error}>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function useObjectUrl(file: File | null | undefined): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file) {
+      setUrl(null);
+      return;
+    }
+    const next = URL.createObjectURL(file);
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [file]);
+  return url;
+}
+
+function FilePreviewDialog({
+  label,
+  url,
+  pdf,
+  onClose,
+}: {
+  label: string;
+  url: string;
+  pdf: boolean;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, []);
+  return (
+    <dialog ref={dialogRef} className={styles.lightbox} aria-label={`${label} preview`} onClose={onClose}>
+      {pdf ? <iframe title={label} src={url} className={styles.lightboxFrame} /> : <img src={url} alt={label} className={styles.lightboxImg} />}
+      <button type="button" className={styles.docAction} onClick={onClose}>
+        Close
+      </button>
+    </dialog>
+  );
 }
 
 function DocIcon({ type }: { type: IdDocumentType }) {
