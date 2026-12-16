@@ -335,6 +335,10 @@
   font-weight: 500;
 }
 
+.address {
+  white-space: pre-line;
+}
+
 .idRow {
   display: flex;
   align-items: center;

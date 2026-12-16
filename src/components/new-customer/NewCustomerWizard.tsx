@@ -152,6 +152,8 @@ export function NewCustomerWizard() {
           </dd>
           <dt>Billing name</dt>
           <dd>{billingName.trim()}</dd>
+          <dt>Billing address</dt>
+          <dd className={styles.address}>{address.trim()}</dd>
         </dl>
         {copyNote ? (
           <p className={styles.hint} role="status">
