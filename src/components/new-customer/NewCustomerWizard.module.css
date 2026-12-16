@@ -216,34 +216,75 @@
 }
 
 .docRow {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
-  overflow-x: auto;
-  padding-bottom: 12px;
-  scroll-snap-type: x mandatory;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
 }
 
-.docSlot {
+.docBox {
   position: relative;
-  flex: 0 0 auto;
-  scroll-snap-align: start;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 8px;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  transition:
+    border-color var(--duration-quick) var(--ease-standard),
+    background-color var(--duration-quick) var(--ease-standard),
+    box-shadow var(--duration-quick) var(--ease-standard);
 }
 
-.docSlot:focus-within .docPill {
+.docBox:hover {
+  border-color: var(--border-hover);
+}
+
+.docBox:focus-within {
   border-color: var(--border-focus);
   box-shadow: var(--shadow-focus);
 }
 
-.docActions {
+.docBox[data-selected="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-muted);
+}
+
+.docBox[data-invalid="true"] {
+  border-color: var(--error-red);
+  background: var(--error-red-light);
+}
+
+.docHead {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 8px;
+  min-height: 48px;
+  min-width: 0;
+  padding: 0 8px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-dark);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+button.docHead {
   width: 100%;
+  cursor: pointer;
+}
+
+.docLabel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.docBox > .error {
+  padding: 0 8px 4px;
 }
 
 .docAction {
@@ -267,47 +308,6 @@
   cursor: not-allowed;
 }
 
-.docPill {
-  position: relative;
-  flex: 0 0 auto;
-  scroll-snap-align: start;
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 4px 16px 4px 4px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-pill);
-  background: var(--bg-card);
-  color: var(--text-dark);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    border-color var(--duration-quick) var(--ease-standard),
-    background-color var(--duration-quick) var(--ease-standard);
-}
-
-.docPill:hover {
-  border-color: var(--border-hover);
-}
-
-.docPill:focus-within {
-  border-color: var(--border-focus);
-  box-shadow: var(--shadow-focus);
-}
-
-.docPill[data-selected="true"] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-muted);
-}
-
-.docPill[data-invalid="true"] {
-  border-color: var(--error-red);
-  background: var(--error-red-light);
-}
-
 .docIcon {
   width: 40px;
   height: 40px;
@@ -321,13 +321,14 @@
     box-shadow var(--duration-quick) var(--ease-standard);
 }
 
-.docPill:hover .docIcon,
-.docPill[data-selected="true"] .docIcon {
+.docBox:hover .docIcon,
+.docBox[data-selected="true"] .docIcon {
   background: var(--color-accent-muted);
   box-shadow: var(--shadow-card);
 }
 
-.docPill[data-selected="true"] .docIcon {
+.docBox[data-selected="true"] .docIcon,
+.docBox[data-invalid="true"] .docIcon {
   background: var(--bg-card);
 }
 
@@ -344,10 +345,29 @@
   pointer-events: none;
 }
 
+.docBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 4px 4px;
+}
+
+.docBody .docAction {
+  width: 100%;
+}
+
+.docName {
+  margin: 0;
+  color: var(--text-gray);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
 .previewWrap {
   position: relative;
-  width: 160px;
-  height: 160px;
+  width: 100%;
+  height: 120px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   overflow: hidden;

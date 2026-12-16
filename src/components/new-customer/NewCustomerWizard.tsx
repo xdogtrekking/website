@@ -536,22 +536,28 @@ function DocumentChoice({
   const previewUrl = useObjectUrl(file);
   const [large, setLarge] = useState(false);
   const isPdf = Boolean(file && (file.type === "application/pdf" || /\.pdf$/i.test(file.name)));
+  const heading = (
+    <>
+      <span className={styles.docIcon} aria-hidden>
+        <DocIcon type={type} />
+      </span>
+      <span className={styles.docLabel}>{label}</span>
+    </>
+  );
 
   return (
-    <div className={styles.docSlot}>
-      <button
-        type="button"
-        className={styles.docPill}
-        aria-expanded={expanded || Boolean(file)}
-        data-selected={file ? "true" : "false"}
-        data-invalid={error ? "true" : "false"}
-        onClick={onToggle}
-      >
-        <span className={styles.docIcon} aria-hidden>
-          <DocIcon type={type} />
-        </span>
-        {label}
-      </button>
+    <div
+      className={styles.docBox}
+      data-selected={file ? "true" : "false"}
+      data-invalid={error ? "true" : "false"}
+    >
+      {file ? (
+        <div className={styles.docHead}>{heading}</div>
+      ) : (
+        <button type="button" className={styles.docHead} aria-expanded={expanded} onClick={onToggle}>
+          {heading}
+        </button>
+      )}
       <input
         ref={inputRef}
         key={file ? `${type}-set` : `${type}-empty`}
@@ -565,31 +571,30 @@ function DocumentChoice({
         aria-describedby={error ? `id-${type}-error` : undefined}
         onChange={(event) => onFile(event.target.files?.[0] ?? null)}
       />
-      {file && previewUrl ? (
-        <>
+      {file ? (
+        <div className={styles.docBody}>
           <div className={styles.previewWrap}>
-            <button type="button" className={styles.previewOpen} onClick={() => setLarge(true)} aria-label={`Preview ${label}`}>
-              {isPdf ? <span className={styles.previewPdf}>PDF</span> : <img src={previewUrl} alt="" className={styles.previewImg} />}
-            </button>
+            {previewUrl ? (
+              <button type="button" className={styles.previewOpen} onClick={() => setLarge(true)} aria-label={`Preview ${label}`}>
+                {isPdf ? <span className={styles.previewPdf}>PDF</span> : <img src={previewUrl} alt="" className={styles.previewImg} />}
+              </button>
+            ) : null}
             <button type="button" className={styles.replace} onClick={() => inputRef.current?.click()}>
               Replace
             </button>
           </div>
-          <p className={styles.hint}>{file.name}</p>
+          <p className={styles.docName}>{file.name}</p>
           <button type="button" className={styles.quiet} onClick={() => onFile(null)}>
             Remove
           </button>
-          {large ? (
+          {large && previewUrl ? (
             <FilePreviewDialog label={label} url={previewUrl} pdf={isPdf} onClose={() => setLarge(false)} />
           ) : null}
-        </>
+        </div>
       ) : expanded ? (
-        <div className={styles.docActions}>
+        <div className={styles.docBody}>
           <button type="button" className={styles.docAction} onClick={() => inputRef.current?.click()}>
             Upload
-          </button>
-          <button type="button" className={styles.docAction} disabled>
-            Preview
           </button>
         </div>
       ) : null}
