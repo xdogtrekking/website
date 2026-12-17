@@ -30,18 +30,17 @@
 }
 
 .title {
-  /* page title phone 20–22 → desktop 28 (DESIGN.md) */
+  /* page title phone 20–22 → desktop 28 (DESIGN.md). 22ch keeps the tagline to two lines. */
   font-size: 22px;
   font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  max-width: 16ch;
+  line-height: var(--line-height-tight);
+  max-width: 22ch;
 }
 
 @media (min-width: 744px) {
   .title {
     font-size: 28px;
-    max-width: 18ch;
+    max-width: 36ch;
   }
 }
 

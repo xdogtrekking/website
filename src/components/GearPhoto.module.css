@@ -1,0 +1,13 @@
+.standIn {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-dark);
+}
+
+/* UNVERIFIED, proposed, pending Avinash's confirmation — stand-in glyph scale, not a photo crop */
+.standIn svg {
+  width: 28%;
+  height: auto;
+}

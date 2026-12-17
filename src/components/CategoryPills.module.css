@@ -17,7 +17,7 @@
 
 .row {
   display: flex;
-  gap: 24px;
+  gap: 12px;
   overflow-x: auto;
   padding-bottom: 12px;
   scroll-snap-type: x mandatory;

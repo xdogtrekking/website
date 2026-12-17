@@ -11,7 +11,7 @@ Guidance for AI coding agents working in the XDog Trekking **website** repo (`xd
 
 ## Design: hard rule
 
-This repo makes NO local design decisions. Every design decision (colours, tokens, typography, spacing, radius, shadows, motion, breakpoints, responsiveness rules and component styling conventions) lives only in xdogtrekking/docs → design/. This repo may only reference and consume those decisions; it never authors or overrides them. If you hit a design gap or ambiguity, flag it and propose an addition to the docs canonical files instead of deciding locally.
+This repo makes NO local design decisions. Every design decision (colours, tokens, typography, spacing, radius, shadows, motion, breakpoints, responsiveness rules and component styling conventions) lives only in xdogtrekking/docs → design/. This repo may only reference and consume those decisions; it never authors or overrides them. If you hit a design gap or ambiguity, flag it and propose an addition to the docs canonical files instead of deciding locally. Component construction notes live in docs `design/style.md`; update that file in the same change as any component improvement.
 
 **Extraction-first — ABSOLUTE / ZERO TOLERANCE (docs):** Every design value must be backed by docs `design/dembrandt/` (`airbnb.raw.json` / `airbnb.tokens.json`) with a citation, or marked `UNVERIFIED, proposed, pending Avinash's confirmation`. UNVERIFIED values are working placeholders only — never treat them as decided. Do not invent or override extracted values. Interpret verbal instructions literally — e.g. “square” means **1:1 aspect ratio**, not 0 radius. Product cards and PDP media use `--radius-card: 20px` (extraction: 20px / 116 hits on img). Phone floor is **375px**.
 

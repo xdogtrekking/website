@@ -93,10 +93,11 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  width: 100%;
   min-height: 48px;
-  margin: 12px;
+  margin: 0;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--color-accent);
   color: var(--text-on-accent);
   font-size: 16px;
@@ -132,7 +133,9 @@
 
   .cta {
     align-self: center;
+    width: auto;
     margin: 8px;
+    border-radius: var(--radius-pill);
     /* UNVERIFIED, proposed, pending Avinash's confirmation — CTA min-width not extracted */
     min-width: 120px;
   }

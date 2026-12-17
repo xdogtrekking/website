@@ -59,13 +59,26 @@
   }
 }
 
+.walkIn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.walkIn .title,
+.walkIn .lead {
+  width: 100%;
+  /* Same unverified form measure as the walk-in panel */
+  max-width: 560px;
+}
+
 .primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 48px;
   padding: 0 24px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   color: var(--text-on-accent);
   font-weight: 700;
@@ -92,6 +105,7 @@
 
 .frame,
 .thumb {
+  position: relative;
   aspect-ratio: 1 / 1;
   border-radius: var(--radius-card);
   overflow: hidden;
@@ -120,9 +134,7 @@
   border-color: var(--border-focus);
 }
 
-.frame svg,
 .frame img,
-.thumb svg,
 .thumb img {
   width: 100%;
   height: 100%;

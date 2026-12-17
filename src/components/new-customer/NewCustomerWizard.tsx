@@ -33,11 +33,12 @@ import styles from "./NewCustomerWizard.module.css";
 type Step = "phone" | "otp" | "details" | "done";
 
 const otpLabels = ["Send OTP", "Sending…", "Verify", "Checking…"] as const;
+const submitLabels = ["Submit", "Saving…"] as const;
 
-function StableLabel({ label }: { label: string }) {
+function StableLabel({ label, labels }: { label: string; labels: readonly string[] }) {
   return (
     <span className={styles.primaryLabel}>
-      {otpLabels.map((text) => (
+      {labels.map((text) => (
         <span key={text} className={styles.primarySizer} aria-hidden>
           {text}
         </span>
@@ -284,7 +285,7 @@ export function NewCustomerWizard() {
         ) : null}
         <div className={styles.actions}>
           <button type="submit" className={styles.primary} disabled={pending}>
-            <StableLabel label={pending ? "Checking…" : "Verify"} />
+            <StableLabel labels={otpLabels} label={pending ? "Checking…" : "Verify"} />
           </button>
           <button
             type="button"
@@ -445,7 +446,7 @@ export function NewCustomerWizard() {
           </p>
         ) : null}
         <button type="submit" className={styles.primary} disabled={pending}>
-          {pending ? "Saving…" : "Submit"}
+          <StableLabel labels={submitLabels} label={pending ? "Saving…" : "Submit"} />
         </button>
       </form>
     );
@@ -478,7 +479,7 @@ export function NewCustomerWizard() {
         </p>
       ) : null}
       <button type="submit" className={styles.primary} disabled={pending}>
-        <StableLabel label={pending ? "Sending…" : "Send OTP"} />
+        <StableLabel labels={otpLabels} label={pending ? "Sending…" : "Send OTP"} />
       </button>
     </form>
   );

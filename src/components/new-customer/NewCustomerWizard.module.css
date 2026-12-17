@@ -6,7 +6,7 @@
   /* UNVERIFIED, proposed, pending Avinash's confirmation — no form max-width in extraction */
   max-width: 560px;
   width: 100%;
-  margin-inline: 0;
+  margin-inline: auto;
   padding: 24px;
   background: var(--bg-card);
   border-radius: var(--radius-lg);
@@ -81,8 +81,13 @@
 
 .field input:focus-visible,
 .field textarea:focus-visible {
+  outline: none;
   border-color: var(--border-focus);
   box-shadow: var(--shadow-focus);
+}
+
+.phone input:focus-visible {
+  outline: none;
 }
 
 .phone {
@@ -152,7 +157,7 @@
   min-height: 48px;
   padding: 0 24px;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   color: var(--text-on-accent);
   font-weight: 700;
@@ -234,9 +239,15 @@
 
 .docRow {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 8px;
   align-items: start;
+}
+
+@media (min-width: 480px) {
+  .docRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .docBox {
@@ -311,7 +322,7 @@ button.docHead {
   gap: 8px;
   min-height: 48px;
   padding: 0 16px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   border: 1px solid var(--text-dark);
   background: var(--bg-card);
   color: var(--text-dark);
@@ -580,7 +591,7 @@ button.docHead {
   gap: 8px;
   min-height: 48px;
   padding: 0 16px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   border: 1px solid var(--text-dark);
   background: var(--bg-card);
   color: var(--text-dark);

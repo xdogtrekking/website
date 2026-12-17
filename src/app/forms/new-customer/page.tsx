@@ -5,7 +5,7 @@ export const metadata = { title: "New customer" };
 
 export default function NewCustomerPage() {
   return (
-    <div className={`container ${styles.page}`}>
+    <div className={`container ${styles.page} ${styles.walkIn}`}>
       <h1 className={styles.title}>New customer</h1>
       <p className={styles.lead}>
         Walk-in sign-up. This creates the customer record staff use for counter bookings.
