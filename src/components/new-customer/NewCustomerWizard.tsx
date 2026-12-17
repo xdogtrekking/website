@@ -612,18 +612,23 @@ function DocumentChoice({
         <div className={styles.docBody}>
           <div className={styles.previewWrap}>
             {previewUrl ? (
-              <button type="button" className={styles.previewOpen} onClick={() => setLarge(true)} aria-label={`Preview ${label}`}>
-                {isPdf ? <span className={styles.previewPdf}>PDF</span> : <img src={previewUrl} alt="" className={styles.previewImg} />}
-              </button>
+              isPdf ? (
+                <iframe title={`${label} preview`} src={`${previewUrl}#toolbar=0&navpanes=0&view=Fit`} className={styles.previewFrame} />
+              ) : (
+                <img src={previewUrl} alt="" className={styles.previewImg} />
+              )
             ) : null}
+            <button type="button" className={styles.previewOpen} onClick={() => setLarge(true)} aria-label={`Preview ${label}`} />
+          </div>
+          <p className={styles.docName}>{file.name}</p>
+          <div className={styles.docActions}>
             <button type="button" className={styles.replace} onClick={() => inputRef.current?.click()}>
               Replace
             </button>
+            <button type="button" className={styles.quiet} onClick={() => onFile(null)}>
+              Remove
+            </button>
           </div>
-          <p className={styles.docName}>{file.name}</p>
-          <button type="button" className={styles.quiet} onClick={() => onFile(null)}>
-            Remove
-          </button>
           {large && previewUrl ? (
             <FilePreviewDialog label={label} url={previewUrl} pdf={isPdf} onClose={() => setLarge(false)} />
           ) : null}
