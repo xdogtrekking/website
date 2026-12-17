@@ -29,9 +29,10 @@ import { siteConfig } from "@/config/site";
 import {
   createWalkInCustomer,
   CustomerServiceError,
-  existingCustomerId,
+  loadOwnCustomer,
   sendPhoneOtp,
   verifyPhoneOtp,
+  type OwnCustomer,
 } from "@/lib/walkInCustomer";
 import { LocationField } from "./LocationField";
 import { Icon } from "@/components/Icon";
@@ -41,6 +42,39 @@ type Step = "phone" | "otp" | "details" | "done";
 
 const otpLabels = ["Send OTP", "Sending…", "Verify", "Checking…"] as const;
 const submitLabels = ["Submit", "Saving…"] as const;
+
+/** Temporary. Same shop message for a new signup and for a phone that already has a record. */
+function orderMessageUrl(fields: {
+  customerId: string;
+  fullName: string;
+  contactNational: string;
+  alternateNational: string;
+  address: string;
+  location: LatLng | null;
+}): string {
+  return walkInWhatsAppUrl(
+    siteConfig.contact.whatsappE164,
+    walkInWhatsAppText({
+      customerId: fields.customerId,
+      fullName: fields.fullName,
+      contact: displayPhone(fields.contactNational),
+      alternate: displayPhone(fields.alternateNational),
+      address: fields.address,
+      location: fields.location,
+    }),
+  );
+}
+
+function orderMessageFromSaved(national: string, saved: OwnCustomer): string {
+  return orderMessageUrl({
+    customerId: saved.id,
+    fullName: saved.billingName,
+    contactNational: national,
+    alternateNational: saved.alternatePhone,
+    address: saved.address,
+    location: saved.location,
+  });
+}
 
 export function StableLabel({ label, labels }: { label: string; labels: readonly string[] }) {
   return (
@@ -88,6 +122,7 @@ export function NewCustomerWizard() {
       setPending(false);
       setCustomerId("");
       setExistingCustomer(false);
+      setWhatsappUrl("");
       setFormError(message || "This account is blacklisted.");
       setStep("phone");
     };
@@ -115,18 +150,20 @@ export function NewCustomerWizard() {
       }
       void (async () => {
         try {
-          const id = await existingCustomerId(`+91${national}`);
+          const saved = await loadOwnCustomer();
           if (ignore || signedOut.current || stepRef.current !== "phone") return;
           setPhone(national);
           setErrors({});
           setFormError("");
           setCopyNote("");
-          if (id) {
-            setCustomerId(id);
+          if (saved) {
+            setCustomerId(saved.id);
             setExistingCustomer(true);
+            setWhatsappUrl(orderMessageFromSaved(national, saved));
             setStep("done");
           } else {
             setExistingCustomer(false);
+            setWhatsappUrl("");
             setStep("details");
           }
         } catch (error) {
@@ -180,15 +217,17 @@ export function NewCustomerWizard() {
     setFormError("");
     try {
       await verifyPhoneOtp(`+91${phone}`, digits);
-      const id = await existingCustomerId(`+91${phone}`);
+      const saved = await loadOwnCustomer();
       setErrors({});
       setCopyNote("");
-      if (id) {
-        setCustomerId(id);
+      if (saved) {
+        setCustomerId(saved.id);
         setExistingCustomer(true);
+        setWhatsappUrl(orderMessageFromSaved(phone, saved));
         setStep("done");
       } else {
         setExistingCustomer(false);
+        setWhatsappUrl("");
         setStep("details");
       }
     } catch (error) {
@@ -244,17 +283,14 @@ export function NewCustomerWizard() {
       setUploadedDocs(
         idDocuments.map((item) => idDocumentTypes.find((type) => type.value === item.type)?.label ?? item.type),
       );
-      const url = walkInWhatsAppUrl(
-        siteConfig.contact.whatsappE164,
-        walkInWhatsAppText({
-          customerId: id,
-          fullName,
-          contact: displayPhone(phone),
-          alternate: displayPhone(alternate),
-          address: address.trim(),
-          location,
-        }),
-      );
+      const url = orderMessageUrl({
+        customerId: id,
+        fullName,
+        contactNational: phone,
+        alternateNational: alternate,
+        address: address.trim(),
+        location,
+      });
       setCustomerId(id);
       setExistingCustomer(false);
       setCopyNote("");
@@ -267,6 +303,16 @@ export function NewCustomerWizard() {
       if (error instanceof CustomerServiceError && error.customerId) {
         setCustomerId(error.customerId);
         setExistingCustomer(true);
+        setWhatsappUrl(
+          orderMessageUrl({
+            customerId: error.customerId,
+            fullName,
+            contactNational: phone,
+            alternateNational: alternate,
+            address: address.trim(),
+            location,
+          }),
+        );
         setCopyNote("");
         setFormError("");
         setStep("done");
@@ -330,16 +376,16 @@ export function NewCustomerWizard() {
           </p>
         ) : null}
         {existingCustomer ? null : (
+          <p className={styles.hint}>This full name is used on every invoice. You can change it from your profile.</p>
+        )}
+        {whatsappUrl ? (
           <>
-            <p className={styles.hint}>This full name is used on every invoice. You can change it from your profile.</p>
-            {whatsappUrl ? (
-              <a className={styles.primary} href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                Open WhatsApp
-              </a>
-            ) : null}
+            <a className={styles.primary} href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+              Open WhatsApp
+            </a>
             <p className={styles.hint}>WhatsApp opens with this order. Press send there to reach the shop.</p>
           </>
-        )}
+        ) : null}
       </div>
     );
   }

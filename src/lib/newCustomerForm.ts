@@ -133,8 +133,11 @@ export function walkInWhatsAppText(input: {
   contact: string;
   alternate: string;
   address: string;
-  location: LatLng;
+  location: LatLng | null;
 }): string {
+  const maps = input.location
+    ? `https://www.google.com/maps/search/?api=1&query=${input.location.lat},${input.location.lng}`
+    : "";
   return [
     "*Customer Details*",
     `Customer ID: ${input.customerId}`,
@@ -142,7 +145,7 @@ export function walkInWhatsAppText(input: {
     `Contact No: ${input.contact}`,
     `Alternate No: ${input.alternate}`,
     `Delivery Address: ${input.address}`,
-    `Maps Link: https://www.google.com/maps/search/?api=1&query=${input.location.lat},${input.location.lng}`,
+    `Maps Link: ${maps}`,
     "",
     "*Order Details*",
     "- product 1",
