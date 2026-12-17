@@ -15,6 +15,6 @@ export const siteConfig = {
     { label: "Rent", href: "/#categories" },
     { label: "Buy", href: "/category/buy/" },
     { label: "Guides", href: "/guides/" },
-    { label: "Orders", href: "/orders/" },
+    { label: "Contact", href: "/contact/" },
   ],
 } as const;
