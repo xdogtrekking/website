@@ -1,3 +1,4 @@
+import { AccountTabs, ProfileStatus } from "@/components/account/AccountTabs";
 import { ProfileForm } from "@/components/account/ProfileForm";
 import styles from "../listing.module.css";
 
@@ -7,7 +8,8 @@ export default function ProfilePage() {
   return (
     <div className={`container ${styles.page} ${styles.walkIn}`}>
       <h1 className={styles.title}>Profile</h1>
-      <p className={styles.lead}>Your mobile is verified. Save the rest of your details.</p>
+      <AccountTabs current="profile" />
+      <ProfileStatus />
       <ProfileForm />
     </div>
   );

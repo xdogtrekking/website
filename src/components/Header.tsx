@@ -2,22 +2,16 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged } from "firebase/auth";
 import { siteConfig } from "@/config/site";
-import { getFirebaseAuth } from "@/lib/firebase";
+import { useAccountStatus } from "./account/accountStatus";
 import { Icon } from "./Icon";
 import styles from "./Header.module.css";
 
 export function Header() {
   const [open, setOpen] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
+  const { ready, signedIn, completion } = useAccountStatus();
+  const unfinished = Boolean(ready && signedIn && completion && !completion.complete);
   const drawerId = useId();
-
-  useEffect(() => {
-    return onAuthStateChanged(getFirebaseAuth(), (user) => {
-      setSignedIn(Boolean(user));
-    });
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -51,8 +45,12 @@ export function Header() {
         </nav>
         <div className={styles.actions}>
           <Link href={signedIn ? "/profile/" : "/login/"} className={styles.login}>
-            <Icon name="user" size={18} />
+            <span className={styles.iconWrap}>
+              <Icon name="user" size={18} />
+              {unfinished ? <span className={styles.dot} aria-hidden /> : null}
+            </span>
             {signedIn ? "Profile" : "Log in"}
+            {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
           </Link>
           <button
             type="button"
@@ -63,6 +61,8 @@ export function Header() {
             onClick={() => setOpen(true)}
           >
             <Icon name="menu" size={18} />
+            {unfinished ? <span className={styles.dot} aria-hidden /> : null}
+            {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
           </button>
         </div>
       </div>
@@ -93,8 +93,12 @@ export function Header() {
               className={styles.drawerLogin}
               onClick={() => setOpen(false)}
             >
-              <Icon name="user" size={18} />
+              <span className={styles.iconWrap}>
+                <Icon name="user" size={18} />
+                {unfinished ? <span className={styles.dot} aria-hidden /> : null}
+              </span>
               {signedIn ? "Profile" : "Log in"}
+              {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
             </Link>
           </div>
         </>

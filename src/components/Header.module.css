@@ -96,7 +96,39 @@
   background: var(--color-focus-muted);
 }
 
+.iconWrap {
+  position: relative;
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+}
+
+.dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-circle);
+  background: var(--color-accent);
+  /* UNVERIFIED, proposed, pending Avinash's confirmation — dot ring */
+  box-shadow: 0 0 0 2px var(--bg-card);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .menu {
+  position: relative;
   width: 48px;
   height: 48px;
   border-radius: var(--radius-circle);
@@ -121,6 +153,11 @@
   .menu {
     display: none;
   }
+}
+
+.menu .dot {
+  top: var(--space-8);
+  right: var(--space-8);
 }
 
 .backdrop {

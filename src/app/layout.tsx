@@ -17,10 +17,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
-        <CustomerSession />
-        <Header />
-        <main>{children}</main>
-        <Footer />
+        <CustomerSession>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+        </CustomerSession>
       </body>
     </html>
   );

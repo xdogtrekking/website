@@ -1,0 +1,56 @@
+.tabs {
+  display: flex;
+  width: 100%;
+  /* Same unverified form measure as the walk-in panel */
+  max-width: 560px;
+  gap: 24px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 24px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-gray);
+  text-decoration: none;
+  /* UNVERIFIED, proposed, pending Avinash's confirmation — tab underline weight */
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab[aria-current="page"] {
+  color: var(--text-dark);
+  border-bottom-color: var(--color-accent);
+}
+
+.dot {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-circle);
+  background: var(--color-accent);
+  flex: none;
+}
+
+.status {
+  width: 100%;
+  max-width: 560px;
+  margin-bottom: 24px;
+  color: var(--text-gray);
+  font-size: 14px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

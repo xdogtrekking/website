@@ -29,5 +29,5 @@ Any token or responsiveness change is made in **docs first**, then applied here.
 ## Conventions
 
 - Do not hardcode prices, contact details or catalog data in pages; read them from config or Firestore.
-- `/login` is phone OTP. After the code is verified the site opens `/profile`, where that customer saves or updates full name, delivery address, map pin, alternate phone, and optional email. A new profile also uploads ID documents. The mobile stays read-only.
+- `/login` is phone OTP. After the code is verified the site opens `/profile`, where that customer saves or updates full name, delivery address, map pin, alternate phone, and optional email. A new profile also uploads ID documents. The mobile stays read-only. Signed-in pages share Profile and Orders tabs. A Glacier Teal dot stays on the header account icon and the Profile tab until full name, delivery address, map pin, one ID document, and alternate phone are saved.
 - Do not hardcode colours, radii, shadows, breakpoints or motion; use CSS variables aligned with docs `design/DESIGN.md`.

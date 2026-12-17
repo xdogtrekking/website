@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { collection, limit, onSnapshot, query, where } from "firebase/firestore";
 import { getFirebaseAuth, getFirebaseFirestore } from "@/lib/firebase";
+import { profileCompletion } from "@/lib/profileCompletion";
 import { SIGN_OUT_REASON_KEY, sessionEndReason, signOutMessage } from "@/lib/customerAccess";
+import { AccountStatusProvider, type AccountStatus } from "./account/accountStatus";
 import styles from "./CustomerSession.module.css";
 
 /**
  * Listens to the signed-in customer's document on every website page.
  * `enabled: false` signs that phone out.
  */
-export function CustomerSession() {
+export function CustomerSession({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState("");
+  const [status, setStatus] = useState<AccountStatus>({ signedIn: false, ready: false, completion: null });
 
   useEffect(() => {
     const stored = sessionStorage.getItem(SIGN_OUT_REASON_KEY);
@@ -44,7 +47,11 @@ export function CustomerSession() {
       stopDoc();
       hadCustomer = false;
       ending = false;
-      if (!user) return;
+      if (!user) {
+        setStatus({ signedIn: false, ready: true, completion: null });
+        return;
+      }
+      setStatus({ signedIn: true, ready: false, completion: null });
 
       const customers = query(
         collection(getFirebaseFirestore(), "customers"),
@@ -57,6 +64,8 @@ export function CustomerSession() {
         if (!snap.empty) hadCustomer = true;
         if (!reason) {
           setNotice("");
+          const data = snap.empty ? null : (snap.docs[0].data() as Record<string, unknown>);
+          setStatus({ signedIn: true, ready: true, completion: profileCompletion(data) });
           return;
         }
         void endSession(reason);
@@ -69,10 +78,14 @@ export function CustomerSession() {
     };
   }, []);
 
-  if (!notice) return null;
   return (
-    <p className={styles.notice} role="status">
-      {notice}
-    </p>
+    <AccountStatusProvider value={status}>
+      {notice ? (
+        <p className={styles.notice} role="status">
+          {notice}
+        </p>
+      ) : null}
+      {children}
+    </AccountStatusProvider>
   );
 }
