@@ -112,7 +112,7 @@ export function validateDetails(values: DetailValues): DetailErrors {
   return errors;
 }
 
-/** Temporary shop message. Not stored. Order, start, and return stay blank for the customer to fill in WhatsApp. A single * is WhatsApp bold. */
+/** Temporary shop message. Not stored. Product lines are placeholders the customer replaces in WhatsApp. Start and return stay blank. A single * is WhatsApp bold. */
 export function walkInWhatsAppText(input: {
   customerId: string;
   fullName: string;
@@ -131,6 +131,9 @@ export function walkInWhatsAppText(input: {
     `Maps Link: https://www.google.com/maps/search/?api=1&query=${input.location.lat},${input.location.lng}`,
     "",
     "*Order Details*",
+    "- product 1",
+    "- product 2",
+    "- ...",
     "",
     "*Start Date & time:*",
     "*Return Date & time:*",
