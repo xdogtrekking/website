@@ -138,7 +138,7 @@ export function orderProductLines(value: string): string[] {
     .filter(Boolean);
 }
 
-/** Temporary shop message. Not stored. Start and return stay blank. Headings keep the requested ** markers. */
+/** Temporary shop message. Not stored. Start and return stay blank. A single * is WhatsApp bold. */
 export function walkInWhatsAppText(input: {
   customerId: string;
   fullName: string;
@@ -149,7 +149,7 @@ export function walkInWhatsAppText(input: {
   products: string[];
 }): string {
   return [
-    "**Customer Details**",
+    "*Customer Details*",
     `Customer ID: ${input.customerId}`,
     `Full Name: ${input.fullName}`,
     `Contact No: ${input.contact}`,
@@ -157,11 +157,11 @@ export function walkInWhatsAppText(input: {
     `Delivery Address: ${input.address}`,
     `Maps Link: https://www.google.com/maps/search/?api=1&query=${input.location.lat},${input.location.lng}`,
     "",
-    "**Order Details**",
+    "*Order Details*",
     ...input.products.map((item) => `- ${item}`),
     "",
-    "**Start Date & time:**",
-    "**Return Date & time:**",
+    "*Start Date & time:*",
+    "*Return Date & time:*",
     "",
     "thanks!",
   ].join("\n");
