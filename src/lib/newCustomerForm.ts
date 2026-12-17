@@ -43,8 +43,6 @@ export type DetailValues = {
   email: string;
   primaryPhone: string;
   products: string;
-  startAt: string;
-  returnAt: string;
 };
 
 export type DetailField =
@@ -53,9 +51,7 @@ export type DetailField =
   | "location"
   | "alternatePhone"
   | "email"
-  | "products"
-  | "startAt"
-  | "returnAt";
+  | "products";
 export type DetailErrors = Partial<Record<DetailField, string>>;
 
 const detailOrder: DetailField[] = [
@@ -65,8 +61,6 @@ const detailOrder: DetailField[] = [
   "alternatePhone",
   "email",
   "products",
-  "startAt",
-  "returnAt",
 ];
 
 export type IdUpload = { type: IdDocumentType; file: File };
@@ -133,11 +127,6 @@ export function validateDetails(values: DetailValues): DetailErrors {
   if (orderProductLines(values.products).length === 0) {
     errors.products = "Enter at least one product, one per line.";
   }
-  const start = localDateTime(values.startAt);
-  const end = localDateTime(values.returnAt);
-  if (start === null) errors.startAt = "Enter the start date and time.";
-  if (end === null) errors.returnAt = "Enter the return date and time.";
-  else if (start !== null && end <= start) errors.returnAt = "Return must be after the start.";
   return errors;
 }
 
@@ -149,31 +138,19 @@ export function orderProductLines(value: string): string[] {
     .filter(Boolean);
 }
 
-function localDateTime(value: string): number | null {
-  if (!value) return null;
-  const time = new Date(value).getTime();
-  return Number.isNaN(time) ? null : time;
-}
-
-function formatWhen(value: string): string {
-  const time = localDateTime(value);
-  if (time === null) return "";
-  return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(time);
-}
-
-/** Temporary shop message. Not stored. Headings keep the requested ** markers. */
+/** Temporary shop message. Not stored. Start and return stay blank. Headings keep the requested ** markers. */
 export function walkInWhatsAppText(input: {
+  customerId: string;
   fullName: string;
   contact: string;
   alternate: string;
   address: string;
   location: LatLng;
   products: string[];
-  startAt: string;
-  returnAt: string;
 }): string {
   return [
     "**Customer Details**",
+    `Customer ID: ${input.customerId}`,
     `Full Name: ${input.fullName}`,
     `Contact No: ${input.contact}`,
     `Alternate No: ${input.alternate}`,
@@ -183,8 +160,8 @@ export function walkInWhatsAppText(input: {
     "**Order Details**",
     ...input.products.map((item) => `- ${item}`),
     "",
-    `**Start Date & time:** ${formatWhen(input.startAt)}`,
-    `**Return Date & time:** ${formatWhen(input.returnAt)}`,
+    "**Start Date & time:**",
+    "**Return Date & time:**",
     "",
     "thanks!",
   ].join("\n");
