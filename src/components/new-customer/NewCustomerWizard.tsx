@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
+  capitaliseName,
   chosenIdDocuments,
   detailFocusId,
   displayPhone,
@@ -174,6 +175,7 @@ export function NewCustomerWizard() {
       return;
     }
     if (!location) return;
+    const fullName = capitaliseName(billingName.trim());
     const idDocuments = chosenIdDocuments(files);
     const alternate = nationalNumber(alternatePhone);
     const popup = window.open("about:blank", "_blank");
@@ -182,7 +184,7 @@ export function NewCustomerWizard() {
     try {
       const id = await createWalkInCustomer({
         phone: `+91${phone}`,
-        billingName: billingName.trim(),
+        billingName: fullName,
         address: address.trim(),
         location,
         idDocuments,
@@ -196,7 +198,7 @@ export function NewCustomerWizard() {
         siteConfig.contact.whatsappE164,
         walkInWhatsAppText({
           customerId: id,
-          fullName: billingName.trim(),
+          fullName,
           contact: displayPhone(phone),
           alternate: displayPhone(alternate),
           address: address.trim(),
@@ -362,15 +364,23 @@ export function NewCustomerWizard() {
               <span className={styles.sr}>About full name</span>
             </button>
           </div>
-          <input
+            <input
             id="billingName"
             name="billingName"
             type="text"
             autoComplete="name"
+            autoCapitalize="words"
             value={billingName}
             aria-invalid={errors.billingName ? true : undefined}
             aria-describedby={errors.billingName ? "billingName-error" : nameNote ? "billing-note" : undefined}
-            onChange={(event) => setBillingName(event.target.value)}
+            onChange={(event) => {
+              const input = event.currentTarget;
+              const at = input.selectionStart;
+              const next = capitaliseName(input.value);
+              setBillingName(next);
+              const place = at ?? next.length;
+              requestAnimationFrame(() => input.setSelectionRange(place, place));
+            }}
           />
           <p id="billing-note" className={styles.hint} hidden={!nameNote}>
             This name is locked forever. It is used on every invoice.

@@ -94,6 +94,13 @@ export function optionalEmailError(value: string): string | null {
   return null;
 }
 
+/** First letter of each word upper, the rest lower, so stored names share one alphabetical order. */
+export function capitaliseName(value: string): string {
+  return value.replace(/(\p{L})(\p{L}*)/gu, (_, first: string, rest: string) => {
+    return first.toLocaleUpperCase("en-IN") + rest.toLocaleLowerCase("en-IN");
+  });
+}
+
 export function validateDetails(values: DetailValues): DetailErrors {
   const errors: DetailErrors = {};
   if (!values.billingName.trim()) errors.billingName = "Enter the full name.";
