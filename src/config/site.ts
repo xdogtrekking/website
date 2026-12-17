@@ -1,4 +1,6 @@
 /** Brand, contact, and nav. Do not hardcode these in components. */
+const shopPhoneDigits = "919945555897";
+
 export const siteConfig = {
   brand: {
     name: "XDog Trekking",
@@ -6,12 +8,12 @@ export const siteConfig = {
     tagline: "Gear for the trail, ready when you are",
   },
   contact: {
-    phoneDisplay: "+91 00000 00000",
-    phoneTel: "+910000000000",
+    phoneDisplay: "+91 99455 55897",
+    phoneTel: `+${shopPhoneDigits}`,
     email: "hello@xdogtrekking.com",
     addressLines: ["XDog Trekking", "Address TBD — set in site config", "India"],
-    /** Temporary walk-in order handoff. Published shop phone on xdogtrekking.com. */
-    whatsappE164: "919945555897",
+    /** wa.me allows digits only. Same shop number as phoneTel, with no spaces. */
+    whatsappE164: shopPhoneDigits,
   },
   nav: [
     { label: "Rent", href: "/#categories" },
