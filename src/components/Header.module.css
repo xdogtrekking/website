@@ -57,7 +57,12 @@
   font-size: 14px;
   font-weight: 500;
   color: var(--text-gray);
-  transition: color var(--duration-base) var(--ease-standard);
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard),
+    text-decoration-thickness var(--duration-base) var(--ease-standard);
 }
 
 .nav a:hover {
@@ -83,17 +88,11 @@
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  transition:
-    background-color var(--duration-quick) var(--ease-standard),
-    transform var(--duration-emphasized) var(--ease-standard);
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .login:hover {
   background: var(--color-focus-muted);
-}
-
-.login:active {
-  transform: scale(0.99);
 }
 
 .menu {
@@ -105,7 +104,7 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background-color var(--duration-quick) var(--ease-standard);
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .menu:hover {
@@ -129,6 +128,12 @@
   border: 0;
   background: var(--overlay-scrim);
   z-index: var(--drawer-z);
+  animation: fadeScrim var(--duration-slow) var(--ease-standard);
+}
+
+@keyframes fadeScrim {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .drawer {
@@ -195,7 +200,7 @@
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  transition: background-color var(--duration-quick) var(--ease-standard);
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .drawerLogin:hover {

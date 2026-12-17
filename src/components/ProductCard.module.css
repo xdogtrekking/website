@@ -31,15 +31,12 @@
   box-shadow: var(--shadow-card);
   color: var(--text-dark);
   overflow: hidden;
-  transition:
-    box-shadow var(--duration-emphasized) var(--ease-standard),
-    transform var(--duration-emphasized) var(--ease-standard);
+  transition: box-shadow var(--duration-emphasized) var(--ease-standard);
 }
 
-/* Hover lift/shadow roles UNVERIFIED in docs — working values only */
+/* Hover shadow role UNVERIFIED in docs — working value only. No lift: the scrape recorded colour shifts, not a translate. */
 .card:hover {
   box-shadow: var(--shadow-sheet);
-  transform: translateY(-2px);
 }
 
 .card:focus-visible {

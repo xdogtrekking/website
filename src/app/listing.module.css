@@ -82,17 +82,11 @@
   background: var(--color-accent);
   color: var(--text-on-accent);
   font-weight: 700;
-  transition:
-    background-color var(--duration-emphasized) var(--ease-standard),
-    transform var(--duration-emphasized) var(--ease-standard);
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .primary:hover {
   background: var(--color-accent-hover);
-}
-
-.primary:active {
-  transform: scale(0.99);
 }
 
 .product {

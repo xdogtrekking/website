@@ -48,8 +48,8 @@
   font-size: 14px;
   font-weight: 500;
   transition:
-    border-color var(--duration-quick) var(--ease-standard),
-    background-color var(--duration-quick) var(--ease-standard);
+    border-color var(--duration-emphasized) var(--ease-standard),
+    background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .pill:hover {
@@ -65,7 +65,7 @@
   display: grid;
   place-items: center;
   color: var(--color-ink-secondary);
-  transition: color var(--duration-quick) var(--ease-standard);
+  transition: color var(--duration-emphasized) var(--ease-standard);
 }
 
 .pill:hover .icon {

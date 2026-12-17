@@ -58,9 +58,9 @@
   font-size: 16px;
   font-weight: 500;
   transition:
-    border-color var(--duration-quick) var(--ease-standard),
-    box-shadow var(--duration-quick) var(--ease-standard),
-    background-color var(--duration-quick) var(--ease-standard);
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
 }
 
 .field textarea {
@@ -98,7 +98,7 @@
   border-radius: var(--radius-md);
   background: var(--bg-card);
   overflow: hidden;
-  transition: border-color var(--duration-quick) var(--ease-standard);
+  transition: border-color var(--duration-base) var(--ease-standard);
 }
 
 .phone:focus-within {
@@ -178,17 +178,11 @@
   background: var(--color-accent);
   color: var(--text-on-accent);
   font-weight: 700;
-  transition:
-    background-color var(--duration-emphasized) var(--ease-standard),
-    transform var(--duration-emphasized) var(--ease-standard);
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .primary:hover {
   background: var(--color-accent-hover);
-}
-
-.primary:active {
-  transform: scale(0.99);
 }
 
 .primary:disabled {
@@ -237,7 +231,7 @@
   border-radius: var(--radius-circle);
   background: var(--bg-card);
   color: var(--text-dark);
-  transition: background-color var(--duration-quick) var(--ease-standard);
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .eye:hover,
@@ -278,9 +272,9 @@
   border-radius: var(--radius-md);
   background: var(--bg-card);
   transition:
-    border-color var(--duration-quick) var(--ease-standard),
-    background-color var(--duration-quick) var(--ease-standard),
-    box-shadow var(--duration-quick) var(--ease-standard);
+    border-color var(--duration-emphasized) var(--ease-standard),
+    background-color var(--duration-emphasized) var(--ease-standard),
+    box-shadow var(--duration-emphasized) var(--ease-standard);
 }
 
 .docBox:hover {
@@ -346,7 +340,7 @@ button.docHead {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--duration-quick) var(--ease-standard);
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .docAction:hover {
@@ -366,8 +360,8 @@ button.docHead {
   place-items: center;
   color: var(--text-dark);
   transition:
-    background-color var(--duration-quick) var(--ease-standard),
-    box-shadow var(--duration-quick) var(--ease-standard);
+    background-color var(--duration-emphasized) var(--ease-standard),
+    box-shadow var(--duration-emphasized) var(--ease-standard);
 }
 
 .docBox:hover .docIcon,
@@ -518,7 +512,7 @@ button.docHead {
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-card);
   color: var(--text-dark);
-  transition: background-color var(--duration-quick) var(--ease-standard);
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .results button:last-child {
@@ -572,9 +566,9 @@ button.docHead {
   touch-action: none;
   white-space: nowrap;
   transition:
-    transform var(--duration-quick) var(--ease-standard),
-    background-color var(--duration-quick) var(--ease-standard),
-    color var(--duration-quick) var(--ease-standard);
+    transform var(--duration-emphasized) var(--ease-standard),
+    background-color var(--duration-emphasized) var(--ease-standard),
+    color var(--duration-emphasized) var(--ease-standard);
 }
 
 .airbnbPin:hover,
@@ -620,7 +614,7 @@ button.docHead {
   background: var(--bg-card);
   color: var(--text-dark);
   font-weight: 600;
-  transition: background-color var(--duration-quick) var(--ease-standard);
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .locate:hover {

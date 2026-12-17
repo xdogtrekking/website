@@ -103,17 +103,11 @@
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  transition:
-    background-color var(--duration-emphasized) var(--ease-standard),
-    transform var(--duration-emphasized) var(--ease-standard);
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .cta:hover {
   background: var(--color-accent-hover);
-}
-
-.cta:active {
-  transform: scale(0.99);
 }
 
 @media (min-width: 744px) {
