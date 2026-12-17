@@ -135,6 +135,7 @@ export function walkInWhatsAppText(input: {
     "*Start Date & time:*",
     "*Return Date & time:*",
     "",
+    "Once submitted, we will prepare invoice and send to you.",
     "thanks!",
   ].join("\n");
 }
