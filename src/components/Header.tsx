@@ -27,7 +27,7 @@ export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label={siteConfig.brand.name}>
+        <Link href="/" className={styles.brand} aria-label={siteConfig.brand.shortName}>
           <span className={styles.mark} aria-hidden>
             <Icon name="tent" size={18} />
           </span>

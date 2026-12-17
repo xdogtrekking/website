@@ -2,7 +2,7 @@
 export const siteConfig = {
   brand: {
     name: "XDog Trekking",
-    shortName: "XDog",
+    shortName: "XD Outdoor Gears",
     tagline: "Gear for the trail, ready when you are",
   },
   contact: {
