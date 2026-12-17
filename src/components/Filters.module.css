@@ -2,8 +2,20 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
-  padding-bottom: 4px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Phone: destinations live in the sheet. A clipped chip row is the scrollport, not a second control. */
+.bar > .chip {
+  display: none;
 }
 
 .chip,
@@ -54,7 +66,7 @@
   background: var(--bg-card);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: var(--shadow-sheet);
-  padding: 16px 16px 24px;
+  padding: 16px 16px max(24px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -114,6 +126,10 @@
 }
 
 @media (min-width: 744px) {
+  .bar > .chip {
+    display: inline-flex;
+  }
+
   .trigger {
     display: none;
   }

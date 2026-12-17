@@ -18,9 +18,18 @@
 .row {
   display: flex;
   gap: 12px;
+  min-width: 0;
   overflow-x: auto;
-  padding-bottom: 12px;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Fade a cut pill across one touch step so the edge reads as a scroll. */
+  mask-image: linear-gradient(to right, var(--text-on-accent) calc(100% - var(--space-48)), transparent);
+  -webkit-mask-image: linear-gradient(to right, var(--text-on-accent) calc(100% - var(--space-48)), transparent);
+}
+
+.row::-webkit-scrollbar {
+  display: none;
 }
 
 .pill {
