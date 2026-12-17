@@ -6,8 +6,16 @@ import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { profileStatusText } from "@/lib/profileCompletion";
+import { Icon } from "@/components/Icon";
+import type { IconName } from "@/components/icons";
 import { useAccountStatus } from "./accountStatus";
 import styles from "./AccountTabs.module.css";
+
+const tabs: { id: "profile" | "orders" | "settings"; href: string; label: string; icon: IconName }[] = [
+  { id: "profile", href: "/profile/", label: "Profile", icon: "user" },
+  { id: "orders", href: "/orders/", label: "Orders", icon: "receipt" },
+  { id: "settings", href: "/settings/", label: "Settings", icon: "settings" },
+];
 
 export function AccountTabs({ current }: { current: "profile" | "orders" | "settings" }) {
   const router = useRouter();
@@ -20,21 +28,21 @@ export function AccountTabs({ current }: { current: "profile" | "orders" | "sett
 
   return (
     <nav className={styles.tabs} aria-label="Account">
-      <Link href="/profile/" className={styles.tab} aria-current={current === "profile" ? "page" : undefined}>
-        Profile
-        {unfinished ? (
-          <>
-            <span className={styles.dot} aria-hidden />
-            <span className={styles.sr}>Details still needed</span>
-          </>
-        ) : null}
-      </Link>
-      <Link href="/orders/" className={styles.tab} aria-current={current === "orders" ? "page" : undefined}>
-        Orders
-      </Link>
-      <Link href="/settings/" className={styles.tab} aria-current={current === "settings" ? "page" : undefined}>
-        Settings
-      </Link>
+      {tabs.map((tab) => (
+        <Link
+          key={tab.id}
+          href={tab.href}
+          className={styles.tab}
+          aria-current={current === tab.id ? "page" : undefined}
+        >
+          <span className={styles.iconWrap}>
+            <Icon name={tab.icon} size={18} />
+            {tab.id === "profile" && unfinished ? <span className={styles.dot} aria-hidden /> : null}
+          </span>
+          <span className={styles.label}>{tab.label}</span>
+          {tab.id === "profile" && unfinished ? <span className={styles.sr}>Details still needed</span> : null}
+        </Link>
+      ))}
     </nav>
   );
 }

@@ -1,38 +1,92 @@
+.frame {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-12);
+  width: 100%;
+  /* 560px is the unverified form measure. 11rem fits the longest tab label. */
+  max-width: calc(560px + 11rem + var(--space-24));
+  margin-inline: auto;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 560px;
+}
+
 .tabs {
   display: flex;
-  width: 100%;
-  /* Same unverified form measure as the walk-in panel */
-  max-width: 560px;
-  gap: 24px;
-  border-bottom: 1px solid var(--border-color);
-  margin-bottom: 24px;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: var(--space-4);
+  width: max-content;
+  max-width: 11rem;
 }
 
 .tab {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--space-8);
   min-height: 48px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-md);
+  /* UNVERIFIED, proposed, pending Avinash's confirmation — same 2px weight as the old underline */
+  border-left: 2px solid transparent;
   font-size: 16px;
   font-weight: 600;
   color: var(--text-gray);
   text-decoration: none;
-  /* UNVERIFIED, proposed, pending Avinash's confirmation — tab underline weight */
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+}
+
+.tab:hover {
+  color: var(--text-dark);
+  background: var(--bg-main);
 }
 
 .tab[aria-current="page"] {
   color: var(--text-dark);
-  border-bottom-color: var(--color-accent);
+  background: var(--color-brand-soft);
+  border-left-color: var(--color-accent);
+}
+
+.label {
+  white-space: nowrap;
+}
+
+.iconWrap {
+  position: relative;
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 
 .dot {
+  position: absolute;
+  top: 0;
+  right: 0;
   width: var(--space-8);
   height: var(--space-8);
   border-radius: var(--radius-circle);
   background: var(--color-accent);
   flex: none;
+}
+
+@media (min-width: 744px) {
+  /* --bp-md */
+  .frame {
+    gap: var(--space-24);
+  }
+
 }
 
 .status {
