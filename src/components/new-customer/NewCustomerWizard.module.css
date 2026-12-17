@@ -475,6 +475,7 @@ button.docHead {
 
 .frame {
   /* UNVERIFIED, proposed, pending Avinash's confirmation — map frame height not extracted */
+  position: relative;
   height: 280px;
   border-radius: var(--radius-xl);
   overflow: hidden;
@@ -483,18 +484,72 @@ button.docHead {
   background: var(--bg-main);
 }
 
-.frame :global(.leaflet-container) {
-  height: 100%;
+.map {
   width: 100%;
-  background: var(--bg-main);
+  height: 100%;
+}
+
+.frame :global(.gm-style) {
   font-family: var(--font-family);
 }
 
-.frame :global(.leaflet-div-icon) {
-  background: var(--color-accent);
-  border: 2px solid var(--bg-card);
-  border-radius: var(--radius-circle);
-  box-shadow: var(--shadow-card);
+.airbnbPin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  border: 0;
+  background: var(--bg-card);
+  color: var(--text-dark);
+  font-family: var(--font-family);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  /* Reference padding was 5px 10px. Spacing scale has 4px and 8px. */
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-pill);
+  /*
+   * UNVERIFIED, proposed, pending Avinash's confirmation.
+   * Reference pin shadow. Stronger than --shadow-card, which is not this stack.
+   */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  touch-action: none;
+  white-space: nowrap;
+  transition:
+    transform var(--duration-quick) var(--ease-standard),
+    background-color var(--duration-quick) var(--ease-standard),
+    color var(--duration-quick) var(--ease-standard);
+}
+
+.airbnbPin:hover,
+.airbnbPinActive {
+  background: var(--text-dark);
+  color: var(--text-on-accent);
+  /* UNVERIFIED — 1.1 scale and z-index from the reference pin. */
+  transform: translate(-50%, -50%) scale(1.1);
+  z-index: 999;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .airbnbPin,
+  .airbnbPin:hover,
+  .airbnbPinActive {
+    transition: none;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.mapStatus {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  color: var(--text-gray);
+  pointer-events: none;
 }
 
 .locate {
