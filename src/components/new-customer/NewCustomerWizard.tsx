@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { onAuthStateChanged } from "firebase/auth";
 import {
   capitaliseName,
   chosenIdDocuments,
@@ -13,6 +14,7 @@ import {
   otpError,
   otpLength,
   phoneError,
+  sessionNationalPhone,
   validateDetails,
   validateDocuments,
   walkInWhatsAppText,
@@ -22,6 +24,7 @@ import {
   type IdFiles,
   type LatLng,
 } from "@/lib/newCustomerForm";
+import { getFirebaseAuth } from "@/lib/firebase";
 import { siteConfig } from "@/config/site";
 import {
   createWalkInCustomer,
@@ -74,11 +77,14 @@ export function NewCustomerWizard() {
   const [customerId, setCustomerId] = useState("");
   const [existingCustomer, setExistingCustomer] = useState(false);
   const [copyNote, setCopyNote] = useState("");
+  const [ready, setReady] = useState(false);
   const stepRef = useRef<Step>("phone");
+  const signedOut = useRef(false);
 
   useEffect(() => {
     const onSignedOut = (event: Event) => {
       const message = event instanceof CustomEvent && typeof event.detail === "string" ? event.detail : "";
+      signedOut.current = true;
       setPending(false);
       setCustomerId("");
       setExistingCustomer(false);
@@ -95,6 +101,50 @@ export function NewCustomerWizard() {
     if (previous === "otp" && step === "phone") document.getElementById("phone")?.focus();
     stepRef.current = step;
   }, [step]);
+
+  useEffect(() => {
+    let ignore = false;
+    // First callback runs after IndexedDB persistence is read, so a refresh is not treated as signed out.
+    // Later callbacks are sign-in and sign-out. Verify owns the OTP step, so resume only while still on phone.
+    const stop = onAuthStateChanged(getFirebaseAuth(), (user) => {
+      if (ignore) return;
+      const national = sessionNationalPhone(user?.phoneNumber);
+      if (signedOut.current || !national || stepRef.current !== "phone") {
+        setReady(true);
+        return;
+      }
+      void (async () => {
+        try {
+          const id = await existingCustomerId(`+91${national}`);
+          if (ignore || signedOut.current || stepRef.current !== "phone") return;
+          setPhone(national);
+          setErrors({});
+          setFormError("");
+          setCopyNote("");
+          if (id) {
+            setCustomerId(id);
+            setExistingCustomer(true);
+            setStep("done");
+          } else {
+            setExistingCustomer(false);
+            setStep("details");
+          }
+        } catch (error) {
+          if (ignore || signedOut.current || stepRef.current !== "phone") return;
+          setPhone(national);
+          setExistingCustomer(false);
+          setFormError(error instanceof Error ? error.message : "Could not check this number. Refresh and try again.");
+          setStep("details");
+        } finally {
+          if (!ignore) setReady(true);
+        }
+      })();
+    });
+    return () => {
+      ignore = true;
+      stop();
+    };
+  }, []);
 
   async function requestCode() {
     const message = phoneError(phone);
@@ -234,6 +284,17 @@ export function NewCustomerWizard() {
 
   const recaptchaHost = <div id="recaptcha-container" className={styles.recaptcha} aria-hidden />;
 
+  if (!ready) {
+    return (
+      <div className={styles.panel} aria-busy="true">
+        {recaptchaHost}
+        <p className={styles.hint} role="status">
+          Checking your sign-in…
+        </p>
+      </div>
+    );
+  }
+
   if (step === "done") {
     return (
       <div className={styles.panel}>
@@ -349,7 +410,13 @@ export function NewCustomerWizard() {
       <form className={styles.form} onSubmit={onCreate} noValidate>
         {recaptchaHost}
         <h2>Your details</h2>
-        <p className={styles.hint}>Verified mobile {displayPhone(phone)}.</p>
+        <PhoneControl
+          id="verifiedPhone"
+          label="Mobile"
+          value={phone}
+          readOnly
+          hint="Verified. This number cannot be changed."
+        />
         <div className={styles.field} data-invalid={errors.billingName ? "true" : "false"}>
           <div className={styles.labelRow}>
             <label htmlFor="billingName">Full Name</label>
@@ -529,6 +596,7 @@ function PhoneControl({
   value,
   error,
   hint,
+  readOnly = false,
   onChange,
 }: {
   id: string;
@@ -536,14 +604,15 @@ function PhoneControl({
   value: string;
   error?: string;
   hint?: string;
-  onChange: (next: string) => void;
+  readOnly?: boolean;
+  onChange?: (next: string) => void;
 }) {
   const errorId = `${id}-error`;
   const hintId = hint ? `${id}-hint` : undefined;
   return (
     <div className={styles.field} data-invalid={error ? "true" : "false"}>
       <label htmlFor={id}>{label}</label>
-      <div className={styles.phone}>
+      <div className={styles.phone} data-locked={readOnly ? "true" : undefined}>
         <span className={styles.prefix} aria-hidden>
           +91
         </span>
@@ -552,12 +621,16 @@ function PhoneControl({
           name={id}
           type="tel"
           inputMode="numeric"
-          autoComplete={id === "phone" ? "tel-national" : "tel"}
+          autoComplete={readOnly ? "off" : id === "phone" ? "tel-national" : "tel"}
           aria-label={`${label}, country code +91`}
+          readOnly={readOnly}
+          aria-readonly={readOnly || undefined}
           value={value}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : hintId}
-          onChange={(event) => onChange(nationalNumber(event.target.value))}
+          onChange={
+            readOnly || !onChange ? undefined : (event) => onChange(nationalNumber(event.target.value))
+          }
         />
       </div>
       {hint ? (

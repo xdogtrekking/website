@@ -25,6 +25,13 @@ export function displayPhone(national: string): string {
   return `+91 ${national.slice(0, 5)} ${national.slice(5)}`;
 }
 
+/** 10 national digits from a Firebase phone user, or empty when it is not a verified +91 number. */
+export function sessionNationalPhone(e164: string | null | undefined): string {
+  if (!e164?.startsWith("+91")) return "";
+  const national = e164.slice(3);
+  return /^\d{10}$/.test(national) ? national : "";
+}
+
 export function phoneError(national: string): string | null {
   if (!/^\d{10}$/.test(national)) return "Enter the 10-digit mobile number.";
   return null;

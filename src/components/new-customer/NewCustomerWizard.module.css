@@ -106,6 +106,22 @@
   box-shadow: var(--shadow-focus);
 }
 
+.phone[data-locked="true"] {
+  background: var(--color-focus-muted);
+}
+
+.phone[data-locked="true"] input {
+  background: transparent;
+  color: var(--text-dark);
+  cursor: default;
+}
+
+.phone[data-locked="true"]:hover,
+.phone[data-locked="true"]:focus-within {
+  border-color: var(--border-color);
+  box-shadow: none;
+}
+
 .phone input {
   border: 0;
   border-radius: var(--radius-none);
