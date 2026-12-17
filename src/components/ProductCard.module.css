@@ -78,9 +78,9 @@
 }
 
 .badgePopular {
-  background: var(--bg-card);
-  color: var(--text-dark);
-  border: 1px solid var(--border-color);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  border: 1px solid var(--color-warning-border);
 }
 
 .body {

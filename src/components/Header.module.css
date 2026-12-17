@@ -36,18 +36,15 @@
   gap: 8px;
   font-size: 20px;
   font-weight: 600;
+  color: var(--color-ink-primary);
 }
 
 .mark {
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-md);
-  background: var(--color-accent);
-  color: var(--text-on-accent);
   display: grid;
   place-items: center;
-  font-size: 14px;
-  font-weight: 700;
+  color: var(--color-brand-primary);
 }
 
 .nav {
@@ -95,7 +92,7 @@
 }
 
 .login:active {
-  transform: scale(0.98);
+  transform: scale(0.99);
 }
 
 .menu {

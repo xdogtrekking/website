@@ -9,7 +9,7 @@ metadata:
 
 # XDog design source (read first)
 
-**Canonical design:** xdogtrekking/docs → [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/e73f6842ddbabbcb489a9e2ae4ec466830de1840/design/DESIGN.md) (docs commit `e73f6842ddbabbcb489a9e2ae4ec466830de1840`), including [## Responsiveness](https://github.com/xdogtrekking/docs/blob/e73f6842ddbabbcb489a9e2ae4ec466830de1840/design/DESIGN.md#responsiveness). Folder: docs [`design/`](https://github.com/xdogtrekking/docs/tree/e73f6842ddbabbcb489a9e2ae4ec466830de1840/design).
+**Canonical design:** xdogtrekking/docs → [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/5ba277079a9dfc67a746a58c08a374d9f652c2e7/design/DESIGN.md) (docs commit `5ba277079a9dfc67a746a58c08a374d9f652c2e7`), including [## Responsiveness](https://github.com/xdogtrekking/docs/blob/5ba277079a9dfc67a746a58c08a374d9f652c2e7/design/DESIGN.md#responsiveness). Folder: docs [`design/`](https://github.com/xdogtrekking/docs/tree/5ba277079a9dfc67a746a58c08a374d9f652c2e7/design).
 
 **Load order:** (1) frontend-design skill → (2) this skill + react-best-practices → (3) docs `design/DESIGN.md` → (4) `.cursor/rules/design-theme.mdc` (reference-only, no overrides).
 

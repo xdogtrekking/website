@@ -8,9 +8,9 @@ Canonical Dembrandt extraction files live in the private **xdogtrekking/docs** r
 | `design/dembrandt/airbnb.tokens.json` | W3C Design Tokens (DTCG), including curated breakpoints |
 | `design/dembrandt/airbnb.raw.json` | Full `--save-output` extraction (stable filename) |
 
-Pinned docs commit: [`e73f6842ddbabbcb489a9e2ae4ec466830de1840`](https://github.com/xdogtrekking/docs/commit/e73f6842ddbabbcb489a9e2ae4ec466830de1840)
+Pinned docs commit: [`5ba277079a9dfc67a746a58c08a374d9f652c2e7`](https://github.com/xdogtrekking/docs/commit/5ba277079a9dfc67a746a58c08a374d9f652c2e7)
 
-Trimmed design system (tokens, components, motion, responsiveness, Extraction-first (ABSOLUTE / ZERO TOLERANCE)): [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/e73f6842ddbabbcb489a9e2ae4ec466830de1840/design/DESIGN.md) in the same docs commit. Folder overview: [`design/README.md`](https://github.com/xdogtrekking/docs/blob/e73f6842ddbabbcb489a9e2ae4ec466830de1840/design/README.md).
+Trimmed design system (tokens, components, motion, responsiveness, Extraction-first (ABSOLUTE / ZERO TOLERANCE)): [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/5ba277079a9dfc67a746a58c08a374d9f652c2e7/design/DESIGN.md) in the same docs commit. Folder overview: [`design/README.md`](https://github.com/xdogtrekking/docs/blob/5ba277079a9dfc67a746a58c08a374d9f652c2e7/design/README.md).
 
 **Do not recreate** `airbnb.DESIGN.md`, `airbnb.tokens.json`, or `airbnb.raw.json` in this website repo.
 

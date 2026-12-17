@@ -34,7 +34,7 @@ jobs:
         env:
           DOCS_READ_TOKEN: ${{ secrets.DOCS_READ_TOKEN }}
           # Pin: docs commit that added design/common.css (see docs design/README.md)
-          DOCS_COMMIT: "b89a260d307a71ebf0c488668c683c716405d931"
+          DOCS_COMMIT: "5ba277079a9dfc67a746a58c08a374d9f652c2e7"
         run: |
           set -euo pipefail
           if [ -z "${DOCS_READ_TOKEN:-}" ]; then
@@ -48,7 +48,7 @@ jobs:
           GITHUB_PAGES: "true"
           # prebuild runs fetch:common-css again; the secret is not inherited from the step above.
           DOCS_READ_TOKEN: ${{ secrets.DOCS_READ_TOKEN }}
-          DOCS_COMMIT: "b89a260d307a71ebf0c488668c683c716405d931"
+          DOCS_COMMIT: "5ba277079a9dfc67a746a58c08a374d9f652c2e7"
         run: npm run build
 
       - name: Add .nojekyll

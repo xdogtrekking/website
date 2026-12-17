@@ -55,13 +55,10 @@
   background: var(--bg-main);
   display: grid;
   place-items: center;
-  color: var(--text-dark);
-  transition:
-    background-color var(--duration-quick) var(--ease-standard),
-    box-shadow var(--duration-quick) var(--ease-standard);
+  color: var(--color-ink-secondary);
+  transition: color var(--duration-quick) var(--ease-standard);
 }
 
 .pill:hover .icon {
-  background: var(--color-accent-muted);
-  box-shadow: var(--shadow-card);
+  color: var(--color-ink-primary);
 }

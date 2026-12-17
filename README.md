@@ -1,6 +1,6 @@
 # XDog Trekking — website
 
-Customer storefront. Visual theme is Airbnb-style; canonical design lives in **xdogtrekking/docs → design/** at commit [`e73f6842ddbabbcb489a9e2ae4ec466830de1840`](https://github.com/xdogtrekking/docs/commit/e73f6842ddbabbcb489a9e2ae4ec466830de1840) (see root `DESIGN.md` pointer). Brand accent colours are still TBD.
+Customer storefront. Visual theme is Airbnb-style spacing with the XDog palette (Glacier Teal, Summit Ochre, Deep Slate). Canonical design lives in **xdogtrekking/docs → design/** at commit [`5ba2770`](https://github.com/xdogtrekking/docs/commit/5ba277079a9dfc67a746a58c08a374d9f652c2e7).
 
 ## Local
 
@@ -20,7 +20,7 @@ GITHUB_PAGES=true npm run build   # runs fetch:common-css via prebuild
 
 Static files land in `out/`. With `GITHUB_PAGES=true`, `basePath` is `/website`.
 
-Shared design CSS is pinned to docs commit [`b89a260`](https://github.com/xdogtrekking/docs/commit/b89a260d307a71ebf0c488668c683c716405d931) (`design/common.css`). See docs `design/README.md`.
+Shared design CSS is pinned to docs commit [`5ba2770`](https://github.com/xdogtrekking/docs/commit/5ba277079a9dfc67a746a58c08a374d9f652c2e7) (`design/common.css`). See docs `design/README.md`.
 
 ## Deploy
 

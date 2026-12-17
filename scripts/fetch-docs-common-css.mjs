@@ -10,7 +10,7 @@
  * Pin: DOCS_COMMIT (default below). Re-pin when intentionally adopting a newer docs design.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,7 +18,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
 const outPath = join(root, "src", "styles", "xdog-common.css");
 const DOCS_COMMIT =
-  process.env.DOCS_COMMIT?.trim() || "b89a260d307a71ebf0c488668c683c716405d931";
+  process.env.DOCS_COMMIT?.trim() || "5ba277079a9dfc67a746a58c08a374d9f652c2e7";
 const REL_PATH = "design/common.css";
 
 function fail(message) {
@@ -56,11 +56,18 @@ async function fetchViaGithubApi(token) {
 }
 
 function fetchViaLocalGit(repoPath) {
+  const workingPath = join(repoPath, REL_PATH);
+  if (existsSync(workingPath)) {
+    return { css: readFileSync(workingPath, "utf8"), source: `working-tree:${repoPath}` };
+  }
   try {
-    return execFileSync("git", ["-C", repoPath, "show", `${DOCS_COMMIT}:${REL_PATH}`], {
-      encoding: "utf8",
-      maxBuffer: 2 * 1024 * 1024,
-    });
+    return {
+      css: execFileSync("git", ["-C", repoPath, "show", `${DOCS_COMMIT}:${REL_PATH}`], {
+        encoding: "utf8",
+        maxBuffer: 2 * 1024 * 1024,
+      }),
+      source: `local:${repoPath}@${DOCS_COMMIT}`,
+    };
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     fail(`Local git show failed in ${repoPath} for ${DOCS_COMMIT}:${REL_PATH}: ${detail}`);
@@ -96,8 +103,8 @@ if (localPath) {
   console.warn(
     `[fetch-docs-common-css] DOCS_READ_TOKEN unset; using local docs checkout at ${localPath}`,
   );
-  const css = fetchViaLocalGit(localPath);
-  writeCss(css, `local:${localPath}`);
+  const local = fetchViaLocalGit(localPath);
+  writeCss(local.css, local.source);
   process.exit(0);
 }
 
