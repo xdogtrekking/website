@@ -11,7 +11,6 @@ import {
   normalizeEmail,
   otpError,
   otpLength,
-  orderProductLines,
   phoneError,
   validateDetails,
   validateDocuments,
@@ -67,7 +66,6 @@ export function NewCustomerWizard() {
   const [uploadedDocs, setUploadedDocs] = useState<string[]>([]);
   const [alternatePhone, setAlternatePhone] = useState("");
   const [email, setEmail] = useState("");
-  const [products, setProducts] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [errors, setErrors] = useState<DetailErrors & { phone?: string; otp?: string }>({});
   const [formError, setFormError] = useState("");
@@ -158,7 +156,6 @@ export function NewCustomerWizard() {
       alternatePhone,
       email,
       primaryPhone: phone,
-      products,
     });
     const documents = validateDocuments(files);
     setErrors(next);
@@ -204,7 +201,6 @@ export function NewCustomerWizard() {
           alternate: displayPhone(alternate),
           address: address.trim(),
           location,
-          products: orderProductLines(products),
         }),
       );
       setCustomerId(id);
@@ -469,29 +465,6 @@ export function NewCustomerWizard() {
           {errors.email ? (
             <p id="email-error" className={styles.error}>
               {errors.email}
-            </p>
-          ) : null}
-        </div>
-        <div className={styles.field} data-invalid={errors.products ? "true" : "false"}>
-          <label htmlFor="products">Order details</label>
-          <textarea
-            id="products"
-            name="products"
-            rows={4}
-            value={products}
-            aria-invalid={errors.products ? true : undefined}
-            aria-describedby={errors.products ? "products-error" : "products-hint"}
-            onChange={(event) => {
-              setProducts(event.target.value);
-              setErrors((current) => ({ ...current, products: undefined }));
-            }}
-          />
-          <p id="products-hint" className={styles.hint}>
-            One product per line.
-          </p>
-          {errors.products ? (
-            <p id="products-error" className={styles.error}>
-              {errors.products}
             </p>
           ) : null}
         </div>

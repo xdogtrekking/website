@@ -42,26 +42,12 @@ export type DetailValues = {
   alternatePhone: string;
   email: string;
   primaryPhone: string;
-  products: string;
 };
 
-export type DetailField =
-  | "billingName"
-  | "address"
-  | "location"
-  | "alternatePhone"
-  | "email"
-  | "products";
+export type DetailField = "billingName" | "address" | "location" | "alternatePhone" | "email";
 export type DetailErrors = Partial<Record<DetailField, string>>;
 
-const detailOrder: DetailField[] = [
-  "billingName",
-  "address",
-  "location",
-  "alternatePhone",
-  "email",
-  "products",
-];
+const detailOrder: DetailField[] = ["billingName", "address", "location", "alternatePhone", "email"];
 
 export type IdUpload = { type: IdDocumentType; file: File };
 export type IdFiles = Partial<Record<IdDocumentType, File | null>>;
@@ -123,22 +109,10 @@ export function validateDetails(values: DetailValues): DetailErrors {
 
   const emailError = optionalEmailError(values.email);
   if (emailError) errors.email = emailError;
-
-  if (orderProductLines(values.products).length === 0) {
-    errors.products = "Enter at least one product, one per line.";
-  }
   return errors;
 }
 
-/** One product per line. A leading dash is dropped. */
-export function orderProductLines(value: string): string[] {
-  return value
-    .split(/\r?\n/)
-    .map((line) => line.replace(/^[-*]\s*/, "").trim())
-    .filter(Boolean);
-}
-
-/** Temporary shop message. Not stored. Start and return stay blank. A single * is WhatsApp bold. */
+/** Temporary shop message. Not stored. Order, start, and return stay blank for the customer to fill in WhatsApp. A single * is WhatsApp bold. */
 export function walkInWhatsAppText(input: {
   customerId: string;
   fullName: string;
@@ -146,7 +120,6 @@ export function walkInWhatsAppText(input: {
   alternate: string;
   address: string;
   location: LatLng;
-  products: string[];
 }): string {
   return [
     "*Customer Details*",
@@ -158,7 +131,6 @@ export function walkInWhatsAppText(input: {
     `Maps Link: https://www.google.com/maps/search/?api=1&query=${input.location.lat},${input.location.lng}`,
     "",
     "*Order Details*",
-    ...input.products.map((item) => `- ${item}`),
     "",
     "*Start Date & time:*",
     "*Return Date & time:*",
