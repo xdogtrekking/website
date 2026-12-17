@@ -129,7 +129,6 @@
 }
 
 .iconWrap {
-  position: relative;
   display: inline-grid;
   width: 18px;
   height: 18px;
@@ -188,10 +187,6 @@
   }
 }
 
-.menu .dot {
-  top: var(--space-8);
-  right: var(--space-8);
-}
 
 .backdrop {
   position: fixed;
@@ -260,6 +255,7 @@
 }
 
 .drawerLogin {
+  position: relative;
   margin-top: auto;
   min-height: 48px;
   border-radius: var(--radius-pill);

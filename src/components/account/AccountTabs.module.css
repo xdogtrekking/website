@@ -28,6 +28,7 @@
 }
 
 .tab {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -63,7 +64,6 @@
 }
 
 .iconWrap {
-  position: relative;
   display: inline-grid;
   width: 18px;
   height: 18px;

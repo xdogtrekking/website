@@ -38,9 +38,9 @@ export function AccountTabs({ current }: { current: "profile" | "orders" | "sett
         >
           <span className={styles.iconWrap}>
             <Icon name={tab.icon} size={18} />
-            {tab.id === "profile" && unfinished ? <span className={styles.dot} aria-hidden /> : null}
           </span>
           <span className={styles.label}>{tab.label}</span>
+          {tab.id === "profile" && unfinished ? <span className={styles.dot} aria-hidden /> : null}
           {tab.id === "profile" && unfinished ? <span className={styles.sr}>Details still needed</span> : null}
         </Link>
       ))}

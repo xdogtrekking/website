@@ -52,9 +52,9 @@ export function Header() {
             >
               <span className={styles.iconWrap}>
                 <Icon name="user" size={18} />
-                {unfinished ? <span className={styles.dot} aria-hidden /> : null}
               </span>
               {signedIn ? <span className={styles.sr}>Profile</span> : "Log in"}
+              {unfinished ? <span className={styles.dot} aria-hidden /> : null}
               {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
             </Link>
           ) : (
@@ -105,9 +105,9 @@ export function Header() {
             >
               <span className={styles.iconWrap}>
                 <Icon name="user" size={18} />
-                {unfinished ? <span className={styles.dot} aria-hidden /> : null}
               </span>
               {ready ? signedIn ? "Profile" : "Log in" : <Shimmer className={styles.wordHold} />}
+              {unfinished ? <span className={styles.dot} aria-hidden /> : null}
               {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
             </Link>
           </div>
