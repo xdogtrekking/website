@@ -43,6 +43,23 @@
   font-size: 14px;
 }
 
+.signOut {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-dark);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.signOut:disabled {
+  cursor: wait;
+}
+
 .sr {
   position: absolute;
   width: 1px;

@@ -430,9 +430,6 @@ export function ProfileForm() {
         <button type="submit" className={styles.primary} disabled={pending}>
           <StableLabel labels={submitLabels} label={pending ? "Saving…" : "Save"} />
         </button>
-        <button type="button" className={styles.quiet} disabled={pending} onClick={() => void onSignOut()}>
-          Sign out
-        </button>
       </div>
     </form>
   );

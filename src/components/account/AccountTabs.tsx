@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { signOut } from "firebase/auth";
+import { getFirebaseAuth } from "@/lib/firebase";
 import { profileStatusText } from "@/lib/profileCompletion";
 import { useAccountStatus } from "./accountStatus";
 import styles from "./AccountTabs.module.css";
 
-export function AccountTabs({ current }: { current: "profile" | "orders" }) {
+export function AccountTabs({ current }: { current: "profile" | "orders" | "settings" }) {
   const router = useRouter();
   const { ready, signedIn, completion } = useAccountStatus();
   const unfinished = Boolean(ready && signedIn && completion && !completion.complete);
@@ -30,6 +32,9 @@ export function AccountTabs({ current }: { current: "profile" | "orders" }) {
       <Link href="/orders/" className={styles.tab} aria-current={current === "orders" ? "page" : undefined}>
         Orders
       </Link>
+      <Link href="/settings/" className={styles.tab} aria-current={current === "settings" ? "page" : undefined}>
+        Settings
+      </Link>
     </nav>
   );
 }
@@ -48,4 +53,24 @@ export function OrdersEmpty() {
   const { ready, signedIn } = useAccountStatus();
   if (!ready || !signedIn) return null;
   return <p className={styles.status}>No orders yet.</p>;
+}
+
+export function SettingsSignOut() {
+  const router = useRouter();
+  const { ready, signedIn } = useAccountStatus();
+  const [pending, setPending] = useState(false);
+
+  if (!ready || !signedIn) return null;
+
+  async function onSignOut() {
+    setPending(true);
+    await signOut(getFirebaseAuth());
+    router.replace("/login/");
+  }
+
+  return (
+    <button type="button" className={styles.signOut} disabled={pending} onClick={() => void onSignOut()}>
+      {pending ? "Signing out…" : "Sign out"}
+    </button>
+  );
 }
