@@ -1,11 +1,62 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Icon } from "./Icon";
 import styles from "./SearchBar.module.css";
 
+const phrases = [
+  "Camping tent",
+  "Trekking shoes",
+  "Sleeping bag",
+  "Riding jacket",
+  "Rain poncho",
+  "Rucksack",
+  "Headlamp",
+  "Winter gloves",
+  "GoPro",
+  "Trekking poles",
+  "Hiking boots",
+  "Down jacket",
+] as const;
+
+const holdMs = 5000;
+const swapMs = 300;
+
+function nextPhrase(current: number) {
+  if (phrases.length < 2) return 0;
+  let next = current;
+  while (next === current) next = Math.floor(Math.random() * phrases.length);
+  return next;
+}
+
 export function SearchBar() {
   const [query, setQuery] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<"in" | "out">("in");
+  const showHint = query.length === 0;
+
+  useEffect(() => {
+    if (!showHint || focused) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let swap = 0;
+    const interval = window.setInterval(() => {
+      if (reduce) {
+        setIndex(nextPhrase);
+        return;
+      }
+      setPhase("out");
+      swap = window.setTimeout(() => {
+        setIndex(nextPhrase);
+        setPhase("in");
+      }, swapMs);
+    }, holdMs);
+    return () => {
+      window.clearInterval(interval);
+      window.clearTimeout(swap);
+      setPhase("in");
+    };
+  }, [showHint, focused]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,15 +70,21 @@ export function SearchBar() {
     <form className={styles.wrap} onSubmit={onSubmit} role="search" aria-label="Search products">
       <div className={styles.bar}>
         <label className={styles.field}>
-          <span className={styles.label}>What</span>
           <input
             className={styles.input}
             name="q"
             value={query}
+            aria-label="Search"
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Camping Tent"
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             autoComplete="off"
           />
+          {showHint ? (
+            <span className={styles.hint} data-phase={focused ? "in" : phase} aria-hidden>
+              {phrases[index]}
+            </span>
+          ) : null}
         </label>
         <button type="submit" className={styles.cta}>
           <Icon name="search" size={18} />
