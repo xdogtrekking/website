@@ -35,6 +35,9 @@ import styles from "@/components/new-customer/NewCustomerWizard.module.css";
 
 const submitLabels = ["Save", "Saving…"] as const;
 
+const billingNote =
+  "Full Name and Delivery Address will be used as Billing Name and Billing Address in order invoices.";
+
 function ProfileFormHold() {
   return (
     <div className={styles.form} aria-busy="true">
@@ -51,6 +54,7 @@ function ProfileFormHold() {
         <label>Delivery Address</label>
         <Shimmer className={styles.addressHold} />
       </div>
+      <p className={styles.hint}>{billingNote}</p>
       <div className={styles.field}>
         <label>Map location</label>
         <Shimmer className={styles.fieldHold} />
@@ -112,7 +116,6 @@ export function ProfileForm() {
   const [phone, setPhone] = useState("");
   const [record, setRecord] = useState<OwnCustomer | null>(null);
   const [billingName, setBillingName] = useState("");
-  const [nameNote, setNameNote] = useState(false);
   const [address, setAddress] = useState("");
   const [location, setLocation] = useState<LatLng | null>(null);
   const [files, setFiles] = useState<IdFiles>({});
@@ -310,19 +313,7 @@ export function ProfileForm() {
         hint="Verified. This number cannot be changed."
       />
       <div className={styles.field} data-invalid={errors.billingName ? "true" : "false"}>
-        <div className={styles.labelRow}>
-          <label htmlFor="billingName">Full Name</label>
-          <button
-            type="button"
-            className={styles.eye}
-            aria-expanded={nameNote}
-            aria-controls="billing-note"
-            onClick={() => setNameNote((open) => !open)}
-          >
-            <Icon name={nameNote ? "hide" : "show"} size={20} />
-            <span className={styles.sr}>About full name</span>
-          </button>
-        </div>
+        <label htmlFor="billingName">Full Name</label>
         <input
           id="billingName"
           name="billingName"
@@ -331,7 +322,7 @@ export function ProfileForm() {
           autoCapitalize="words"
           value={billingName}
           aria-invalid={errors.billingName ? true : undefined}
-          aria-describedby={errors.billingName ? "billingName-error" : nameNote ? "billing-note" : undefined}
+          aria-describedby={errors.billingName ? "billing-note billingName-error" : "billing-note"}
           onChange={(event) => {
             const input = event.currentTarget;
             const at = input.selectionStart;
@@ -341,9 +332,6 @@ export function ProfileForm() {
             requestAnimationFrame(() => input.setSelectionRange(place, place));
           }}
         />
-        <p id="billing-note" className={styles.hint} hidden={!nameNote}>
-          This name is used on every invoice.
-        </p>
         {errors.billingName ? (
           <p id="billingName-error" className={styles.error}>
             {errors.billingName}
@@ -359,7 +347,7 @@ export function ProfileForm() {
           rows={3}
           value={address}
           aria-invalid={errors.address ? true : undefined}
-          aria-describedby={errors.address ? "address-error" : undefined}
+          aria-describedby={errors.address ? "billing-note address-error" : "billing-note"}
           onChange={(event) => setAddress(event.target.value)}
         />
         {errors.address ? (
@@ -368,6 +356,9 @@ export function ProfileForm() {
           </p>
         ) : null}
       </div>
+      <p id="billing-note" className={styles.hint}>
+        {billingNote}
+      </p>
       <LocationField
         value={location}
         invalid={Boolean(errors.location)}
