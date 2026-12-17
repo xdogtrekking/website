@@ -6,7 +6,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { displayPhone, otpError, otpLength, phoneError, sessionNationalPhone } from "@/lib/newCustomerForm";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { sendPhoneOtp, verifyPhoneOtp } from "@/lib/walkInCustomer";
-import { PhoneControl, StableLabel } from "@/components/new-customer/NewCustomerWizard";
+import { PhoneControl, PhoneFormHold, StableLabel } from "@/components/new-customer/NewCustomerWizard";
 import styles from "@/components/new-customer/NewCustomerWizard.module.css";
 
 const otpLabels = ["Send OTP", "Sending…", "Verify", "Checking…"] as const;
@@ -80,16 +80,7 @@ export function LoginForm() {
 
   const recaptchaHost = <div id="recaptcha-container" className={styles.recaptcha} aria-hidden />;
 
-  if (!ready) {
-    return (
-      <div className={styles.panel} aria-busy="true">
-        {recaptchaHost}
-        <p className={styles.hint} role="status">
-          Checking your sign-in…
-        </p>
-      </div>
-    );
-  }
+  if (!ready) return <PhoneFormHold />;
 
   if (step === "otp") {
     return (

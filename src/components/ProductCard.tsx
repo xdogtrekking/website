@@ -2,7 +2,25 @@ import Link from "next/link";
 import type { Product } from "@/config/catalog";
 import { categories } from "@/config/catalog";
 import { GearPhoto } from "./GearPhoto";
+import { Shimmer } from "./Shimmer";
 import styles from "./ProductCard.module.css";
+
+/** Four cards is a stand-in until the results render. UNVERIFIED, not the catalog size. */
+export function ProductGridHold() {
+  return (
+    <div className={styles.grid} aria-busy="true">
+      {["one", "two", "three", "four"].map((key) => (
+        <div key={key} className={styles.card} aria-hidden="true">
+          <Shimmer className={styles.photoHold} />
+          <div className={styles.body}>
+            <Shimmer className={styles.lineHold} />
+            <Shimmer className={styles.lineShort} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function ProductGrid({ products }: { products: Product[] }) {
   if (products.length === 0) {

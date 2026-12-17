@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { mapsApiKey } from "@/lib/maps";
 import type { LatLng } from "@/lib/newCustomerForm";
 import { Icon } from "@/components/Icon";
+import { Shimmer } from "@/components/Shimmer";
 import { airbnbMapStyle, mapCanvas } from "./airbnbMapStyle";
 import styles from "./NewCustomerWizard.module.css";
 
@@ -383,9 +384,13 @@ export function LocationField({
           ))}
         </div>
       ) : null}
-      <div className={styles.frame} data-state={mapError ? "error" : mapReady ? "ready" : "loading"}>
+      <div
+        className={styles.frame}
+        data-state={mapError ? "error" : mapReady ? "ready" : "loading"}
+        aria-busy={!mapReady && !mapError ? true : undefined}
+      >
         <div ref={frameRef} className={styles.map} />
-        {!mapReady && !mapError ? <p className={styles.mapStatus}>Loading map…</p> : null}
+        {!mapReady && !mapError ? <Shimmer className={styles.mapHold} /> : null}
       </div>
       {mapError ? <p className={styles.error}>{mapError}</p> : null}
       <button type="button" className={styles.locate} onClick={locate}>

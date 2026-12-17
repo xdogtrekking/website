@@ -46,6 +46,26 @@
   gap: 12px;
 }
 
+.field .fieldHold {
+  width: 100%;
+  height: 48px;
+  border-radius: var(--radius-md);
+}
+
+.field .addressHold {
+  width: 100%;
+  height: calc(var(--font-size-16) * var(--line-height-body) * 3 + 24px);
+  border-radius: var(--radius-md);
+}
+
+.frame .mapHold {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
 .field input,
 .field textarea,
 .phone input {
@@ -587,19 +607,6 @@ button.docHead {
     transition: none;
     transform: translate(-50%, -50%);
   }
-}
-
-.mapStatus {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  padding: 16px;
-  text-align: center;
-  color: var(--text-gray);
-  pointer-events: none;
 }
 
 .locate {

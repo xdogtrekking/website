@@ -36,11 +36,29 @@ import {
 } from "@/lib/walkInCustomer";
 import { LocationField } from "./LocationField";
 import { Icon } from "@/components/Icon";
+import { Shimmer } from "@/components/Shimmer";
 import styles from "./NewCustomerWizard.module.css";
 
 type Step = "phone" | "otp" | "details" | "done";
 
 const otpLabels = ["Send OTP", "Sending…", "Verify", "Checking…"] as const;
+
+/** Phone step chrome. The number shimmers until auth is ready. The button stays, disabled. */
+export function PhoneFormHold() {
+  return (
+    <div className={styles.form} aria-busy="true">
+      <div id="recaptcha-container" className={styles.recaptcha} aria-hidden />
+      <h2>Mobile number</h2>
+      <div className={styles.field}>
+        <label>Mobile</label>
+        <Shimmer className={styles.fieldHold} />
+      </div>
+      <button type="button" className={styles.primary} disabled>
+        <StableLabel labels={otpLabels} label="Send OTP" />
+      </button>
+    </div>
+  );
+}
 const submitLabels = ["Submit", "Saving…"] as const;
 
 /** Temporary. Same shop message for a new signup and for a phone that already has a record. */
@@ -330,16 +348,7 @@ export function NewCustomerWizard() {
 
   const recaptchaHost = <div id="recaptcha-container" className={styles.recaptcha} aria-hidden />;
 
-  if (!ready) {
-    return (
-      <div className={styles.panel} aria-busy="true">
-        {recaptchaHost}
-        <p className={styles.hint} role="status">
-          Checking your sign-in…
-        </p>
-      </div>
-    );
-  }
+  if (!ready) return <PhoneFormHold />;
 
   if (step === "done") {
     return (

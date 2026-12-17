@@ -30,9 +30,65 @@ import {
 import { LocationField } from "@/components/new-customer/LocationField";
 import { DocumentChoice, PhoneControl, StableLabel } from "@/components/new-customer/NewCustomerWizard";
 import { Icon } from "@/components/Icon";
+import { Shimmer } from "@/components/Shimmer";
 import styles from "@/components/new-customer/NewCustomerWizard.module.css";
 
 const submitLabels = ["Save", "Saving…"] as const;
+
+function ProfileFormHold() {
+  return (
+    <div className={styles.form} aria-busy="true">
+      <h2>Your details</h2>
+      <div className={styles.field}>
+        <label>Mobile</label>
+        <Shimmer className={styles.fieldHold} />
+      </div>
+      <div className={styles.field}>
+        <label>Full Name</label>
+        <Shimmer className={styles.fieldHold} />
+      </div>
+      <div className={styles.field}>
+        <label>Delivery Address</label>
+        <Shimmer className={styles.addressHold} />
+      </div>
+      <div className={styles.field}>
+        <label>Map location</label>
+        <Shimmer className={styles.fieldHold} />
+        <div className={styles.frame}>
+          <Shimmer className={styles.mapHold} />
+        </div>
+      </div>
+      <fieldset className={styles.docs}>
+        <legend>ID documents</legend>
+        <div className={styles.docRow}>
+          {idDocumentTypes.map((item) => (
+            <div key={item.value} className={styles.docBox}>
+              <div className={styles.docHead}>
+                <span className={styles.docIcon} aria-hidden>
+                  <Icon name={documentIcons[item.value]} size={22} />
+                </span>
+                <span className={styles.docLabel}>{item.label}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+      <div className={styles.field}>
+        <label>Alternate phone</label>
+        <Shimmer className={styles.fieldHold} />
+      </div>
+      <div className={styles.field}>
+        <label>Email</label>
+        <Shimmer className={styles.fieldHold} />
+      </div>
+      <div className={styles.actions}>
+        <button type="button" className={styles.primary} disabled>
+          <StableLabel labels={submitLabels} label="Save" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 const documentIcons = {
   aadhaar: "aadhaar",
@@ -211,15 +267,7 @@ export function ProfileForm() {
     }
   }
 
-  if (!ready) {
-    return (
-      <div className={styles.panel} aria-busy="true">
-        <p className={styles.hint} role="status">
-          Checking your sign-in…
-        </p>
-      </div>
-    );
-  }
+  if (!ready) return <ProfileFormHold />;
 
   if (loadError) {
     return (

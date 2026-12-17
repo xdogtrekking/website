@@ -117,6 +117,17 @@
   background: var(--color-focus-muted);
 }
 
+.account .accountHold {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-circle);
+}
+
+.drawerLogin .wordHold {
+  width: 4.5rem;
+  height: calc(var(--font-size-14) * var(--line-height-body));
+}
+
 .iconWrap {
   position: relative;
   display: inline-grid;

@@ -52,6 +52,26 @@
   background: var(--bg-main);
 }
 
+.card .photoHold {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-card);
+}
+
+.card .lineHold,
+.card .lineShort {
+  height: calc(var(--font-size-14) * var(--line-height-body));
+}
+
+.card .lineHold {
+  width: 72%;
+}
+
+.card .lineShort {
+  width: 40%;
+}
+
 .badge {
   position: absolute;
   top: 8px;

@@ -8,6 +8,7 @@ import { getFirebaseAuth } from "@/lib/firebase";
 import { profileStatusText } from "@/lib/profileCompletion";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
+import { Shimmer } from "@/components/Shimmer";
 import { useAccountStatus } from "./accountStatus";
 import styles from "./AccountTabs.module.css";
 
@@ -47,9 +48,18 @@ export function AccountTabs({ current }: { current: "profile" | "orders" | "sett
   );
 }
 
+function WaitingLine() {
+  return (
+    <div className={styles.status} aria-busy="true">
+      <Shimmer className={styles.sentence} />
+    </div>
+  );
+}
+
 export function ProfileStatus() {
   const { ready, signedIn, completion } = useAccountStatus();
-  if (!ready || !signedIn || !completion) return null;
+  if (!ready) return <WaitingLine />;
+  if (!signedIn || !completion) return null;
   return (
     <p className={styles.status} role="status">
       {profileStatusText(completion)}
@@ -59,7 +69,8 @@ export function ProfileStatus() {
 
 export function OrdersEmpty() {
   const { ready, signedIn } = useAccountStatus();
-  if (!ready || !signedIn) return null;
+  if (!ready) return <WaitingLine />;
+  if (!signedIn) return null;
   return <p className={styles.status}>No orders yet.</p>;
 }
 
@@ -68,7 +79,14 @@ export function SettingsSignOut() {
   const { ready, signedIn } = useAccountStatus();
   const [pending, setPending] = useState(false);
 
-  if (!ready || !signedIn) return null;
+  if (!ready) {
+    return (
+      <div className={styles.signOutSlot} aria-busy="true">
+        <Shimmer className={styles.signOutHold} />
+      </div>
+    );
+  }
+  if (!signedIn) return null;
 
   async function onSignOut() {
     setPending(true);

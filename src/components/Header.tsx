@@ -5,6 +5,7 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { useAccountStatus } from "./account/accountStatus";
 import { Icon } from "./Icon";
+import { Shimmer } from "./Shimmer";
 import styles from "./Header.module.css";
 
 export function Header() {
@@ -44,17 +45,23 @@ export function Header() {
           ))}
         </nav>
         <div className={styles.actions}>
-          <Link
-            href={signedIn ? "/profile/" : "/login/"}
-            className={signedIn ? styles.account : styles.login}
-          >
-            <span className={styles.iconWrap}>
-              <Icon name="user" size={18} />
-              {unfinished ? <span className={styles.dot} aria-hidden /> : null}
+          {ready ? (
+            <Link
+              href={signedIn ? "/profile/" : "/login/"}
+              className={signedIn ? styles.account : styles.login}
+            >
+              <span className={styles.iconWrap}>
+                <Icon name="user" size={18} />
+                {unfinished ? <span className={styles.dot} aria-hidden /> : null}
+              </span>
+              {signedIn ? <span className={styles.sr}>Profile</span> : "Log in"}
+              {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
+            </Link>
+          ) : (
+            <span className={styles.account} aria-busy="true">
+              <Shimmer className={styles.accountHold} />
             </span>
-            {signedIn ? <span className={styles.sr}>Profile</span> : "Log in"}
-            {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
-          </Link>
+          )}
           <button
             type="button"
             className={styles.menu}
@@ -100,7 +107,7 @@ export function Header() {
                 <Icon name="user" size={18} />
                 {unfinished ? <span className={styles.dot} aria-hidden /> : null}
               </span>
-              {signedIn ? "Profile" : "Log in"}
+              {ready ? signedIn ? "Profile" : "Log in" : <Shimmer className={styles.wordHold} />}
               {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
             </Link>
           </div>

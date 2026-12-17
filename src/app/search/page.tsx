@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Filters } from "@/components/Filters";
+import { ProductGridHold } from "@/components/ProductCard";
 import { SearchResults } from "@/components/SearchResults";
 import styles from "../listing.module.css";
 
@@ -14,7 +15,7 @@ export default function SearchPage() {
       </p>
       <div className={styles.stack}>
         <Filters />
-        <Suspense fallback={<p className={styles.lead}>Loading gear…</p>}>
+        <Suspense fallback={<ProductGridHold />}>
           <SearchResults />
         </Suspense>
       </div>

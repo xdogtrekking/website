@@ -1,0 +1,45 @@
+/*
+ * Data placeholder. Fill is --color-bg-subtle, already the skeleton colour.
+ * The sweep is UNVERIFIED, proposed, pending Avinash's confirmation:
+ * the Airbnb scrape has no skeleton animation. 1.2s is not a duration token.
+ */
+.bar {
+  display: block;
+  height: 0.875rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+  position: relative;
+  overflow: hidden;
+}
+
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--bg-card), transparent);
+  animation: sweep 1.2s var(--ease-standard) infinite;
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar::after {
+    animation: none;
+  }
+}
+
+.field {
+  height: 48px;
+  border-radius: var(--radius-md);
+}
+
+.pill {
+  height: 48px;
+  width: 9rem;
+  border-radius: var(--radius-pill);
+}
