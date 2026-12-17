@@ -96,6 +96,27 @@
   background: var(--color-focus-muted);
 }
 
+.account {
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: var(--radius-circle);
+  border: 1px solid var(--text-dark);
+  background: var(--bg-card);
+  color: var(--text-dark);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
+}
+
+.account:hover {
+  background: var(--color-focus-muted);
+}
+
 .iconWrap {
   position: relative;
   display: inline-grid;
@@ -147,7 +168,8 @@
 /* DESIGN.md: drawer → full text nav from --bp-md (744px) */
 @media (min-width: 744px) {
   .nav,
-  .login {
+  .login,
+  .account {
     display: inline-flex;
   }
   .menu {

@@ -44,12 +44,15 @@ export function Header() {
           ))}
         </nav>
         <div className={styles.actions}>
-          <Link href={signedIn ? "/profile/" : "/login/"} className={styles.login}>
+          <Link
+            href={signedIn ? "/profile/" : "/login/"}
+            className={signedIn ? styles.account : styles.login}
+          >
             <span className={styles.iconWrap}>
               <Icon name="user" size={18} />
               {unfinished ? <span className={styles.dot} aria-hidden /> : null}
             </span>
-            {signedIn ? "Profile" : "Log in"}
+            {signedIn ? <span className={styles.sr}>Profile</span> : "Log in"}
             {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
           </Link>
           <button
