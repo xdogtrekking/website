@@ -42,7 +42,7 @@ type Step = "phone" | "otp" | "details" | "done";
 const otpLabels = ["Send OTP", "Sending…", "Verify", "Checking…"] as const;
 const submitLabels = ["Submit", "Saving…"] as const;
 
-function StableLabel({ label, labels }: { label: string; labels: readonly string[] }) {
+export function StableLabel({ label, labels }: { label: string; labels: readonly string[] }) {
   return (
     <span className={styles.primaryLabel}>
       {labels.map((text) => (
@@ -331,7 +331,7 @@ export function NewCustomerWizard() {
         ) : null}
         {existingCustomer ? null : (
           <>
-            <p className={styles.hint}>This full name is locked and is used on every invoice.</p>
+            <p className={styles.hint}>This full name is used on every invoice. You can change it from your profile.</p>
             {whatsappUrl ? (
               <a className={styles.primary} href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                 Open WhatsApp
@@ -450,7 +450,7 @@ export function NewCustomerWizard() {
             }}
           />
           <p id="billing-note" className={styles.hint} hidden={!nameNote}>
-            This name is locked forever. It is used on every invoice.
+            This name is used on every invoice. You can change it from your profile.
           </p>
           {errors.billingName ? (
             <p id="billingName-error" className={styles.error}>
@@ -590,7 +590,7 @@ export function NewCustomerWizard() {
   );
 }
 
-function PhoneControl({
+export function PhoneControl({
   id,
   label,
   value,
@@ -663,7 +663,7 @@ const documentIcons = {
   college_id: "college-id",
 } as const satisfies Record<IdDocumentType, "aadhaar" | "pan" | "voter-id" | "college-id">;
 
-function DocumentChoice({
+export function DocumentChoice({
   type,
   label,
   file,

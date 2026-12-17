@@ -86,6 +86,7 @@
   background: var(--bg-card);
   font-size: 14px;
   font-weight: 600;
+  color: var(--text-dark);
   cursor: pointer;
   text-decoration: none;
   transition: background-color var(--duration-emphasized) var(--ease-standard);
@@ -194,7 +195,9 @@
   border-radius: var(--radius-pill);
   border: 1px solid var(--text-dark);
   background: var(--bg-card);
+  color: var(--text-dark);
   font-weight: 600;
+  text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: center;

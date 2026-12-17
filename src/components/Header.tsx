@@ -2,13 +2,22 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
+import { onAuthStateChanged } from "firebase/auth";
 import { siteConfig } from "@/config/site";
+import { getFirebaseAuth } from "@/lib/firebase";
 import { Icon } from "./Icon";
 import styles from "./Header.module.css";
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const drawerId = useId();
+
+  useEffect(() => {
+    return onAuthStateChanged(getFirebaseAuth(), (user) => {
+      setSignedIn(Boolean(user));
+    });
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -41,10 +50,10 @@ export function Header() {
           ))}
         </nav>
         <div className={styles.actions}>
-          <button type="button" className={styles.login}>
+          <Link href={signedIn ? "/profile/" : "/login/"} className={styles.login}>
             <Icon name="user" size={18} />
-            Log in
-          </button>
+            {signedIn ? "Profile" : "Log in"}
+          </Link>
           <button
             type="button"
             className={styles.menu}
@@ -79,10 +88,14 @@ export function Header() {
                 </Link>
               ))}
             </nav>
-            <button type="button" className={styles.drawerLogin}>
+            <Link
+              href={signedIn ? "/profile/" : "/login/"}
+              className={styles.drawerLogin}
+              onClick={() => setOpen(false)}
+            >
               <Icon name="user" size={18} />
-              Log in
-            </button>
+              {signedIn ? "Profile" : "Log in"}
+            </Link>
           </div>
         </>
       ) : null}

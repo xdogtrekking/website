@@ -4,10 +4,30 @@ import {
   type ConfirmationResult,
   type User,
 } from "firebase/auth";
-import { collection, deleteDoc, doc, GeoPoint, getDoc, getDocs, query, setDoc, where } from "firebase/firestore";
+import {
+  collection,
+  deleteDoc,
+  deleteField,
+  doc,
+  GeoPoint,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+} from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
-import { normalizeEmail, optionalEmailError, type IdDocumentType, type LatLng } from "@/lib/newCustomerForm";
+import {
+  idDocumentTypes,
+  nationalNumber,
+  normalizeEmail,
+  optionalEmailError,
+  type IdDocumentType,
+  type LatLng,
+} from "@/lib/newCustomerForm";
 import {
   getFirebaseAuth,
   getFirebaseFirestore,
@@ -202,11 +222,16 @@ async function reserveCustomerId(
   user: User,
   phone: string,
   email: string,
+  profile = false,
 ): Promise<{ customerId: string; existing: boolean }> {
   const call = httpsCallable(getFirebaseFunctions(), "reserveCustomerId");
   let data: { customerId?: unknown; existing?: unknown };
   try {
-    const result = await call({ phone, email: email || null });
+    const result = await call({
+      phone,
+      email: email || null,
+      ...(profile ? { profile: true } : {}),
+    });
     data = (result.data ?? {}) as { customerId?: unknown; existing?: unknown };
   } catch (error) {
     const code = errorCode(error);
@@ -231,6 +256,13 @@ async function reserveCustomerId(
     throw new CustomerServiceError("Could not save the customer. Try again.");
   }
   await user.getIdToken(true);
+  if (profile) {
+    const token = await user.getIdTokenResult();
+    const claimed = typeof token.claims.email === "string" ? token.claims.email : "";
+    if (claimed !== email) {
+      throw new CustomerServiceError("Could not save the email. Try again.", "email");
+    }
+  }
   return { customerId: data.customerId, existing: data.existing === true };
 }
 
@@ -365,5 +397,151 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       throw new CustomerServiceError("Network error. Check your connection and try again.");
     }
     throw new CustomerServiceError("The customer record could not be saved. Try again.");
+  }
+}
+
+export type OwnCustomer = {
+  id: string;
+  billingName: string;
+  address: string;
+  location: LatLng | null;
+  alternatePhone: string;
+  email: string;
+  idTypes: IdDocumentType[];
+};
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function asLatLng(value: unknown): LatLng | null {
+  if (!value || typeof value !== "object") return null;
+  const point = value as { latitude?: unknown; longitude?: unknown };
+  if (typeof point.latitude !== "number" || typeof point.longitude !== "number") return null;
+  if (!Number.isFinite(point.latitude) || !Number.isFinite(point.longitude)) return null;
+  return { lat: point.latitude, lng: point.longitude };
+}
+
+function storedIdTypes(data: Record<string, unknown>): IdDocumentType[] {
+  const raw = Array.isArray(data.idDocuments) ? data.idDocuments : data.idDocument ? [data.idDocument] : [];
+  const types: IdDocumentType[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object" || !("type" in item)) continue;
+    const type = (item as { type: unknown }).type;
+    if (typeof type !== "string") continue;
+    if (!idDocumentTypes.some((entry) => entry.value === type)) continue;
+    if (types.includes(type as IdDocumentType)) continue;
+    types.push(type as IdDocumentType);
+  }
+  return types;
+}
+
+/** The signed-in phone's customer, or null when this number has no record yet. */
+export async function loadOwnCustomer(): Promise<OwnCustomer | null> {
+  const user = getFirebaseAuth().currentUser;
+  if (!user) {
+    throw new CustomerServiceError("Sign in with the OTP before submitting details.");
+  }
+  try {
+    const snap = await getDocs(
+      query(collection(getFirebaseFirestore(), "customers"), where("authUid", "==", user.uid), limit(1)),
+    );
+    const first = snap.docs[0];
+    if (!first) return null;
+    const data = first.data();
+    return {
+      id: customerIdFromSnapshot(data.id, first.id),
+      billingName: asString(data.billingName),
+      address: asString(data.address),
+      location: asLatLng(data.location),
+      alternatePhone: nationalNumber(asString(data.alternatePhone)),
+      email: asString(data.email),
+      idTypes: storedIdTypes(data),
+    };
+  } catch (error) {
+    if (error instanceof CustomerServiceError) throw error;
+    if (errorCode(error).includes("permission-denied")) {
+      throw new CustomerServiceError("Could not open your profile. Sign in again.");
+    }
+    throw new CustomerServiceError("Could not open your profile. Try again.");
+  }
+}
+
+export type ProfileUpdate = {
+  billingName: string;
+  address: string;
+  location: LatLng;
+  alternatePhone: string;
+  email?: string;
+};
+
+/**
+ * Update the signed-in customer's own profile. Phone, id, role, enabled, and
+ * ID files stay as they are. A changed email is claimed before the write.
+ */
+export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
+  const user = getFirebaseAuth().currentUser;
+  if (!user?.phoneNumber) {
+    throw new CustomerServiceError("Sign in with the OTP before submitting details.");
+  }
+  if (!/^\+91\d{10}$/.test(update.alternatePhone)) {
+    throw new CustomerServiceError("Enter the 10-digit alternate number.", "alternatePhone");
+  }
+  if (update.alternatePhone === user.phoneNumber) {
+    throw new CustomerServiceError("Use a different number from the mobile above.", "alternatePhone");
+  }
+  const email = update.email ? normalizeEmail(update.email) : "";
+  if (email && optionalEmailError(email)) {
+    throw new CustomerServiceError("Enter a valid email, or leave it blank.", "email");
+  }
+
+  const db = getFirebaseFirestore();
+  const current = await loadOwnCustomer();
+  if (!current) {
+    throw new CustomerServiceError("Save your details once before updating them.");
+  }
+  const previous = current.email;
+  const emailChanged = email !== previous;
+  let claimed = false;
+  try {
+    if (emailChanged) {
+      await reserveCustomerId(user, user.phoneNumber, email, true);
+      if (email) {
+        await reserveEmail(db, user.uid, email, current.id);
+        claimed = true;
+      }
+    }
+    const patch: Record<string, unknown> = {
+      billingName: update.billingName.trim(),
+      address: update.address.trim(),
+      location: new GeoPoint(update.location.lat, update.location.lng),
+      alternatePhone: update.alternatePhone,
+    };
+    if (emailChanged) patch.email = email ? email : deleteField();
+    await updateDoc(doc(db, "customers", current.id), patch);
+    if (emailChanged && previous) {
+      try {
+        await deleteDoc(doc(db, "emails", previous));
+      } catch {
+        /* The profile is saved. This address stays locked to this phone. */
+      }
+    }
+  } catch (error) {
+    if (claimed) {
+      try {
+        await deleteDoc(doc(db, "emails", email));
+      } catch {
+        /* The next save can replace this lock. */
+      }
+    }
+    if (error instanceof CustomerServiceError) throw error;
+    const code = errorCode(error);
+    if (code.includes("permission-denied")) {
+      throw new CustomerServiceError("Could not save your profile. Access was denied by the shop database.");
+    }
+    if (code.includes("network")) {
+      throw new CustomerServiceError("Network error. Check your connection and try again.");
+    }
+    throw new CustomerServiceError("Your profile could not be saved. Try again.");
   }
 }
