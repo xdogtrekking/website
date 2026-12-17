@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { destinations } from "@/config/catalog";
+import { Icon } from "./Icon";
 import styles from "./Filters.module.css";
 
 type Props = {
@@ -26,6 +27,7 @@ export function Filters({ activeDestination }: Props) {
     <>
       <div className={styles.bar} aria-label="Quick filters">
         <button type="button" className={styles.trigger} onClick={() => setOpen(true)}>
+          <Icon name="filter" size={18} />
           Filters
         </button>
         {destinations.map((name) => (
@@ -48,6 +50,7 @@ export function Filters({ activeDestination }: Props) {
             <div className={styles.sheetHead}>
               <h2 id="filters-title">Filters</h2>
               <button type="button" className={styles.chip} onClick={() => setOpen(false)}>
+                <Icon name="close" size={16} />
                 Close
               </button>
             </div>

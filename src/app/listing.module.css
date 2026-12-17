@@ -30,6 +30,18 @@
   font-size: 14px;
 }
 
+.contactRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.contactLines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .stack {
   display: flex;
   flex-direction: column;

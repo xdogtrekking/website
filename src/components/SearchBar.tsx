@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { Icon } from "./Icon";
 import styles from "./SearchBar.module.css";
 
 export function SearchBar() {
@@ -29,6 +30,7 @@ export function SearchBar() {
           />
         </label>
         <button type="submit" className={styles.cta}>
+          <Icon name="search" size={18} />
           Search
         </button>
       </div>

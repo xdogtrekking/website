@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { mapsApiKey } from "@/lib/maps";
 import type { LatLng } from "@/lib/newCustomerForm";
+import { Icon } from "@/components/Icon";
 import { airbnbMapStyle, mapCanvas } from "./airbnbMapStyle";
 import styles from "./NewCustomerWizard.module.css";
 
@@ -388,6 +389,7 @@ export function LocationField({
       </div>
       {mapError ? <p className={styles.error}>{mapError}</p> : null}
       <button type="button" className={styles.locate} onClick={locate}>
+        <Icon name="my-location" size={18} />
         Use my location
       </button>
       {locateError ? <p className={styles.error}>{locateError}</p> : null}

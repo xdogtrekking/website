@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { Icon } from "./Icon";
 import styles from "./Footer.module.css";
 
 export function Footer() {
@@ -23,15 +24,22 @@ export function Footer() {
         <div>
           <p className={styles.heading}>Contact</p>
           <ul className={styles.list}>
-            <li>
+            <li className={styles.contactRow}>
+              <Icon name="phone" size={18} />
               <a href={`tel:${siteConfig.contact.phoneTel}`}>{siteConfig.contact.phoneDisplay}</a>
             </li>
-            <li>
+            <li className={styles.contactRow}>
+              <Icon name="email" size={18} />
               <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a>
             </li>
-            {siteConfig.contact.addressLines.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
+            <li className={styles.contactRow}>
+              <Icon name="map-pin" size={18} />
+              <span className={styles.contactLines}>
+                {siteConfig.contact.addressLines.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+              </span>
+            </li>
           </ul>
         </div>
       </div>

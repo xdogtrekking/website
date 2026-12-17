@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { Icon } from "./Icon";
 import styles from "./Header.module.css";
 
 export function Header() {
@@ -41,6 +42,7 @@ export function Header() {
         </nav>
         <div className={styles.actions}>
           <button type="button" className={styles.login}>
+            <Icon name="user" size={18} />
             Log in
           </button>
           <button
@@ -51,7 +53,7 @@ export function Header() {
             aria-label="Open menu"
             onClick={() => setOpen(true)}
           >
-            <MenuIcon />
+            <Icon name="menu" size={18} />
           </button>
         </div>
       </div>
@@ -67,7 +69,7 @@ export function Header() {
             <div className={styles.drawerHead}>
               <strong>{siteConfig.brand.name}</strong>
               <button type="button" className={styles.close} aria-label="Close menu" onClick={() => setOpen(false)}>
-                <CloseIcon />
+                <Icon name="close" size={18} />
               </button>
             </div>
             <nav className={styles.drawerNav} aria-label="Mobile">
@@ -78,27 +80,12 @@ export function Header() {
               ))}
             </nav>
             <button type="button" className={styles.drawerLogin}>
+              <Icon name="user" size={18} />
               Log in
             </button>
           </div>
         </>
       ) : null}
     </header>
-  );
-}
-
-function MenuIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
-      <path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-      <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
   );
 }

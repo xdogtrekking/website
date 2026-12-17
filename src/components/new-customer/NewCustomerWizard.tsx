@@ -27,6 +27,7 @@ import {
   verifyPhoneOtp,
 } from "@/lib/walkInCustomer";
 import { LocationField } from "./LocationField";
+import { Icon } from "@/components/Icon";
 import styles from "./NewCustomerWizard.module.css";
 
 type Step = "phone" | "otp" | "details" | "done";
@@ -209,7 +210,7 @@ export function NewCustomerWizard() {
           <dd className={styles.idRow}>
             <span>{customerId}</span>
             <button type="button" className={styles.copy} onClick={() => void copyCustomerId(customerId, setCopyNote)}>
-              <CopyIcon />
+              <Icon name="copy" size={20} />
               <span className={styles.sr}>Copy customer ID</span>
             </button>
           </dd>
@@ -313,7 +314,7 @@ export function NewCustomerWizard() {
               aria-controls="billing-note"
               onClick={() => setNameNote((open) => !open)}
             >
-              <EyeIcon />
+              <Icon name={nameNote ? "hide" : "show"} size={20} />
               <span className={styles.sr}>About full name</span>
             </button>
           </div>
@@ -528,6 +529,13 @@ async function copyCustomerId(id: string, setNote: (note: string) => void): Prom
   }
 }
 
+const documentIcons = {
+  aadhaar: "aadhaar",
+  pan: "pan",
+  voter_id: "voter-id",
+  college_id: "college-id",
+} as const satisfies Record<IdDocumentType, "aadhaar" | "pan" | "voter-id" | "college-id">;
+
 function DocumentChoice({
   type,
   label,
@@ -552,7 +560,7 @@ function DocumentChoice({
   const heading = (
     <>
       <span className={styles.docIcon} aria-hidden>
-        <DocIcon type={type} />
+        <Icon name={documentIcons[type]} size={22} />
       </span>
       <span className={styles.docLabel}>{label}</span>
     </>
@@ -607,6 +615,7 @@ function DocumentChoice({
       ) : expanded ? (
         <div className={styles.docBody}>
           <button type="button" className={styles.docAction} onClick={() => inputRef.current?.click()}>
+            <Icon name="upload" size={18} />
             Upload
           </button>
         </div>
@@ -658,70 +667,9 @@ function FilePreviewDialog({
     <dialog ref={dialogRef} className={styles.lightbox} aria-label={`${label} preview`} onClose={onClose}>
       {pdf ? <iframe title={label} src={url} className={styles.lightboxFrame} /> : <img src={url} alt={label} className={styles.lightboxImg} />}
       <button type="button" className={styles.docAction} onClick={onClose}>
+        <Icon name="close" size={18} />
         Close
       </button>
     </dialog>
-  );
-}
-
-function DocIcon({ type }: { type: IdDocumentType }) {
-  const common = {
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.6,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
-  return (
-    <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden>
-      {type === "aadhaar" ? (
-        <>
-          <rect x="5" y="7" width="18" height="14" rx="2" {...common} />
-          <circle cx="11" cy="14" r="2" {...common} />
-          <path d="M16 12h4M16 16h4" {...common} />
-        </>
-      ) : null}
-      {type === "pan" ? (
-        <>
-          <path d="M8 6h8l5 5v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" {...common} />
-          <path d="M16 6v5h5M10 16h8M10 19h5" {...common} />
-        </>
-      ) : null}
-      {type === "voter_id" ? (
-        <>
-          <rect x="6" y="7" width="16" height="14" rx="2" {...common} />
-          <path d="M11 14.5l2 2 4.5-4.5" {...common} />
-        </>
-      ) : null}
-      {type === "college_id" ? (
-        <>
-          <path d="M4 12l10-5 10 5-10 5z" {...common} />
-          <path d="M8 14.5V19c2.2 1.6 9.8 1.6 12 0v-4.5" {...common} />
-        </>
-      ) : null}
-    </svg>
-  );
-}
-
-function CopyIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
-      <rect x="7" y="7" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M5 13H4.5A1.5 1.5 0 0 1 3 11.5v-7A1.5 1.5 0 0 1 4.5 3h7A1.5 1.5 0 0 1 13 4.5V5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
-  );
-}
-
-function EyeIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
-      <path
-        d="M2.5 10S5.5 5.5 10 5.5 17.5 10 17.5 10 14.5 14.5 10 14.5 2.5 10 2.5 10z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <circle cx="10" cy="10" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
   );
 }
