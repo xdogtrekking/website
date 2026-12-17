@@ -11,14 +11,18 @@ import {
   normalizeEmail,
   otpError,
   otpLength,
+  orderProductLines,
   phoneError,
   validateDetails,
   validateDocuments,
+  walkInWhatsAppText,
+  walkInWhatsAppUrl,
   type DetailErrors,
   type IdDocumentType,
   type IdFiles,
   type LatLng,
 } from "@/lib/newCustomerForm";
+import { siteConfig } from "@/config/site";
 import {
   createWalkInCustomer,
   CustomerServiceError,
@@ -63,6 +67,10 @@ export function NewCustomerWizard() {
   const [uploadedDocs, setUploadedDocs] = useState<string[]>([]);
   const [alternatePhone, setAlternatePhone] = useState("");
   const [email, setEmail] = useState("");
+  const [products, setProducts] = useState("");
+  const [startAt, setStartAt] = useState("");
+  const [returnAt, setReturnAt] = useState("");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
   const [errors, setErrors] = useState<DetailErrors & { phone?: string; otp?: string }>({});
   const [formError, setFormError] = useState("");
   const [pending, setPending] = useState(false);
@@ -152,6 +160,9 @@ export function NewCustomerWizard() {
       alternatePhone,
       email,
       primaryPhone: phone,
+      products,
+      startAt,
+      returnAt,
     });
     const documents = validateDocuments(files);
     setErrors(next);
@@ -171,10 +182,22 @@ export function NewCustomerWizard() {
     }
     if (!location) return;
     const idDocuments = chosenIdDocuments(files);
+    const alternate = nationalNumber(alternatePhone);
+    const message = walkInWhatsAppText({
+      fullName: billingName.trim(),
+      contact: displayPhone(phone),
+      alternate: displayPhone(alternate),
+      address: address.trim(),
+      location,
+      products: orderProductLines(products),
+      startAt,
+      returnAt,
+    });
+    const url = walkInWhatsAppUrl(siteConfig.contact.whatsappE164, message);
+    const popup = window.open("about:blank", "_blank");
     setPending(true);
     setFormError("");
     try {
-      const alternate = nationalNumber(alternatePhone);
       const id = await createWalkInCustomer({
         phone: `+91${phone}`,
         billingName: billingName.trim(),
@@ -190,8 +213,12 @@ export function NewCustomerWizard() {
       setCustomerId(id);
       setExistingCustomer(false);
       setCopyNote("");
+      setWhatsappUrl(url);
+      if (popup && !popup.closed) popup.location.replace(url);
+      else popup?.close();
       setStep("done");
     } catch (error) {
+      popup?.close();
       if (error instanceof CustomerServiceError && error.customerId) {
         setCustomerId(error.customerId);
         setExistingCustomer(true);
@@ -247,7 +274,15 @@ export function NewCustomerWizard() {
           </p>
         ) : null}
         {existingCustomer ? null : (
-          <p className={styles.hint}>This full name is locked and is used on every invoice.</p>
+          <>
+            <p className={styles.hint}>This full name is locked and is used on every invoice.</p>
+            {whatsappUrl ? (
+              <a className={styles.primary} href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                Open WhatsApp
+              </a>
+            ) : null}
+            <p className={styles.hint}>WhatsApp opens with this order. Press send there to reach the shop.</p>
+          </>
         )}
       </div>
     );
@@ -437,6 +472,69 @@ export function NewCustomerWizard() {
           {errors.email ? (
             <p id="email-error" className={styles.error}>
               {errors.email}
+            </p>
+          ) : null}
+        </div>
+        <div className={styles.field} data-invalid={errors.products ? "true" : "false"}>
+          <label htmlFor="products">Order details</label>
+          <textarea
+            id="products"
+            name="products"
+            rows={4}
+            value={products}
+            aria-invalid={errors.products ? true : undefined}
+            aria-describedby={errors.products ? "products-error" : "products-hint"}
+            onChange={(event) => {
+              setProducts(event.target.value);
+              setErrors((current) => ({ ...current, products: undefined }));
+            }}
+          />
+          <p id="products-hint" className={styles.hint}>
+            One product per line.
+          </p>
+          {errors.products ? (
+            <p id="products-error" className={styles.error}>
+              {errors.products}
+            </p>
+          ) : null}
+        </div>
+        <div className={styles.field} data-invalid={errors.startAt ? "true" : "false"}>
+          <label htmlFor="startAt">Start date and time</label>
+          <input
+            id="startAt"
+            name="startAt"
+            type="datetime-local"
+            value={startAt}
+            aria-invalid={errors.startAt ? true : undefined}
+            aria-describedby={errors.startAt ? "startAt-error" : undefined}
+            onChange={(event) => {
+              setStartAt(event.target.value);
+              setErrors((current) => ({ ...current, startAt: undefined }));
+            }}
+          />
+          {errors.startAt ? (
+            <p id="startAt-error" className={styles.error}>
+              {errors.startAt}
+            </p>
+          ) : null}
+        </div>
+        <div className={styles.field} data-invalid={errors.returnAt ? "true" : "false"}>
+          <label htmlFor="returnAt">Return date and time</label>
+          <input
+            id="returnAt"
+            name="returnAt"
+            type="datetime-local"
+            value={returnAt}
+            aria-invalid={errors.returnAt ? true : undefined}
+            aria-describedby={errors.returnAt ? "returnAt-error" : undefined}
+            onChange={(event) => {
+              setReturnAt(event.target.value);
+              setErrors((current) => ({ ...current, returnAt: undefined }));
+            }}
+          />
+          {errors.returnAt ? (
+            <p id="returnAt-error" className={styles.error}>
+              {errors.returnAt}
             </p>
           ) : null}
         </div>

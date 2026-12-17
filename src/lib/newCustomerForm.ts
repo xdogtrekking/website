@@ -42,12 +42,32 @@ export type DetailValues = {
   alternatePhone: string;
   email: string;
   primaryPhone: string;
+  products: string;
+  startAt: string;
+  returnAt: string;
 };
 
-export type DetailField = "billingName" | "address" | "location" | "alternatePhone" | "email";
+export type DetailField =
+  | "billingName"
+  | "address"
+  | "location"
+  | "alternatePhone"
+  | "email"
+  | "products"
+  | "startAt"
+  | "returnAt";
 export type DetailErrors = Partial<Record<DetailField, string>>;
 
-const detailOrder: DetailField[] = ["billingName", "address", "location", "alternatePhone", "email"];
+const detailOrder: DetailField[] = [
+  "billingName",
+  "address",
+  "location",
+  "alternatePhone",
+  "email",
+  "products",
+  "startAt",
+  "returnAt",
+];
 
 export type IdUpload = { type: IdDocumentType; file: File };
 export type IdFiles = Partial<Record<IdDocumentType, File | null>>;
@@ -109,7 +129,69 @@ export function validateDetails(values: DetailValues): DetailErrors {
 
   const emailError = optionalEmailError(values.email);
   if (emailError) errors.email = emailError;
+
+  if (orderProductLines(values.products).length === 0) {
+    errors.products = "Enter at least one product, one per line.";
+  }
+  const start = localDateTime(values.startAt);
+  const end = localDateTime(values.returnAt);
+  if (start === null) errors.startAt = "Enter the start date and time.";
+  if (end === null) errors.returnAt = "Enter the return date and time.";
+  else if (start !== null && end <= start) errors.returnAt = "Return must be after the start.";
   return errors;
+}
+
+/** One product per line. A leading dash is dropped. */
+export function orderProductLines(value: string): string[] {
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^[-*]\s*/, "").trim())
+    .filter(Boolean);
+}
+
+function localDateTime(value: string): number | null {
+  if (!value) return null;
+  const time = new Date(value).getTime();
+  return Number.isNaN(time) ? null : time;
+}
+
+function formatWhen(value: string): string {
+  const time = localDateTime(value);
+  if (time === null) return "";
+  return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(time);
+}
+
+/** Temporary shop message. Not stored. Headings keep the requested ** markers. */
+export function walkInWhatsAppText(input: {
+  fullName: string;
+  contact: string;
+  alternate: string;
+  address: string;
+  location: LatLng;
+  products: string[];
+  startAt: string;
+  returnAt: string;
+}): string {
+  return [
+    "**Customer Details**",
+    `Full Name: ${input.fullName}`,
+    `Contact No: ${input.contact}`,
+    `Alternate No: ${input.alternate}`,
+    `Delivery Address: ${input.address}`,
+    `Maps Link: https://www.google.com/maps/search/?api=1&query=${input.location.lat},${input.location.lng}`,
+    "",
+    "**Order Details**",
+    ...input.products.map((item) => `- ${item}`),
+    "",
+    `**Start Date & time:** ${formatWhen(input.startAt)}`,
+    `**Return Date & time:** ${formatWhen(input.returnAt)}`,
+    "",
+    "thanks!",
+  ].join("\n");
+}
+
+export function walkInWhatsAppUrl(e164: string, text: string): string {
+  return `https://wa.me/${e164}?text=${encodeURIComponent(text)}`;
 }
 
 export function firstDetailError(errors: DetailErrors): DetailField | null {

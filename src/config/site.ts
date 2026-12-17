@@ -10,6 +10,8 @@ export const siteConfig = {
     phoneTel: "+910000000000",
     email: "hello@xdogtrekking.com",
     addressLines: ["XDog Trekking", "Address TBD — set in site config", "India"],
+    /** Temporary walk-in order handoff. Published shop phone on xdogtrekking.com. */
+    whatsappE164: "919945555897",
   },
   nav: [
     { label: "Rent", href: "/#categories" },
