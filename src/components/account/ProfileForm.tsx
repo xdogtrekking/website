@@ -11,6 +11,7 @@ import {
   idDocumentTypes,
   nationalNumber,
   normalizeEmail,
+  profilePhotoError,
   sessionNationalPhone,
   validateDetails,
   validateDocuments,
@@ -42,6 +43,13 @@ function ProfileFormHold() {
   return (
     <div className={styles.form} aria-busy="true">
       <h2>Your details</h2>
+      <div className={styles.photoRow}>
+        <Shimmer className={styles.photoHold} />
+        <div className={styles.field}>
+          <label>Photo</label>
+          <Shimmer className={styles.fieldHold} />
+        </div>
+      </div>
       <div className={styles.field}>
         <label>Mobile</label>
         <Shimmer className={styles.fieldHold} />
@@ -94,6 +102,61 @@ function ProfileFormHold() {
   );
 }
 
+function PhotoField({
+  preview,
+  error,
+  pending,
+  onPick,
+  onRemove,
+}: {
+  preview: string;
+  error: string;
+  pending: boolean;
+  onPick: (file: File | null) => void;
+  onRemove: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <div className={styles.photoRow}>
+      <div className={styles.photoFrame}>
+        {preview ? <img src={preview} alt="" /> : <Icon name="user" size={28} />}
+      </div>
+      <div className={styles.photoActions}>
+        <input
+          ref={inputRef}
+          id="photo"
+          className={styles.docFile}
+          name="photo"
+          type="file"
+          accept="image/*"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "photo-error" : "photo-hint"}
+          onChange={(event) => {
+            onPick(event.target.files?.[0] ?? null);
+            event.currentTarget.value = "";
+          }}
+        />
+        <button type="button" className={styles.quiet} disabled={pending} onClick={() => inputRef.current?.click()}>
+          {preview ? "Replace photo" : "Add photo"}
+        </button>
+        {preview ? (
+          <button type="button" className={styles.quiet} disabled={pending} onClick={onRemove}>
+            Remove photo
+          </button>
+        ) : null}
+        <p id="photo-hint" className={styles.hint}>
+          Optional. A photo, up to 5 MB.
+        </p>
+        {error ? (
+          <p id="photo-error" className={styles.error}>
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 const documentIcons = {
   aadhaar: "aadhaar",
   pan: "pan",
@@ -124,6 +187,10 @@ export function ProfileForm() {
   const [docErrors, setDocErrors] = useState<Partial<Record<IdDocumentType, string>>>({});
   const [alternatePhone, setAlternatePhone] = useState("");
   const [email, setEmail] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoRemoved, setPhotoRemoved] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const [photoPreview, setPhotoPreview] = useState("");
   const [errors, setErrors] = useState<DetailErrors>({});
   const [formError, setFormError] = useState("");
   const [loadError, setLoadError] = useState("");
@@ -131,6 +198,16 @@ export function ProfileForm() {
   const [copyNote, setCopyNote] = useState("");
   const [pending, setPending] = useState(false);
   const loaded = useRef(false);
+
+  useEffect(() => {
+    if (!photoFile) {
+      setPhotoPreview("");
+      return;
+    }
+    const url = URL.createObjectURL(photoFile);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photoFile]);
 
   useEffect(() => {
     let ignore = false;
@@ -204,9 +281,18 @@ export function ProfileForm() {
       return;
     }
     if (!location) return;
+    if (photoFile) {
+      const photoMessage = profilePhotoError(photoFile);
+      if (photoMessage) {
+        setPhotoError(photoMessage);
+        document.getElementById("photo")?.focus();
+        return;
+      }
+    }
     const fullName = capitaliseName(billingName.trim());
     const alternate = nationalNumber(alternatePhone);
     const emailValue = normalizeEmail(email) || undefined;
+    const photoChange = photoFile ? photoFile : photoRemoved ? null : undefined;
     setPending(true);
     setFormError("");
     try {
@@ -219,6 +305,7 @@ export function ProfileForm() {
           idDocuments: chosenIdDocuments(files),
           alternatePhone: `+91${alternate}`,
           email: emailValue,
+          photo: photoFile ?? undefined,
         });
         const saved = await loadOwnCustomer();
         if (saved) setRecord(saved);
@@ -229,20 +316,13 @@ export function ProfileForm() {
           location,
           alternatePhone: `+91${alternate}`,
           email: emailValue,
+          photo: photoChange,
         });
-        setRecord((current) =>
-          current
-            ? {
-                ...current,
-                billingName: fullName,
-                address: address.trim(),
-                location,
-                alternatePhone: alternate,
-                email: emailValue ?? "",
-              }
-            : current,
-        );
+        const saved = await loadOwnCustomer();
+        if (saved) setRecord(saved);
       }
+      setPhotoFile(null);
+      setPhotoRemoved(false);
       setNotice("Saved.");
     } catch (error) {
       if (error instanceof CustomerServiceError && error.customerId && !record) {
@@ -258,7 +338,10 @@ export function ProfileForm() {
           return;
         }
       }
-      if (error instanceof CustomerServiceError && error.field) {
+      if (error instanceof CustomerServiceError && error.field === "photo") {
+        setPhotoError(error.message);
+        document.getElementById("photo")?.focus();
+      } else if (error instanceof CustomerServiceError && error.field) {
         const field = error.field;
         setErrors((current) => ({ ...current, [field]: error.message }));
         document.getElementById(field)?.focus();
@@ -288,6 +371,23 @@ export function ProfileForm() {
   return (
     <form className={styles.form} onSubmit={onSave} noValidate>
       <h2>Your details</h2>
+      <PhotoField
+        preview={photoFile ? photoPreview : photoRemoved ? "" : record?.photo ?? ""}
+        error={photoError}
+        pending={pending}
+        onPick={(file) => {
+          const message = file ? profilePhotoError(file) : null;
+          setPhotoError(message ?? "");
+          if (message) return;
+          setPhotoFile(file);
+          setPhotoRemoved(false);
+        }}
+        onRemove={() => {
+          setPhotoFile(null);
+          setPhotoRemoved(true);
+          setPhotoError("");
+        }}
+      />
       {record ? (
         <dl className={styles.summary}>
           <dt>Customer ID</dt>

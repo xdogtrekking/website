@@ -10,8 +10,14 @@ import styles from "./Header.module.css";
 
 export function Header() {
   const [open, setOpen] = useState(false);
-  const { ready, signedIn, completion } = useAccountStatus();
+  const { ready, signedIn, completion, photo } = useAccountStatus();
   const unfinished = Boolean(ready && signedIn && completion && !completion.complete);
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const showPhoto = Boolean(photo && !photoFailed);
+
+  useEffect(() => {
+    setPhotoFailed(false);
+  }, [photo]);
   const drawerId = useId();
 
   useEffect(() => {
@@ -50,9 +56,13 @@ export function Header() {
               href={signedIn ? "/profile/" : "/login/"}
               className={signedIn ? styles.account : styles.login}
             >
-              <span className={styles.iconWrap}>
-                <Icon name="user" size={18} />
-              </span>
+              {showPhoto ? (
+                <img src={photo ?? ""} alt="" className={styles.accountPhoto} onError={() => setPhotoFailed(true)} />
+              ) : (
+                <span className={styles.iconWrap}>
+                  <Icon name="user" size={18} />
+                </span>
+              )}
               {signedIn ? <span className={styles.sr}>Profile</span> : "Log in"}
               {unfinished ? <span className={styles.dot} aria-hidden /> : null}
               {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
@@ -104,7 +114,11 @@ export function Header() {
               onClick={() => setOpen(false)}
             >
               <span className={styles.iconWrap}>
-                <Icon name="user" size={18} />
+                {showPhoto ? (
+                  <img src={photo ?? ""} alt="" onError={() => setPhotoFailed(true)} />
+                ) : (
+                  <Icon name="user" size={18} />
+                )}
               </span>
               {ready ? signedIn ? "Profile" : "Log in" : <Shimmer className={styles.wordHold} />}
               {unfinished ? <span className={styles.dot} aria-hidden /> : null}

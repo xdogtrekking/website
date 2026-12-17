@@ -15,7 +15,7 @@ import styles from "./CustomerSession.module.css";
  */
 export function CustomerSession({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState("");
-  const [status, setStatus] = useState<AccountStatus>({ signedIn: false, ready: false, completion: null });
+  const [status, setStatus] = useState<AccountStatus>({ signedIn: false, ready: false, completion: null, photo: null });
 
   useEffect(() => {
     const stored = sessionStorage.getItem(SIGN_OUT_REASON_KEY);
@@ -48,10 +48,10 @@ export function CustomerSession({ children }: { children: ReactNode }) {
       hadCustomer = false;
       ending = false;
       if (!user) {
-        setStatus({ signedIn: false, ready: true, completion: null });
+        setStatus({ signedIn: false, ready: true, completion: null, photo: null });
         return;
       }
-      setStatus({ signedIn: true, ready: false, completion: null });
+      setStatus({ signedIn: true, ready: false, completion: null, photo: null });
 
       const customers = query(
         collection(getFirebaseFirestore(), "customers"),
@@ -65,7 +65,8 @@ export function CustomerSession({ children }: { children: ReactNode }) {
         if (!reason) {
           setNotice("");
           const data = snap.empty ? null : (snap.docs[0].data() as Record<string, unknown>);
-          setStatus({ signedIn: true, ready: true, completion: profileCompletion(data) });
+          const photo = typeof data?.photo === "string" && data.photo.startsWith("https://") ? data.photo : null;
+          setStatus({ signedIn: true, ready: true, completion: profileCompletion(data), photo });
           return;
         }
         void endSession(reason);

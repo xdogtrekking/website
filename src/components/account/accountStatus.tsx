@@ -7,9 +7,10 @@ export type AccountStatus = {
   signedIn: boolean;
   ready: boolean;
   completion: ProfileCompletion | null;
+  photo: string | null;
 };
 
-const empty: AccountStatus = { signedIn: false, ready: false, completion: null };
+const empty: AccountStatus = { signedIn: false, ready: false, completion: null, photo: null };
 
 const AccountStatusContext = createContext<AccountStatus>(empty);
 

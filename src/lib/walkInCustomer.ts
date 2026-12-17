@@ -19,12 +19,13 @@ import {
   where,
 } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { deleteObject, getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import {
   idDocumentTypes,
   nationalNumber,
   normalizeEmail,
   optionalEmailError,
+  profilePhotoError,
   type IdDocumentType,
   type LatLng,
 } from "@/lib/newCustomerForm";
@@ -48,10 +49,10 @@ import {
  */
 
 export class CustomerServiceError extends Error {
-  readonly field?: "email" | "alternatePhone";
+  readonly field?: "email" | "alternatePhone" | "photo";
   readonly customerId?: string;
 
-  constructor(message: string, field?: "email" | "alternatePhone", customerId?: string) {
+  constructor(message: string, field?: "email" | "alternatePhone" | "photo", customerId?: string) {
     super(message);
     this.name = "CustomerServiceError";
     this.field = field;
@@ -67,6 +68,7 @@ export type WalkInCustomer = {
   idDocuments: { type: IdDocumentType; file: File }[];
   alternatePhone: string;
   email?: string;
+  photo?: File;
 };
 
 const RECAPTCHA_ELEMENT_ID = "recaptcha-container";
@@ -307,6 +309,38 @@ export async function existingCustomerId(phone: string): Promise<string | null> 
   return customerIdFromSnapshot(first.data().id, first.id);
 }
 
+function photoObjectPath(url: string, customerId: string): string | null {
+  try {
+    const parsed = new URL(url);
+    const marker = "/o/";
+    const at = parsed.pathname.indexOf(marker);
+    if (at < 0) return null;
+    const path = decodeURIComponent(parsed.pathname.slice(at + marker.length));
+    if (!path.startsWith(`customers/${customerId}/photo/`)) return null;
+    return path;
+  } catch {
+    return null;
+  }
+}
+
+async function putProfilePhoto(customerId: string, file: File): Promise<string> {
+  const message = profilePhotoError(file);
+  if (message) throw new CustomerServiceError(message, "photo");
+  const objectRef = ref(getFirebaseStorage(), `customers/${customerId}/photo/${Date.now()}`);
+  await uploadBytes(objectRef, file, { contentType: file.type });
+  return getDownloadURL(objectRef);
+}
+
+async function removeProfilePhoto(url: string, customerId: string): Promise<void> {
+  const path = photoObjectPath(url, customerId);
+  if (!path) return;
+  try {
+    await deleteObject(ref(getFirebaseStorage(), path));
+  } catch {
+    /* The profile field is already updated. */
+  }
+}
+
 export async function createWalkInCustomer(customer: WalkInCustomer): Promise<string> {
   const auth = getFirebaseAuth();
   const user = auth.currentUser;
@@ -331,6 +365,10 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
   const email = customer.email ? normalizeEmail(customer.email) : "";
   if (email && optionalEmailError(email)) {
     throw new CustomerServiceError("Enter a valid email, or leave it blank.", "email");
+  }
+  if (customer.photo) {
+    const photoMessage = profilePhotoError(customer.photo);
+    if (photoMessage) throw new CustomerServiceError(photoMessage, "photo");
   }
   let id = "";
   let emailClaimed = false;
@@ -365,6 +403,8 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       idDocuments.push({ type: item.type, file: await getDownloadURL(objectRef) });
     }
 
+    const photoUrl = customer.photo ? await putProfilePhoto(id, customer.photo) : "";
+
     const payload: Record<string, unknown> = {
       id,
       authUid: user.uid,
@@ -378,6 +418,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
     };
     payload.alternatePhone = customer.alternatePhone;
     if (email) payload.email = email;
+    if (photoUrl) payload.photo = photoUrl;
 
     await setDoc(doc(db, "customers", id), payload);
     return id;
@@ -407,6 +448,7 @@ export type OwnCustomer = {
   location: LatLng | null;
   alternatePhone: string;
   email: string;
+  photo: string;
   idTypes: IdDocumentType[];
 };
 
@@ -456,6 +498,7 @@ export async function loadOwnCustomer(): Promise<OwnCustomer | null> {
       location: asLatLng(data.location),
       alternatePhone: nationalNumber(asString(data.alternatePhone)),
       email: asString(data.email),
+      photo: asString(data.photo),
       idTypes: storedIdTypes(data),
     };
   } catch (error) {
@@ -473,6 +516,8 @@ export type ProfileUpdate = {
   location: LatLng;
   alternatePhone: string;
   email?: string;
+  /** A file replaces the photo. Null clears it. Omit to leave it. */
+  photo?: File | null;
 };
 
 /**
@@ -493,6 +538,10 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
   const email = update.email ? normalizeEmail(update.email) : "";
   if (email && optionalEmailError(email)) {
     throw new CustomerServiceError("Enter a valid email, or leave it blank.", "email");
+  }
+  if (update.photo) {
+    const photoMessage = profilePhotoError(update.photo);
+    if (photoMessage) throw new CustomerServiceError(photoMessage, "photo");
   }
 
   const db = getFirebaseFirestore();
@@ -518,7 +567,17 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
       alternatePhone: update.alternatePhone,
     };
     if (emailChanged) patch.email = email ? email : deleteField();
+    let nextPhoto = "";
+    if (update.photo) {
+      nextPhoto = await putProfilePhoto(current.id, update.photo);
+      patch.photo = nextPhoto;
+    } else if (update.photo === null && current.photo) {
+      patch.photo = deleteField();
+    }
     await updateDoc(doc(db, "customers", current.id), patch);
+    if (current.photo && current.photo !== nextPhoto && (update.photo || update.photo === null)) {
+      await removeProfilePhoto(current.photo, current.id);
+    }
     if (emailChanged && previous) {
       try {
         await deleteDoc(doc(db, "emails", previous));

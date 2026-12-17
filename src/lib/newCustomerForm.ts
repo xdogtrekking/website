@@ -64,6 +64,13 @@ function acceptedIdFile(file: File): boolean {
   return /\.(png|jpe?g|webp|gif|pdf|heic|heif)$/i.test(file.name);
 }
 
+/** Optional profile photo. Images only, same 5 MB cap as an ID file. */
+export function profilePhotoError(file: File): string | null {
+  if (!file.type.startsWith("image/")) return "Upload a photo.";
+  if (file.size > maxIdBytes) return "That photo is larger than 5 MB.";
+  return null;
+}
+
 export function chosenIdDocuments(files: IdFiles): IdUpload[] {
   return idDocumentTypes.flatMap((item) => {
     const file = files[item.value];
