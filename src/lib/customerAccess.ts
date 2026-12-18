@@ -18,6 +18,25 @@ export function sessionEndReason(
   return null;
 }
 
+/**
+ * A save the server has not accepted yet is echoed locally, then removed if
+ * the write is denied. That echo is not a deleted account.
+ * Only a server snapshot counts as having seen the customer.
+ */
+export function watchSignOutReason(
+  hasPendingWrites: boolean,
+  hadCustomer: boolean,
+  empty: boolean,
+  blacklisted: boolean,
+): SignOutReason | null {
+  if (hasPendingWrites) return null;
+  return sessionEndReason(hadCustomer, empty, blacklisted);
+}
+
+export function sawCustomerOnServer(hasPendingWrites: boolean, empty: boolean): boolean {
+  return !hasPendingWrites && !empty;
+}
+
 export function signOutMessage(reason: string): string {
   if (reason === "blacklisted") return "This account cannot be used. Contact the shop.";
   if (reason === "removed") return "This account is no longer available.";

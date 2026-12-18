@@ -5,7 +5,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { collection, limit, onSnapshot, query, where } from "firebase/firestore";
 import { getFirebaseAuth, getFirebaseFirestore } from "@/lib/firebase";
 import { profileCompletion } from "@/lib/profileCompletion";
-import { SIGN_OUT_REASON_KEY, sessionEndReason, signOutMessage } from "@/lib/customerAccess";
+import { SIGN_OUT_REASON_KEY, sawCustomerOnServer, signOutMessage, watchSignOutReason } from "@/lib/customerAccess";
 import { AccountStatusProvider, type AccountStatus } from "./account/accountStatus";
 import styles from "./CustomerSession.module.css";
 
@@ -58,19 +58,26 @@ export function CustomerSession({ children }: { children: ReactNode }) {
         where("authUid", "==", user.uid),
         limit(1),
       );
-      stopDoc = onSnapshot(customers, (snap) => {
-        const row = snap.docs[0]?.data() as { enabled?: unknown } | undefined;
-        const reason = sessionEndReason(hadCustomer, snap.empty, row?.enabled === false);
-        if (!snap.empty) hadCustomer = true;
-        if (!reason) {
-          setNotice("");
-          const data = snap.empty ? null : (snap.docs[0].data() as Record<string, unknown>);
-          const photo = typeof data?.photo === "string" && data.photo.startsWith("https://") ? data.photo : null;
-          setStatus({ signedIn: true, ready: true, completion: profileCompletion(data), photo });
-          return;
-        }
-        void endSession(reason);
-      });
+      stopDoc = onSnapshot(
+        customers,
+        (snap) => {
+          const pending = snap.metadata.hasPendingWrites;
+          const row = snap.docs[0]?.data() as { enabled?: unknown } | undefined;
+          const reason = watchSignOutReason(pending, hadCustomer, snap.empty, row?.enabled === false);
+          if (sawCustomerOnServer(pending, snap.empty)) hadCustomer = true;
+          if (!reason) {
+            setNotice("");
+            const data = snap.empty ? null : (snap.docs[0].data() as Record<string, unknown>);
+            const photo = typeof data?.photo === "string" && data.photo.startsWith("https://") ? data.photo : null;
+            setStatus({ signedIn: true, ready: true, completion: profileCompletion(data), photo });
+            return;
+          }
+          void endSession(reason);
+        },
+        () => {
+          // A rules error on the watch is not a deleted account.
+        },
+      );
     });
 
     return () => {
