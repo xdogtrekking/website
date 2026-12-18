@@ -36,23 +36,57 @@ function writeCss(css, source) {
   console.log(`[fetch-docs-common-css] Wrote ${outPath} from ${source} @ ${DOCS_COMMIT}`);
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Retries transient socket / 5xx failures from the Contents API (CI flakes). */
 async function fetchViaGithubApi(token) {
   const url = `https://api.github.com/repos/xdogtrekking/docs/contents/${REL_PATH}?ref=${DOCS_COMMIT}`;
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github.raw",
-      "User-Agent": "xdogtrekking-website-build",
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
-  });
-  if (!response.ok) {
-    const body = await response.text();
-    fail(
-      `GitHub Contents API ${response.status} for ${REL_PATH}@${DOCS_COMMIT}: ${body.slice(0, 400)}`,
-    );
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github.raw",
+    "User-Agent": "xdogtrekking-website-build",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  const attempts = 4;
+  let lastError = "";
+
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      const response = await fetch(url, { headers });
+      if (response.ok) return response.text();
+      const body = await response.text();
+      lastError = `GitHub Contents API ${response.status}: ${body.slice(0, 400)}`;
+      // Retry rate limits and server errors; fail fast on auth / not-found.
+      if (response.status === 401 || response.status === 403 || response.status === 404) {
+        fail(`${lastError} for ${REL_PATH}@${DOCS_COMMIT}`);
+      }
+      if (attempt < attempts && (response.status === 429 || response.status >= 500)) {
+        const waitMs = 1000 * 2 ** (attempt - 1);
+        console.warn(
+          `[fetch-docs-common-css] ${lastError} — retry ${attempt}/${attempts - 1} in ${waitMs}ms`,
+        );
+        await sleep(waitMs);
+        continue;
+      }
+      fail(`${lastError} for ${REL_PATH}@${DOCS_COMMIT}`);
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (attempt >= attempts) {
+        fail(
+          `GitHub Contents API fetch failed for ${REL_PATH}@${DOCS_COMMIT} after ${attempts} attempts: ${lastError}`,
+        );
+      }
+      const waitMs = 1000 * 2 ** (attempt - 1);
+      console.warn(
+        `[fetch-docs-common-css] ${lastError} — retry ${attempt}/${attempts - 1} in ${waitMs}ms`,
+      );
+      await sleep(waitMs);
+    }
   }
-  return response.text();
+
+  fail(`GitHub Contents API fetch failed for ${REL_PATH}@${DOCS_COMMIT}: ${lastError}`);
 }
 
 function fetchViaLocalGit(repoPath) {
