@@ -94,6 +94,50 @@ export function chosenIdDocuments(files: IdFiles): IdUpload[] {
   });
 }
 
+export type ProfileDraft = {
+  billingName: string;
+  address: string;
+  location: LatLng | null;
+  alternatePhone: string;
+  email: string;
+  photoFile: File | null;
+  files: IdFiles;
+};
+
+export type SavedProfileDraft = {
+  billingName: string;
+  address: string;
+  location: LatLng | null;
+  alternatePhone: string;
+  email: string;
+};
+
+const blankProfile: SavedProfileDraft = {
+  billingName: "",
+  address: "",
+  location: null,
+  alternatePhone: "",
+  email: "",
+};
+
+function samePin(left: LatLng | null, right: LatLng | null): boolean {
+  if (left === right) return true;
+  if (!left || !right) return false;
+  return left.lat === right.lat && left.lng === right.lng;
+}
+
+/** True when the profile form differs from the saved customer, or from a blank form when none is saved. */
+export function profileDraftChanged(draft: ProfileDraft, saved: SavedProfileDraft | null): boolean {
+  const baseline = saved ?? blankProfile;
+  if (draft.billingName !== baseline.billingName) return true;
+  if (draft.address !== baseline.address) return true;
+  if (!samePin(draft.location, baseline.location)) return true;
+  if (draft.alternatePhone !== baseline.alternatePhone) return true;
+  if (draft.email !== baseline.email) return true;
+  if (draft.photoFile) return true;
+  return chosenIdDocuments(draft.files).length > 0;
+}
+
 export function validateDocuments(files: IdFiles): {
   form?: string;
   rows: Partial<Record<IdDocumentType, string>>;

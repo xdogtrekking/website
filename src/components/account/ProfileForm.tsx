@@ -11,6 +11,7 @@ import {
   idDocumentTypes,
   nationalNumber,
   normalizeEmail,
+  profileDraftChanged,
   profilePhotoError,
   sessionNationalPhone,
   validateAdditionalDocuments,
@@ -94,11 +95,6 @@ function ProfileFormHold() {
       <div className={styles.field}>
         <label>Email</label>
         <Shimmer className={styles.fieldHold} />
-      </div>
-      <div className={styles.actions}>
-        <button type="button" className={styles.primary} disabled>
-          <StableLabel labels={submitLabels} label="Save" />
-        </button>
       </div>
     </div>
   );
@@ -264,8 +260,22 @@ export function ProfileForm() {
     router.replace("/login/");
   }
 
+  const changed = profileDraftChanged(
+    { billingName, address, location, alternatePhone, email, photoFile, files },
+    record
+      ? {
+          billingName: record.billingName,
+          address: record.address,
+          location: record.location,
+          alternatePhone: record.alternatePhone,
+          email: record.email,
+        }
+      : null,
+  );
+
   async function onSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!changed || pending) return;
     const next = validateDetails({
       billingName,
       address,
@@ -574,11 +584,13 @@ export function ProfileForm() {
           {formError}
         </p>
       ) : null}
-      <div className={styles.actions}>
-        <button type="submit" className={styles.primary} disabled={pending}>
-          <StableLabel labels={submitLabels} label={pending ? "Saving…" : "Save"} />
-        </button>
-      </div>
+      {changed || pending ? (
+        <div className={styles.actions}>
+          <button type="submit" className={styles.primary} disabled={pending}>
+            <StableLabel labels={submitLabels} label={pending ? "Saving…" : "Save"} />
+          </button>
+        </div>
+      ) : null}
     </form>
   );
 }
