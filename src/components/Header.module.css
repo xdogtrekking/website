@@ -152,8 +152,15 @@
 
 .dot {
   position: absolute;
-  top: 0;
-  right: 0;
+  /*
+   * Incomplete-profile accent inset = shorter side of the container ÷ 8.
+   * Account/menu are 48px circles → 6px. Drawer Profile is a 48px-tall pill →
+   * same short-side inset so a wide pill does not pull the dot far inward.
+   * UNVERIFIED vs Dembrandt (profile dots not in the scrape). Card badges in
+   * DESIGN.md use a fixed 8px offset; these dots follow the container instead.
+   */
+  top: var(--incomplete-dot-inset, calc(var(--space-48) / 8));
+  right: var(--incomplete-dot-inset, calc(var(--space-48) / 8));
   width: var(--space-8);
   height: var(--space-8);
   border-radius: var(--radius-circle);

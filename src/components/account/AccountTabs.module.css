@@ -72,8 +72,14 @@
 
 .dot {
   position: absolute;
-  top: 0;
-  right: 0;
+  /*
+   * Same incomplete-profile inset as the header: shorter side ÷ 8.
+   * Profile tab min-height is 48px (--space-48) and wider than tall, so both
+   * axes use that short side (6px) and the dot stays near the corner.
+   * UNVERIFIED vs Dembrandt — profile incompleteness dots are not in the scrape.
+   */
+  top: var(--incomplete-dot-inset, calc(var(--space-48) / 8));
+  right: var(--incomplete-dot-inset, calc(var(--space-48) / 8));
   width: var(--space-8);
   height: var(--space-8);
   border-radius: var(--radius-circle);
