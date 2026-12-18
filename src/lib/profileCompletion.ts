@@ -1,6 +1,4 @@
-import { idDocumentTypes, nationalNumber } from "@/lib/newCustomerForm";
-
-const idTypes = new Set<string>(idDocumentTypes.map((item) => item.value));
+import { listedIdType, nationalNumber } from "@/lib/newCustomerForm";
 
 export type ProfileCompletion = {
   done: number;
@@ -22,11 +20,7 @@ function hasPin(value: unknown): boolean {
 
 function hasId(data: Record<string, unknown>): boolean {
   const raw = Array.isArray(data.idDocuments) ? data.idDocuments : data.idDocument ? [data.idDocument] : [];
-  return raw.some((item) => {
-    if (!item || typeof item !== "object" || !("type" in item)) return false;
-    const type = (item as { type: unknown }).type;
-    return typeof type === "string" && idTypes.has(type);
-  });
+  return raw.some((item) => listedIdType(item) !== null);
 }
 
 const steps: { label: string; met: (data: Record<string, unknown>) => boolean }[] = [

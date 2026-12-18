@@ -133,7 +133,11 @@ function ProfileStoredIds({
     <fieldset className={styles.docs} data-invalid={formError ? "true" : "false"}>
       <legend>ID documents</legend>
       <p className={styles.hint}>
-        {stored.length ? (missing.length ? "Already on file. You can add another." : "Already on file.") : "Add an ID if you have one."}
+        {stored.length
+          ? missing.length
+            ? "Already on file. You can add another."
+            : "Already on file."
+          : "Upload at least one. You can upload all of them."}
       </p>
       {stored.length ? (
         <div className={styles.docRow}>
@@ -270,7 +274,10 @@ export function ProfileForm() {
       email,
       primaryPhone: phone,
     });
-    const documents = record ? validateAdditionalDocuments(files, record.idTypes) : validateDocuments(files);
+    const documents =
+      record && record.idTypes.length > 0
+        ? validateAdditionalDocuments(files, record.idTypes)
+        : validateDocuments(files);
     setErrors(next);
     setDocErrors(documents.rows);
     setDocFormError(documents.form ?? "");

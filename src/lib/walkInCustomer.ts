@@ -23,6 +23,7 @@ import { httpsCallable } from "firebase/functions";
 import { deleteObject, getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import {
   idDocumentTypes,
+  listedIdType,
   nationalNumber,
   normalizeEmail,
   optionalEmailError,
@@ -501,12 +502,9 @@ function storedIdTypes(data: Record<string, unknown>): IdDocumentType[] {
   const raw = Array.isArray(data.idDocuments) ? data.idDocuments : data.idDocument ? [data.idDocument] : [];
   const types: IdDocumentType[] = [];
   for (const item of raw) {
-    if (!item || typeof item !== "object" || !("type" in item)) continue;
-    const type = (item as { type: unknown }).type;
-    if (typeof type !== "string") continue;
-    if (!idDocumentTypes.some((entry) => entry.value === type)) continue;
-    if (types.includes(type as IdDocumentType)) continue;
-    types.push(type as IdDocumentType);
+    const type = listedIdType(item);
+    if (!type || types.includes(type)) continue;
+    types.push(type);
   }
   return types;
 }

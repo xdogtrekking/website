@@ -7,6 +7,21 @@ export const idDocumentTypes = [
 
 export type IdDocumentType = (typeof idDocumentTypes)[number]["value"];
 
+/** Aadhaar, DL, voter ID, or college ID. PAN is not a current type. */
+export function isListedIdType(type: string): type is IdDocumentType {
+  return idDocumentTypes.some((item) => item.value === type);
+}
+
+/** A current ID type with a stored file. PAN and an empty file do not count. */
+export function listedIdType(item: unknown): IdDocumentType | null {
+  if (!item || typeof item !== "object" || !("type" in item) || !("file" in item)) return null;
+  const type = (item as { type: unknown }).type;
+  const file = (item as { file: unknown }).file;
+  if (typeof type !== "string" || !isListedIdType(type)) return null;
+  if (typeof file !== "string" || !file.trim()) return null;
+  return type;
+}
+
 export const maxIdBytes = 5 * 1024 * 1024;
 export const otpLength = 6;
 
