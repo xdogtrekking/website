@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { useAccountStatus } from "./account/accountStatus";
+import { useCart } from "./CartProvider";
 import { Icon } from "./Icon";
 import { Shimmer } from "./Shimmer";
 import styles from "./Header.module.css";
@@ -11,6 +12,8 @@ import styles from "./Header.module.css";
 export function Header() {
   const [open, setOpen] = useState(false);
   const { ready, signedIn, completion, photo } = useAccountStatus();
+  const cart = useCart();
+  const cartLabel = `Cart, ${cart.count} ${cart.count === 1 ? "item" : "items"}`;
   const unfinished = Boolean(ready && signedIn && completion && !completion.complete);
   const [photoFailed, setPhotoFailed] = useState(false);
   const showPhoto = Boolean(photo && !photoFailed);
@@ -51,6 +54,10 @@ export function Header() {
           ))}
         </nav>
         <div className={styles.actions}>
+          <Link href="/cart/" className={styles.cart} aria-label={cartLabel}>
+            Cart
+            <span className={styles.cartCount}>{cart.ready ? cart.count : 0}</span>
+          </Link>
           {ready ? (
             <Link
               href={signedIn ? "/profile/" : "/login/"}
@@ -107,6 +114,10 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
+              <Link href="/cart/" onClick={() => setOpen(false)} aria-label={cartLabel}>
+                Cart
+                <span className={styles.cartCount}>{cart.ready ? cart.count : 0}</span>
+              </Link>
             </nav>
             <Link
               href={signedIn ? "/profile/" : "/login/"}

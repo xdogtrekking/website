@@ -1,0 +1,109 @@
+.range {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.legend {
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: var(--space-8);
+}
+
+.monthBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
+.month {
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.shift {
+  min-height: var(--space-48);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-ink-primary);
+  background: var(--bg-card);
+  color: var(--text-dark);
+  font: inherit;
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shift:hover:not(:disabled) {
+  background: var(--color-bg-subtle);
+}
+
+.shift:disabled {
+  background: var(--color-border-default);
+  color: var(--color-ink-secondary);
+  border-color: var(--color-border-default);
+  cursor: not-allowed;
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekdays {
+  margin-bottom: var(--space-8);
+  color: var(--text-gray);
+  font-size: var(--font-size-12);
+  text-align: center;
+}
+
+.day {
+  width: var(--space-48);
+  height: var(--space-48);
+  justify-self: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-primary);
+  font: inherit;
+  font-size: var(--font-size-14);
+  cursor: pointer;
+  border-radius: var(--radius-circle);
+}
+
+.day[data-between="true"] {
+  background: var(--color-brand-soft);
+  color: var(--color-ink-primary);
+  border-radius: var(--radius-circle);
+}
+
+.day[data-edge="true"] {
+  background: var(--color-brand-primary);
+  color: var(--text-on-accent);
+  border-radius: var(--radius-circle);
+}
+
+.day:disabled {
+  color: var(--color-ink-secondary);
+  text-decoration: line-through;
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.day:focus-visible,
+.shift:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.summary {
+  margin-top: var(--space-8);
+  color: var(--text-gray);
+  font-size: var(--font-size-14);
+}

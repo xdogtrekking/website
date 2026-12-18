@@ -19,6 +19,8 @@ export type Product = {
   available: boolean;
   featured?: boolean;
   label?: string;
+  /** Sample sizes so a rental line can record a choice. The catalogue import replaces them. */
+  sizes?: string[];
 };
 
 export const categories: Category[] = [
@@ -29,6 +31,11 @@ export const categories: Category[] = [
   { id: "jackets", slug: "jackets", name: "Jackets", blurb: "Shells and insulation" },
   { id: "poles", slug: "trek-poles", name: "Trek poles", blurb: "Support on steep ground" },
 ];
+
+/** Sample size lists. Real sizes arrive with the catalogue import. */
+const apparelSizes = ["S", "M", "L"];
+const bootSizes = ["UK 7", "UK 8", "UK 9", "UK 10", "UK 11"];
+const oneSize = ["One size"];
 
 export const destinations = [
   "Kedarnath",
@@ -51,6 +58,7 @@ export const products: Product[] = [
     available: true,
     featured: true,
     label: "Popular",
+    sizes: apparelSizes,
   },
   {
     id: "tent-2",
@@ -64,6 +72,7 @@ export const products: Product[] = [
     available: true,
     featured: true,
     label: "New",
+    sizes: oneSize,
   },
   {
     id: "bag-10",
@@ -76,6 +85,7 @@ export const products: Product[] = [
     destinations: ["Roopkund"],
     available: true,
     featured: true,
+    sizes: oneSize,
   },
   {
     id: "boots",
@@ -88,6 +98,7 @@ export const products: Product[] = [
     destinations: ["Valley of Flowers", "Kedarnath"],
     available: true,
     featured: true,
+    sizes: bootSizes,
   },
   {
     id: "shell",
@@ -99,6 +110,7 @@ export const products: Product[] = [
     keywords: ["jacket", "rain", "shell"],
     destinations: ["Hampta Pass", "Triund"],
     available: true,
+    sizes: apparelSizes,
   },
   {
     id: "poles",
@@ -109,6 +121,18 @@ export const products: Product[] = [
     priceBand: "From ₹40 / day",
     keywords: ["poles", "sticks"],
     destinations: ["Kedarnath", "Triund"],
+    available: true,
+    sizes: oneSize,
+  },
+  {
+    id: "dry-bag",
+    slug: "tripole-dry-bag",
+    name: "Tripole dry bag",
+    categoryId: "backpacks",
+    mode: "buy",
+    priceBand: "₹450",
+    keywords: ["dry bag", "tripole", "retail"],
+    destinations: [],
     available: true,
   },
 ];
@@ -127,6 +151,10 @@ export function productsForCategory(slug: string) {
 
 export function productBySlug(slug: string) {
   return products.find((item) => item.slug === slug);
+}
+
+export function productById(id: string) {
+  return products.find((item) => item.id === id);
 }
 
 export const categoryParams = [

@@ -1,0 +1,93 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.mode {
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.note {
+  color: var(--text-gray);
+  font-size: var(--font-size-14);
+}
+
+.note a {
+  color: var(--color-brand-primary);
+  font-weight: 600;
+}
+
+.error {
+  color: var(--text-dark);
+  font-size: var(--font-size-14);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.field input,
+.field select {
+  min-height: var(--space-48);
+  padding: 12px var(--space-16);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  font: inherit;
+  font-size: var(--font-size-16);
+  font-weight: 500;
+  color: var(--text-dark);
+}
+
+.field input:hover,
+.field select:hover {
+  border-color: var(--border-hover);
+}
+
+.field input:focus-visible,
+.field select:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.primary,
+.outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-48);
+  padding: 0 var(--space-24);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--color-brand-primary);
+  color: var(--text-on-accent);
+}
+
+.primary:hover {
+  background: var(--color-brand-hover);
+}
+
+.outline {
+  border: 1px solid var(--color-ink-primary);
+  background: var(--bg-card);
+  color: var(--text-dark);
+}
+
+.outline:hover {
+  background: var(--color-bg-subtle);
+}

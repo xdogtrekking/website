@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddToCart } from "@/components/AddToCart";
 import { GearPhoto } from "@/components/GearPhoto";
 import { categories, productBySlug, products } from "@/config/catalog";
 import styles from "../../listing.module.css";
@@ -31,9 +31,7 @@ export default async function ProductPage({ params }: Props) {
           <p className={`${styles.lead} ${styles.category}`}>{category?.name}</p>
           <h1 className={styles.title}>{product.name}</h1>
           <p className={styles.lead}>{product.priceBand}</p>
-          <Link href="/search/" className={styles.primary}>
-            Check dates
-          </Link>
+          <AddToCart product={product} />
         </div>
       </div>
     </div>

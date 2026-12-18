@@ -1,0 +1,124 @@
+.page {
+  padding-block: var(--space-32) var(--space-16);
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: var(--space-8);
+}
+
+@media (min-width: 744px) {
+  .title {
+    font-size: 28px;
+  }
+}
+
+.lead {
+  color: var(--text-gray);
+  font-size: var(--font-size-14);
+  margin-bottom: var(--space-24);
+}
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.name {
+  font-size: var(--font-size-16);
+  font-weight: 600;
+  margin-bottom: var(--space-8);
+}
+
+.name a {
+  color: var(--text-dark);
+}
+
+.meta {
+  color: var(--text-gray);
+  font-size: var(--font-size-14);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-8);
+}
+
+.qty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.qty input {
+  width: 6rem;
+  min-height: var(--space-48);
+  padding: 12px var(--space-16);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  font: inherit;
+  font-size: var(--font-size-16);
+  font-weight: 500;
+  color: var(--text-dark);
+}
+
+.qty input:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.primary,
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-48);
+  padding: 0 var(--space-24);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.primary {
+  border: 0;
+  background: var(--color-brand-primary);
+  color: var(--text-on-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+.primary:hover {
+  background: var(--color-brand-hover);
+}
+
+.remove {
+  border: 1px solid var(--color-ink-primary);
+  background: var(--bg-card);
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+.remove:hover {
+  background: var(--color-bg-subtle);
+}
