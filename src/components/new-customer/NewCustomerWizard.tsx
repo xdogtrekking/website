@@ -7,12 +7,14 @@ import {
   chosenIdDocuments,
   detailFocusId,
   displayPhone,
+  endDateTimeFromStart,
   firstDetailError,
   idDocumentTypes,
   nationalNumber,
   normalizeEmail,
   otpError,
   otpLength,
+  parseTotalDays,
   phoneError,
   sessionNationalPhone,
   validateDetails,
@@ -61,15 +63,24 @@ export function PhoneFormHold() {
 }
 const submitLabels = ["Submit", "Saving…"] as const;
 
-/** Temporary. Same shop message for a new signup and for a phone that already has a record. */
-function orderMessageUrl(fields: {
+type OrderMessageBase = {
   customerId: string;
   fullName: string;
   contactNational: string;
   alternateNational: string;
   address: string;
   location: LatLng | null;
-}): string {
+};
+
+type EnquiryFields = {
+  orderDetails: string;
+  totalDays: string;
+  startDateTime: string;
+  endDateTime: string;
+};
+
+/** Temporary. Same shop message for a new signup and for a phone that already has a record. */
+function orderMessageUrl(fields: OrderMessageBase & EnquiryFields): string {
   return walkInWhatsAppUrl(
     siteConfig.contact.whatsappE164,
     walkInWhatsAppText({
@@ -79,20 +90,31 @@ function orderMessageUrl(fields: {
       alternate: displayPhone(fields.alternateNational),
       address: fields.address,
       location: fields.location,
+      orderDetails: fields.orderDetails,
+      totalDays: fields.totalDays,
+      startDateTime: fields.startDateTime,
+      endDateTime: fields.endDateTime,
     }),
   );
 }
 
-function orderMessageFromSaved(national: string, saved: OwnCustomer): string {
-  return orderMessageUrl({
+function messageBaseFromSaved(national: string, saved: OwnCustomer): OrderMessageBase {
+  return {
     customerId: saved.id,
     fullName: saved.billingName,
     contactNational: national,
     alternateNational: saved.alternatePhone,
     address: saved.address,
     location: saved.location,
-  });
+  };
 }
+
+const emptyEnquiry: EnquiryFields = {
+  orderDetails: "",
+  totalDays: "",
+  startDateTime: "",
+  endDateTime: "",
+};
 
 export function StableLabel({ label, labels }: { label: string; labels: readonly string[] }) {
   return (
@@ -122,7 +144,10 @@ export function NewCustomerWizard() {
   const [uploadedDocs, setUploadedDocs] = useState<string[]>([]);
   const [alternatePhone, setAlternatePhone] = useState("");
   const [email, setEmail] = useState("");
-  const [whatsappUrl, setWhatsappUrl] = useState("");
+  const [messageBase, setMessageBase] = useState<OrderMessageBase | null>(null);
+  const [orderDetails, setOrderDetails] = useState("");
+  const [totalDays, setTotalDays] = useState("");
+  const [startDateTime, setStartDateTime] = useState("");
   const [errors, setErrors] = useState<DetailErrors & { phone?: string; otp?: string }>({});
   const [formError, setFormError] = useState("");
   const [pending, setPending] = useState(false);
@@ -133,6 +158,23 @@ export function NewCustomerWizard() {
   const stepRef = useRef<Step>("phone");
   const signedOut = useRef(false);
 
+  const endDateTime = endDateTimeFromStart(startDateTime, parseTotalDays(totalDays));
+  const whatsappUrl = messageBase
+    ? orderMessageUrl({
+        ...messageBase,
+        orderDetails,
+        totalDays,
+        startDateTime,
+        endDateTime,
+      })
+    : "";
+
+  function resetEnquiry() {
+    setOrderDetails(emptyEnquiry.orderDetails);
+    setTotalDays(emptyEnquiry.totalDays);
+    setStartDateTime(emptyEnquiry.startDateTime);
+  }
+
   useEffect(() => {
     const onSignedOut = (event: Event) => {
       const message = event instanceof CustomEvent && typeof event.detail === "string" ? event.detail : "";
@@ -140,7 +182,8 @@ export function NewCustomerWizard() {
       setPending(false);
       setCustomerId("");
       setExistingCustomer(false);
-      setWhatsappUrl("");
+      setMessageBase(null);
+      resetEnquiry();
       setFormError(message || "This account is blacklisted.");
       setStep("phone");
     };
@@ -177,11 +220,13 @@ export function NewCustomerWizard() {
           if (saved) {
             setCustomerId(saved.id);
             setExistingCustomer(true);
-            setWhatsappUrl(orderMessageFromSaved(national, saved));
+            setMessageBase(messageBaseFromSaved(national, saved));
+            resetEnquiry();
             setStep("done");
           } else {
             setExistingCustomer(false);
-            setWhatsappUrl("");
+            setMessageBase(null);
+            resetEnquiry();
             setStep("details");
           }
         } catch (error) {
@@ -241,11 +286,13 @@ export function NewCustomerWizard() {
       if (saved) {
         setCustomerId(saved.id);
         setExistingCustomer(true);
-        setWhatsappUrl(orderMessageFromSaved(phone, saved));
+        setMessageBase(messageBaseFromSaved(phone, saved));
+        resetEnquiry();
         setStep("done");
       } else {
         setExistingCustomer(false);
-        setWhatsappUrl("");
+        setMessageBase(null);
+        resetEnquiry();
         setStep("details");
       }
     } catch (error) {
@@ -285,7 +332,6 @@ export function NewCustomerWizard() {
     const fullName = capitaliseName(billingName.trim());
     const idDocuments = chosenIdDocuments(files);
     const alternate = nationalNumber(alternatePhone);
-    const popup = window.open("about:blank", "_blank");
     setPending(true);
     setFormError("");
     try {
@@ -301,7 +347,10 @@ export function NewCustomerWizard() {
       setUploadedDocs(
         idDocuments.map((item) => idDocumentTypes.find((type) => type.value === item.type)?.label ?? item.type),
       );
-      const url = orderMessageUrl({
+      setCustomerId(id);
+      setExistingCustomer(false);
+      setCopyNote("");
+      setMessageBase({
         customerId: id,
         fullName,
         contactNational: phone,
@@ -309,28 +358,21 @@ export function NewCustomerWizard() {
         address: address.trim(),
         location,
       });
-      setCustomerId(id);
-      setExistingCustomer(false);
-      setCopyNote("");
-      setWhatsappUrl(url);
-      if (popup && !popup.closed) popup.location.replace(url);
-      else popup?.close();
+      resetEnquiry();
       setStep("done");
     } catch (error) {
-      popup?.close();
       if (error instanceof CustomerServiceError && error.customerId) {
         setCustomerId(error.customerId);
         setExistingCustomer(true);
-        setWhatsappUrl(
-          orderMessageUrl({
-            customerId: error.customerId,
-            fullName,
-            contactNational: phone,
-            alternateNational: alternate,
-            address: address.trim(),
-            location,
-          }),
-        );
+        setMessageBase({
+          customerId: error.customerId,
+          fullName,
+          contactNational: phone,
+          alternateNational: alternate,
+          address: address.trim(),
+          location,
+        });
+        resetEnquiry();
         setCopyNote("");
         setFormError("");
         setStep("done");
@@ -387,13 +429,71 @@ export function NewCustomerWizard() {
         {existingCustomer ? null : (
           <p className={styles.hint}>This full name is used on every invoice. You can change it from your profile.</p>
         )}
-        {whatsappUrl ? (
-          <>
-            <a className={styles.primary} href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-              Open WhatsApp
-            </a>
-            <p className={styles.hint}>WhatsApp opens with this order. Press send there to reach the shop.</p>
-          </>
+        {messageBase ? (
+          <section className={styles.enquiry} aria-labelledby="enquiry-heading">
+            <h2 id="enquiry-heading">Send enquiry</h2>
+            <p className={styles.hint}>Temporary. Fill the order, then open WhatsApp to send it to the shop.</p>
+            <div className={styles.field}>
+              <label htmlFor="orderDetails">Order details</label>
+              <textarea
+                id="orderDetails"
+                name="orderDetails"
+                rows={4}
+                value={orderDetails}
+                placeholder={"- product 1\n- product 2"}
+                onChange={(event) => setOrderDetails(event.target.value)}
+              />
+              <p id="orderDetails-hint" className={styles.hint}>
+                List each product on its own line.
+              </p>
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="totalDays">Total days</label>
+              <input
+                id="totalDays"
+                name="totalDays"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                value={totalDays}
+                onChange={(event) => setTotalDays(event.target.value.replace(/[^\d]/g, ""))}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="startDateTime">Start date &amp; time</label>
+              <input
+                id="startDateTime"
+                name="startDateTime"
+                type="datetime-local"
+                value={startDateTime}
+                onChange={(event) => setStartDateTime(event.target.value)}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="endDateTime">End date &amp; time</label>
+              <input
+                id="endDateTime"
+                name="endDateTime"
+                type="datetime-local"
+                value={endDateTime}
+                readOnly
+                aria-readonly="true"
+                aria-describedby="endDateTime-hint"
+              />
+              <p id="endDateTime-hint" className={styles.hint}>
+                Calculated from start and total days.
+              </p>
+            </div>
+            {whatsappUrl ? (
+              <>
+                <a className={styles.primary} href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  Open WhatsApp
+                </a>
+                <p className={styles.hint}>WhatsApp opens with this order. Press send there to reach the shop.</p>
+              </>
+            ) : null}
+          </section>
         ) : null}
       </div>
     );

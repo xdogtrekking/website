@@ -133,7 +133,49 @@ export function validateDetails(values: DetailValues): DetailErrors {
   return errors;
 }
 
-/** Temporary shop message. Not stored. Product lines are placeholders the customer replaces in WhatsApp. Start and return stay blank. A single * is WhatsApp bold. */
+/** Positive whole days for the temporary enquiry form. Empty or invalid → null. */
+export function parseTotalDays(value: string): number | null {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const days = Number(trimmed);
+  return days >= 1 ? days : null;
+}
+
+/** `datetime-local` value from a Date in the browser's local zone. */
+export function toDatetimeLocalValue(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/**
+ * End = start + totalDays × 24h (same clock time). Empty when start or days are missing.
+ * Temporary enquiry helper — not stored.
+ */
+export function endDateTimeFromStart(startLocal: string, totalDays: number | null): string {
+  if (!startLocal || totalDays == null) return "";
+  const start = new Date(startLocal);
+  if (Number.isNaN(start.getTime())) return "";
+  return toDatetimeLocalValue(new Date(start.getTime() + totalDays * 24 * 60 * 60 * 1000));
+}
+
+/** Readable local stamp for the WhatsApp enquiry message. */
+export function formatEnquiryDateTime(localValue: string): string {
+  if (!localValue) return "";
+  const date = new Date(localValue);
+  if (Number.isNaN(date.getTime())) return localValue;
+  return date.toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+const orderDetailsPlaceholder = ["- product 1", "- product 2", "- ..."].join("\n");
+
+/** Temporary shop message. Not stored. Enquiry fields fill order lines and dates when set. A single * is WhatsApp bold. */
 export function walkInWhatsAppText(input: {
   customerId: string;
   fullName: string;
@@ -141,10 +183,18 @@ export function walkInWhatsAppText(input: {
   alternate: string;
   address: string;
   location: LatLng | null;
+  orderDetails?: string;
+  totalDays?: string;
+  startDateTime?: string;
+  endDateTime?: string;
 }): string {
   const maps = input.location
     ? `https://www.google.com/maps/search/?api=1&query=${input.location.lat},${input.location.lng}`
     : "";
+  const orderBlock = input.orderDetails?.trim() || orderDetailsPlaceholder;
+  const days = input.totalDays?.trim() ?? "";
+  const start = formatEnquiryDateTime(input.startDateTime ?? "");
+  const end = formatEnquiryDateTime(input.endDateTime ?? "");
   return [
     "*Customer Details*",
     `Customer ID: ${input.customerId}`,
@@ -155,12 +205,11 @@ export function walkInWhatsAppText(input: {
     `Maps Link: ${maps}`,
     "",
     "*Order Details*",
-    "- product 1",
-    "- product 2",
-    "- ...",
+    orderBlock,
     "",
-    "*Start Date & time:*",
-    "*Return Date & time:*",
+    `*Total Days:* ${days}`,
+    `*Start Date & time:* ${start}`,
+    `*End Date & time:* ${end}`,
     "",
     "Once submitted, we will prepare invoice and send to you.",
     "thanks!",

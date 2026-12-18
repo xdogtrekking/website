@@ -696,6 +696,26 @@ button.docHead {
   gap: 12px;
 }
 
+/* Temporary Send enquiry block on the confirmation screen */
+.enquiry {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.enquiry h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.enquiry input[readonly] {
+  background: var(--bg-main);
+  color: var(--text-dark);
+  cursor: default;
+}
+
 .sr {
   position: absolute;
   width: 1px;
