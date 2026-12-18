@@ -4,7 +4,7 @@ const shopPhoneDigits = "919945555897";
 export const siteConfig = {
   brand: {
     name: "XDog Trekking",
-    shortName: "XD Outdoor Gears",
+    shortName: "Outdoor Gear",
     tagline: "Gear for the trail, ready when you are",
   },
   contact: {
