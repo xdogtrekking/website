@@ -9,3 +9,6 @@ npm-debug.log*
 
 # Generated from xdogtrekking/docs design/common.css (pinned commit) — not a SoT
 /src/styles/xdog-common.css
+
+# Copied from pdfjs-dist by scripts/copy-pdfjs.mjs
+/public/pdfjs/

@@ -29,6 +29,7 @@ import {
   type IdDocumentType,
   type LatLng,
 } from "@/lib/newCustomerForm";
+import { idDocumentErrorMessage, prepareIdDocument } from "@/lib/idDocumentImage";
 import {
   getFirebaseAuth,
   getFirebaseFirestore,
@@ -43,9 +44,9 @@ import {
  * phone-login uid. reserveCustomerId issues the id (8 letters or digits) and
  * puts customerId, phone, and the optional email on the auth token before the
  * upload. Rules allow any length of that
- * alphabet. Ids already issued stay valid. ID files stay at
- * `customers/{id}/id-document/{type}/…`, using that same customer id. One file
- * per type, from one document up to all four.
+ * alphabet. Ids already issued stay valid. Each ID file is stored as
+ * `customers/{id}/id-document/{type}/{type}.jpg`: one JPEG, 1028 px wide.
+ * A PDF keeps its first two pages, stacked. One file per type, up to all four.
  */
 
 export class CustomerServiceError extends Error {
@@ -377,6 +378,21 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
     if (already) {
       throw new CustomerServiceError("This mobile number is already a customer.", undefined, already);
     }
+
+    const seen = new Set<IdDocumentType>();
+    const preparedDocuments: { type: IdDocumentType; file: File }[] = [];
+    for (const item of customer.idDocuments) {
+      if (seen.has(item.type) || preparedDocuments.length >= 4) {
+        throw new CustomerServiceError("Upload each ID type once, up to all four.");
+      }
+      seen.add(item.type);
+      try {
+        preparedDocuments.push({ type: item.type, file: await prepareIdDocument(item.file, item.type) });
+      } catch (error) {
+        throw new CustomerServiceError(idDocumentErrorMessage(error));
+      }
+    }
+
     const reserved = await reserveCustomerId(user, customer.phone, email);
     if (reserved.existing) {
       throw new CustomerServiceError("This mobile number is already a customer.", undefined, reserved.customerId);
@@ -387,18 +403,10 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       emailClaimed = true;
     }
 
-    const seen = new Set<IdDocumentType>();
     const idDocuments: { type: IdDocumentType; file: string }[] = [];
-    for (const item of customer.idDocuments) {
-      if (seen.has(item.type) || idDocuments.length >= 4) {
-        throw new CustomerServiceError("Upload each ID type once, up to all four.");
-      }
-      seen.add(item.type);
-      const safeName = item.file.name.replace(/[^\w.\-]+/g, "_") || "id-document";
-      const objectRef = ref(storage, `customers/${id}/id-document/${item.type}/${safeName}`);
-      await uploadBytes(objectRef, item.file, {
-        contentType: item.file.type || undefined,
-      });
+    for (const item of preparedDocuments) {
+      const objectRef = ref(storage, `customers/${id}/id-document/${item.type}/${item.type}.jpg`);
+      await uploadBytes(objectRef, item.file, { contentType: "image/jpeg" });
       idDocuments.push({ type: item.type, file: await getDownloadURL(objectRef) });
     }
 

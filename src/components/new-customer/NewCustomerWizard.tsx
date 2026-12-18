@@ -41,6 +41,7 @@ import { LocationField } from "./LocationField";
 import { PhotoCropField } from "@/components/PhotoCropField";
 import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
+import { idDocumentErrorMessage, prepareIdDocument } from "@/lib/idDocumentImage";
 import styles from "./NewCustomerWizard.module.css";
 
 type Step = "phone" | "otp" | "details" | "done";
@@ -873,9 +874,36 @@ export function DocumentChoice({
   onFile: (file: File | null) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const request = useRef(0);
   const previewUrl = useObjectUrl(file);
   const [large, setLarge] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [readError, setReadError] = useState("");
+  const shownError = readError || error;
   const isPdf = Boolean(file && (file.type === "application/pdf" || /\.pdf$/i.test(file.name)));
+
+  async function pick(next: File | null) {
+    if (!next) {
+      request.current += 1;
+      setPreparing(false);
+      setReadError("");
+      onFile(null);
+      return;
+    }
+    const ticket = ++request.current;
+    setPreparing(true);
+    setReadError("");
+    try {
+      const jpeg = await prepareIdDocument(next, type);
+      if (ticket !== request.current) return;
+      onFile(jpeg);
+    } catch (caught) {
+      if (ticket !== request.current) return;
+      setReadError(idDocumentErrorMessage(caught));
+    } finally {
+      if (ticket === request.current) setPreparing(false);
+    }
+  }
   const heading = (
     <>
       <span className={styles.docIcon} aria-hidden>
@@ -889,7 +917,8 @@ export function DocumentChoice({
     <div
       className={styles.docBox}
       data-selected={file ? "true" : "false"}
-      data-invalid={error ? "true" : "false"}
+      data-invalid={shownError ? "true" : "false"}
+      aria-busy={preparing || undefined}
     >
       {file ? (
         <div className={styles.docHead}>{heading}</div>
@@ -907,11 +936,22 @@ export function DocumentChoice({
         type="file"
         tabIndex={-1}
         accept="image/*,.pdf"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `id-${type}-error` : undefined}
-        onChange={(event) => onFile(event.target.files?.[0] ?? null)}
+        aria-invalid={shownError ? true : undefined}
+        aria-describedby={shownError ? `id-${type}-error` : undefined}
+        disabled={preparing}
+        onChange={(event) => {
+          void pick(event.target.files?.[0] ?? null);
+          event.currentTarget.value = "";
+        }}
       />
-      {file ? (
+      {preparing ? (
+        <div className={styles.docBody}>
+          <div className={styles.previewWrap}>
+            <Shimmer className={styles.previewHold} />
+          </div>
+          <p className={styles.sr}>Preparing the document.</p>
+        </div>
+      ) : file ? (
         <div className={styles.docBody}>
           <div className={styles.previewWrap}>
             {previewUrl ? (
@@ -928,7 +968,7 @@ export function DocumentChoice({
             <button type="button" className={styles.replace} onClick={() => inputRef.current?.click()}>
               Replace
             </button>
-            <button type="button" className={styles.quiet} onClick={() => onFile(null)}>
+            <button type="button" className={styles.quiet} onClick={() => void pick(null)}>
               Remove
             </button>
           </div>
@@ -944,9 +984,9 @@ export function DocumentChoice({
           </button>
         </div>
       ) : null}
-      {error ? (
+      {shownError ? (
         <p id={`id-${type}-error`} className={styles.error}>
-          {error}
+          {shownError}
         </p>
       ) : null}
     </div>

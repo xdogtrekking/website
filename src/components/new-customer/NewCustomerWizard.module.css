@@ -466,6 +466,11 @@ button.docHead {
   overflow-wrap: anywhere;
 }
 
+.previewHold {
+  height: 100%;
+  border-radius: var(--radius-md);
+}
+
 .previewWrap {
   position: relative;
   width: 100%;

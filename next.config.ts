@@ -3,8 +3,12 @@ import type { NextConfig } from "next";
 /** Project Pages site: https://xdogtrekking.github.io/website/ */
 const repoName = "website";
 const useBasePath = process.env.GITHUB_PAGES === "true";
+const basePath = useBasePath ? `/${repoName}` : "";
 
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_BASE_PATH: basePath,
+  },
   output: "export",
   trailingSlash: true,
   agentRules: false,
@@ -16,8 +20,8 @@ const nextConfig: NextConfig = {
   },
   ...(useBasePath
     ? {
-        basePath: `/${repoName}`,
-        assetPrefix: `/${repoName}/`,
+        basePath,
+        assetPrefix: `${basePath}/`,
       }
     : {}),
 };
