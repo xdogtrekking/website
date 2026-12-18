@@ -1,6 +1,6 @@
 export const idDocumentTypes = [
   { value: "aadhaar", label: "Aadhaar" },
-  { value: "pan", label: "PAN" },
+  { value: "dl", label: "DL" },
   { value: "voter_id", label: "Voter ID" },
   { value: "college_id", label: "College ID" },
 ] as const;

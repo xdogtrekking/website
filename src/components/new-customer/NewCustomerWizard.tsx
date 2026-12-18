@@ -850,10 +850,10 @@ async function copyCustomerId(id: string, setNote: (note: string) => void): Prom
 
 const documentIcons = {
   aadhaar: "aadhaar",
-  pan: "pan",
+  dl: "dl",
   voter_id: "voter-id",
   college_id: "college-id",
-} as const satisfies Record<IdDocumentType, "aadhaar" | "pan" | "voter-id" | "college-id">;
+} as const satisfies Record<IdDocumentType, "aadhaar" | "dl" | "voter-id" | "college-id">;
 
 export function DocumentChoice({
   type,
