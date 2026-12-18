@@ -20,11 +20,12 @@
 
 .tabs {
   display: flex;
-  flex-direction: column;
-  align-self: flex-start;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-self: stretch;
   flex: 0 0 auto;
   gap: var(--space-4);
-  width: max-content;
+  width: 100%;
   max-width: 100%;
 }
 
@@ -38,6 +39,7 @@
   padding: 0 var(--space-12);
   border-radius: var(--radius-md);
   /* UNVERIFIED, proposed, pending Avinash's confirmation — same 2px weight as the old underline */
+  border-bottom: 2px solid transparent;
   border-left: 2px solid transparent;
   font-size: 16px;
   font-weight: 600;
@@ -57,7 +59,7 @@
 .tab[aria-current="page"] {
   color: var(--text-dark);
   background: var(--color-brand-soft);
-  border-left-color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
 }
 
 .label {
@@ -103,7 +105,15 @@
   }
 
   .tabs {
+    flex-direction: column;
+    align-self: flex-start;
+    width: max-content;
     max-width: 11rem;
+  }
+
+  .tab[aria-current="page"] {
+    border-bottom-color: transparent;
+    border-left-color: var(--color-accent);
   }
 }
 
