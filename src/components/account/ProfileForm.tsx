@@ -181,7 +181,7 @@ export function ProfileForm() {
           setLoadError("");
         } catch (error) {
           if (ignore) return;
-          setLoadError(error instanceof Error ? error.message : "Could not open your profile.");
+          setLoadError(error instanceof CustomerServiceError ? error.message : "Could not open your profile.");
         } finally {
           if (!ignore) setReady(true);
         }
@@ -297,7 +297,7 @@ export function ProfileForm() {
         setErrors((current) => ({ ...current, [field]: error.message }));
         document.getElementById(field)?.focus();
       } else {
-        setFormError(error instanceof Error ? error.message : "Could not save your profile.");
+        setFormError(error instanceof CustomerServiceError ? error.message : "Could not save your profile.");
       }
     } finally {
       setPending(false);
@@ -417,8 +417,8 @@ export function ProfileForm() {
           <legend>ID documents</legend>
           <p className={styles.hint}>
             {record.idTypes.length
-              ? "Already on file. These cannot be changed here."
-              : "No ID document is stored. These cannot be added from this page."}
+              ? "Already on file."
+              : "No ID on file yet. Add one when you first sign up."}
           </p>
           {record.idTypes.length ? (
             <div className={styles.docRow}>
@@ -491,7 +491,7 @@ export function ProfileForm() {
           }}
         />
         <p id="email-hint" className={styles.hint}>
-          Optional. It must not already belong to a customer.
+          Optional. Use an email that is not already in use.
         </p>
         {errors.email ? (
           <p id="email-error" className={styles.error}>

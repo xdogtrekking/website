@@ -317,7 +317,7 @@ export function LocationField({
   function locate() {
     setLocateError("");
     if (!navigator.geolocation) {
-      setLocateError("This browser cannot detect your location.");
+      setLocateError("We could not find your location. Search or tap the map.");
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -400,7 +400,7 @@ export function LocationField({
       {locateError ? <p className={styles.error}>{locateError}</p> : null}
       {value ? (
         <p className={styles.hint}>
-          Pinned at {value.lat.toFixed(5)}, {value.lng.toFixed(5)}
+          Pin set.
         </p>
       ) : null}
       {error ? (

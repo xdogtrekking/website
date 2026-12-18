@@ -68,7 +68,7 @@ function acceptedIdFile(file: File): boolean {
 export function profilePhotoError(file: File | null | undefined): string | null {
   if (!file) return "Add a profile photo.";
   if (!file.type.startsWith("image/")) return "Upload a photo.";
-  if (file.size > maxIdBytes) return "That photo is larger than 5 MB.";
+  if (file.size > maxIdBytes) return "That photo is too large.";
   return null;
 }
 
@@ -89,8 +89,8 @@ export function validateDocuments(files: IdFiles): {
     return { form: "Upload at least one ID document. You can upload all of them.", rows };
   }
   for (const item of chosen) {
-    if (!acceptedIdFile(item.file)) rows[item.type] = "Upload a photo or PDF.";
-    else if (item.file.size > maxIdBytes) rows[item.type] = "That file is larger than 5 MB.";
+    if (!acceptedIdFile(item.file)) rows[item.type] = "Use a photo or a PDF.";
+    else if (item.file.size > maxIdBytes) rows[item.type] = "That file is too large.";
   }
   return { rows };
 }

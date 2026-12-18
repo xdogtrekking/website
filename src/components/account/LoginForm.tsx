@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 import { displayPhone, otpError, otpLength, phoneError, sessionNationalPhone } from "@/lib/newCustomerForm";
 import { getFirebaseAuth } from "@/lib/firebase";
-import { sendPhoneOtp, verifyPhoneOtp } from "@/lib/walkInCustomer";
+import { CustomerServiceError, sendPhoneOtp, verifyPhoneOtp } from "@/lib/walkInCustomer";
 import { PhoneControl, PhoneFormHold, StableLabel } from "@/components/new-customer/NewCustomerWizard";
 import styles from "@/components/new-customer/NewCustomerWizard.module.css";
 
-const otpLabels = ["Send OTP", "Sending…", "Verify", "Checking…"] as const;
+const otpLabels = ["Send code", "Sending…", "Verify", "Checking…"] as const;
 
 export function LoginForm() {
   const router = useRouter();
@@ -52,7 +52,7 @@ export function LoginForm() {
       setErrors({});
       setStep("otp");
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Could not send the code.");
+      setFormError(error instanceof CustomerServiceError ? error.message : "Could not send the code.");
     } finally {
       setPending(false);
     }
@@ -73,7 +73,7 @@ export function LoginForm() {
       await verifyPhoneOtp(`+91${phone}`, digits);
       router.replace("/profile/");
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Could not verify the code.");
+      setFormError(error instanceof CustomerServiceError ? error.message : "Could not verify the code.");
       setPending(false);
     }
   }
@@ -117,7 +117,7 @@ export function LoginForm() {
             <StableLabel labels={otpLabels} label={pending ? "Checking…" : "Verify"} />
           </button>
           <button type="button" className={styles.quiet} disabled={pending} onClick={() => void requestCode()}>
-            Resend OTP
+            Resend code
           </button>
           <button
             type="button"
@@ -163,7 +163,7 @@ export function LoginForm() {
         </p>
       ) : null}
       <button type="submit" className={styles.primary} disabled={pending}>
-        <StableLabel labels={otpLabels} label={pending ? "Sending…" : "Send OTP"} />
+        <StableLabel labels={otpLabels} label={pending ? "Sending…" : "Send code"} />
       </button>
     </form>
   );

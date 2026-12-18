@@ -19,7 +19,7 @@ export function sessionEndReason(
 }
 
 export function signOutMessage(reason: string): string {
-  if (reason === "blacklisted") return "This account is blacklisted.";
+  if (reason === "blacklisted") return "This account cannot be used. Contact the shop.";
   if (reason === "removed") return "This account is no longer available.";
   return "";
 }

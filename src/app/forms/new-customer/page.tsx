@@ -8,7 +8,7 @@ export default function NewCustomerPage() {
     <div className={`container ${styles.page} ${styles.walkIn}`}>
       <h1 className={styles.title}>New customer</h1>
       <p className={styles.lead}>
-        Walk-in sign-up. This creates the customer record staff use for counter bookings.
+        Add your mobile number, name, and where we should deliver.
       </p>
       <NewCustomerWizard />
     </div>

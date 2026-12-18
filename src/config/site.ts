@@ -11,7 +11,7 @@ export const siteConfig = {
     phoneDisplay: "+91 99455 55897",
     phoneTel: `+${shopPhoneDigits}`,
     email: "hello@xdogtrekking.com",
-    addressLines: ["XDog Trekking", "Address TBD — set in site config", "India"],
+    addressLines: ["XDog Trekking", "India"],
     /** wa.me allows digits only. Same shop number as phoneTel, with no spaces. */
     whatsappE164: shopPhoneDigits,
   },

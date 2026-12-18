@@ -19,8 +19,8 @@ export class IdDocumentError extends Error {
   }
 }
 
-const unreadable = "That file could not be read. Upload a photo or PDF.";
-const locked = "That PDF is password-protected. Upload a photo or an unlocked PDF.";
+const unreadable = "That file could not be read. Use a photo or a PDF.";
+const locked = "That PDF is locked. Use a photo or an unlocked PDF.";
 
 export function idDocumentErrorMessage(error: unknown): string {
   return error instanceof IdDocumentError ? error.message : unreadable;
@@ -44,7 +44,7 @@ function canvasToJpeg(canvas: HTMLCanvasElement, name: string): Promise<File> {
           return;
         }
         if (blob.size > maxIdBytes) {
-          reject(new IdDocumentError("That file is larger than 5 MB."));
+          reject(new IdDocumentError("That file is too large."));
           return;
         }
         const file = new File([blob], name, { type: "image/jpeg", lastModified: Date.now() });

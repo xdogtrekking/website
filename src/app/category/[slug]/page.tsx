@@ -22,8 +22,8 @@ export default async function CategoryPage({ params }: Props) {
   const title = slug === "all" ? "All gear" : slug === "buy" ? "Buy" : (category?.name ?? slug);
   const blurb =
     slug === "buy"
-      ? "Retail lines will appear here. Buy items skip rental dates at checkout."
-      : (category?.blurb ?? "Everything currently in the catalog seed.");
+      ? "Gear you can buy."
+      : (category?.blurb ?? "Gear in this category.");
 
   return (
     <div className={`container ${styles.page}`}>

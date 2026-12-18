@@ -97,9 +97,9 @@ function mapAuthError(error: unknown, fallback: string): CustomerServiceError {
     case "auth/missing-phone-number":
       return new CustomerServiceError("Enter the 10-digit mobile number.");
     case "auth/captcha-check-failed":
-      return new CustomerServiceError("Security check failed. Refresh the page and try again.");
+      return new CustomerServiceError("Could not confirm this device. Refresh the page and try again.");
     case "auth/quota-exceeded":
-      return new CustomerServiceError("SMS quota exceeded. Try again later.");
+      return new CustomerServiceError("We could not send a code right now. Try again later.");
     default:
       return new CustomerServiceError(fallback);
   }
@@ -163,8 +163,7 @@ export async function verifyPhoneOtp(_phone: string, code: string): Promise<void
   }
 }
 
-const emailTakenMessage =
-  "That email already belongs to a customer. Use a different one, or leave it blank.";
+const emailTakenMessage = "That email is already in use. Try another, or leave it blank.";
 
 function errorCode(error: unknown): string {
   return error && typeof error === "object" && "code" in error
@@ -201,7 +200,7 @@ async function reserveEmail(
       await deleteDoc(claimRef);
     } catch (error) {
       if (errorCode(error).includes("permission-denied")) {
-        throw new CustomerServiceError("A customer record already exists for this number.");
+        throw new CustomerServiceError("This mobile number is already registered.");
       }
       throw error;
     }
@@ -240,7 +239,7 @@ async function reserveCustomerId(
   } catch (error) {
     const code = errorCode(error);
     if (code.includes("unauthenticated")) {
-      throw new CustomerServiceError("Sign in with the OTP before submitting details.");
+      throw new CustomerServiceError("Enter the code we sent, then continue.");
     }
     if (code.includes("already-exists")) {
       throw new CustomerServiceError(emailTakenMessage, "email");
@@ -254,10 +253,10 @@ async function reserveCustomerId(
     if (code.includes("unavailable") || code.includes("deadline") || code.includes("network")) {
       throw new CustomerServiceError("Network error. Check your connection and try again.");
     }
-    throw new CustomerServiceError("Could not save the customer. Try again.");
+    throw new CustomerServiceError("Could not save. Try again.");
   }
   if (typeof data.customerId !== "string" || !/^[A-Za-z0-9]+$/.test(data.customerId)) {
-    throw new CustomerServiceError("Could not save the customer. Try again.");
+    throw new CustomerServiceError("Could not save. Try again.");
   }
   await user.getIdToken(true);
   if (profile) {
@@ -298,7 +297,7 @@ export async function existingCustomerId(phone: string): Promise<string | null> 
   const auth = getFirebaseAuth();
   const user = auth.currentUser;
   if (!user) {
-    throw new CustomerServiceError("Sign in with the OTP before submitting details.");
+    throw new CustomerServiceError("Enter the code we sent, then continue.");
   }
   if (user.phoneNumber !== phone) {
     throw new CustomerServiceError("The verified number does not match this form. Start again.");
@@ -347,7 +346,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
   const auth = getFirebaseAuth();
   const user = auth.currentUser;
   if (!user) {
-    throw new CustomerServiceError("Sign in with the OTP before submitting details.");
+    throw new CustomerServiceError("Enter the code we sent, then continue.");
   }
   if (user.phoneNumber !== customer.phone) {
     throw new CustomerServiceError("The verified number does not match this form. Start again.");
@@ -376,14 +375,14 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
   try {
     const already = await existingCustomerId(customer.phone);
     if (already) {
-      throw new CustomerServiceError("This mobile number is already a customer.", undefined, already);
+      throw new CustomerServiceError("This mobile number is already registered.", undefined, already);
     }
 
     const seen = new Set<IdDocumentType>();
     const preparedDocuments: { type: IdDocumentType; file: File }[] = [];
     for (const item of customer.idDocuments) {
       if (seen.has(item.type) || preparedDocuments.length >= 4) {
-        throw new CustomerServiceError("Upload each ID type once, up to all four.");
+        throw new CustomerServiceError("Add each ID once.");
       }
       seen.add(item.type);
       try {
@@ -395,7 +394,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
 
     const reserved = await reserveCustomerId(user, customer.phone, email);
     if (reserved.existing) {
-      throw new CustomerServiceError("This mobile number is already a customer.", undefined, reserved.customerId);
+      throw new CustomerServiceError("This mobile number is already registered.", undefined, reserved.customerId);
     }
     id = reserved.customerId;
     if (email) {
@@ -438,13 +437,13 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
         : "";
     if (code.includes("permission-denied")) {
       throw new CustomerServiceError(
-        "Could not save the customer. Access was denied by the shop database.",
+        "Could not save. Try again.",
       );
     }
     if (code.includes("network") || code === "storage/retry-limit-exceeded") {
       throw new CustomerServiceError("Network error. Check your connection and try again.");
     }
-    throw new CustomerServiceError("The customer record could not be saved. Try again.");
+    throw new CustomerServiceError("Could not save. Try again.");
   }
 }
 
@@ -489,7 +488,7 @@ function storedIdTypes(data: Record<string, unknown>): IdDocumentType[] {
 export async function loadOwnCustomer(): Promise<OwnCustomer | null> {
   const user = getFirebaseAuth().currentUser;
   if (!user) {
-    throw new CustomerServiceError("Sign in with the OTP before submitting details.");
+    throw new CustomerServiceError("Enter the code we sent, then continue.");
   }
   try {
     const snap = await getDocs(
@@ -534,7 +533,7 @@ export type ProfileUpdate = {
 export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
   const user = getFirebaseAuth().currentUser;
   if (!user?.phoneNumber) {
-    throw new CustomerServiceError("Sign in with the OTP before submitting details.");
+    throw new CustomerServiceError("Enter the code we sent, then continue.");
   }
   if (!/^\+91\d{10}$/.test(update.alternatePhone)) {
     throw new CustomerServiceError("Enter the 10-digit alternate number.", "alternatePhone");
@@ -604,7 +603,7 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
     if (error instanceof CustomerServiceError) throw error;
     const code = errorCode(error);
     if (code.includes("permission-denied")) {
-      throw new CustomerServiceError("Could not save your profile. Access was denied by the shop database.");
+      throw new CustomerServiceError("Could not save your profile. Try again.");
     }
     if (code.includes("network")) {
       throw new CustomerServiceError("Network error. Check your connection and try again.");

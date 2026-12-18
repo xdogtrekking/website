@@ -11,7 +11,7 @@ export default function SearchPage() {
     <div className={`container ${styles.page}`}>
       <h1 className={styles.title}>Search</h1>
       <p className={styles.lead}>
-        Filter the published catalog in the browser. MiniSearch replaces this match once the index is wired.
+        Find gear by name.
       </p>
       <div className={styles.stack}>
         <Filters />

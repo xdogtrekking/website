@@ -46,7 +46,7 @@ import styles from "./NewCustomerWizard.module.css";
 
 type Step = "phone" | "otp" | "details" | "done";
 
-const otpLabels = ["Send OTP", "Sending…", "Verify", "Checking…"] as const;
+const otpLabels = ["Send code", "Sending…", "Verify", "Checking…"] as const;
 
 /** Phone step chrome. The number shimmers until auth is ready. The button stays, disabled. */
 export function PhoneFormHold() {
@@ -59,7 +59,7 @@ export function PhoneFormHold() {
         <Shimmer className={styles.fieldHold} />
       </div>
       <button type="button" className={styles.primary} disabled>
-        <StableLabel labels={otpLabels} label="Send OTP" />
+        <StableLabel labels={otpLabels} label="Send code" />
       </button>
     </div>
   );
@@ -200,7 +200,7 @@ export function NewCustomerWizard() {
       setExistingCustomer(false);
       setMessageBase(null);
       resetEnquiry();
-      setFormError(message || "This account is blacklisted.");
+      setFormError(message || "This account cannot be used. Contact the shop.");
       setStep("phone");
     };
     window.addEventListener("xdog-customer-signed-out", onSignedOut);
@@ -249,7 +249,7 @@ export function NewCustomerWizard() {
           if (ignore || signedOut.current || stepRef.current !== "phone") return;
           setPhone(national);
           setExistingCustomer(false);
-          setFormError(error instanceof Error ? error.message : "Could not check this number. Refresh and try again.");
+          setFormError(error instanceof CustomerServiceError ? error.message : "Could not check this number. Refresh and try again.");
           setStep("details");
         } finally {
           if (!ignore) setReady(true);
@@ -277,7 +277,7 @@ export function NewCustomerWizard() {
       setErrors({});
       setStep("otp");
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Could not send the code.");
+      setFormError(error instanceof CustomerServiceError ? error.message : "Could not send the code.");
     } finally {
       setPending(false);
     }
@@ -312,7 +312,7 @@ export function NewCustomerWizard() {
         setStep("details");
       }
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Could not verify the code.");
+      setFormError(error instanceof CustomerServiceError ? error.message : "Could not verify the code.");
     } finally {
       setPending(false);
     }
@@ -409,7 +409,7 @@ export function NewCustomerWizard() {
         setErrors((current) => ({ ...current, [field]: error.message }));
         document.getElementById(field)?.focus();
       } else {
-        setFormError(error instanceof Error ? error.message : "Could not save the customer.");
+        setFormError(error instanceof CustomerServiceError ? error.message : "Could not save. Try again.");
       }
     } finally {
       setPending(false);
@@ -426,8 +426,8 @@ export function NewCustomerWizard() {
         {recaptchaHost}
         <p className={styles.note} role="status">
           {existingCustomer
-            ? "This mobile number is already a customer."
-            : `Customer created for ${displayPhone(phone)}. Staff use this ID for counter bookings.`}
+            ? "This mobile number is already registered."
+            : `You're signed up. Keep this ID for your bookings.`}
         </p>
         <dl className={styles.summary}>
           <dt>Customer ID</dt>
@@ -460,7 +460,7 @@ export function NewCustomerWizard() {
         {messageBase ? (
           <section className={styles.enquiry} aria-labelledby="enquiry-heading">
             <h2 id="enquiry-heading">Send enquiry</h2>
-            <p className={styles.hint}>Temporary. Fill the order, then open WhatsApp to send it to the shop.</p>
+            <p className={styles.hint}>Add the order, then send it to the shop on WhatsApp.</p>
             <div className={styles.field}>
               <label htmlFor="orderDetails">Order details</label>
               <textarea
@@ -569,7 +569,7 @@ export function NewCustomerWizard() {
               void requestCode();
             }}
           >
-            Resend OTP
+            Resend code
           </button>
           <button
             type="button"
@@ -730,7 +730,7 @@ export function NewCustomerWizard() {
             }}
           />
           <p id="email-hint" className={styles.hint}>
-            Optional. It must not already belong to a customer.
+            Optional. Use an email that is not already in use.
           </p>
           {errors.email ? (
             <p id="email-error" className={styles.error}>
@@ -777,7 +777,7 @@ export function NewCustomerWizard() {
         </p>
       ) : null}
       <button type="submit" className={styles.primary} disabled={pending}>
-        <StableLabel labels={otpLabels} label={pending ? "Sending…" : "Send OTP"} />
+        <StableLabel labels={otpLabels} label={pending ? "Sending…" : "Send code"} />
       </button>
     </form>
   );

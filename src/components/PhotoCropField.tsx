@@ -2,11 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "@/components/Icon";
-import {
-  cropSquareToProfilePhoto,
-  loadImageFile,
-  PROFILE_PHOTO_SIZE,
-} from "@/lib/profilePhoto";
+import { cropSquareToProfilePhoto, loadImageFile } from "@/lib/profilePhoto";
 import styles from "./PhotoCropField.module.css";
 
 type CropSession = {
@@ -187,7 +183,7 @@ export function PhotoCropField({
             {preview ? "Replace photo" : "Add photo"}
           </button>
           <p id="photo-hint" className={styles.hint}>
-            Required. Square crop, saved at {PROFILE_PHOTO_SIZE}×{PROFILE_PHOTO_SIZE}.
+            Required. A photo of you.
           </p>
           {error || cropError ? (
             <p id="photo-error" className={styles.error}>
@@ -201,7 +197,7 @@ export function PhotoCropField({
         <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="photo-crop-title">
           <div className={styles.dialog}>
             <h2 id="photo-crop-title">Crop photo</h2>
-            <p className={styles.hint}>Drag to move. Zoom to frame a square. Saved at {PROFILE_PHOTO_SIZE}×{PROFILE_PHOTO_SIZE}.</p>
+            <p className={styles.hint}>Drag to move. Zoom to fit your face.</p>
             <div
               ref={stageRef}
               className={styles.stage}

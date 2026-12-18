@@ -30,7 +30,7 @@ export default async function ProductPage({ params }: Props) {
         <div>
           <p className={`${styles.lead} ${styles.category}`}>{category?.name}</p>
           <h1 className={styles.title}>{product.name}</h1>
-          <p className={styles.lead}>{product.priceBand}. Sizes and free counts come from Firestore before checkout reserves stock.</p>
+          <p className={styles.lead}>{product.priceBand}</p>
           <Link href="/search/" className={styles.primary}>
             Check dates
           </Link>
