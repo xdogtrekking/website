@@ -325,12 +325,30 @@ function photoObjectPath(url: string, customerId: string): string | null {
   }
 }
 
-async function putProfilePhoto(customerId: string, file: File): Promise<string> {
+function idDocumentPath(customerId: string, type: IdDocumentType): string {
+  return `customers/${customerId}/id-document/${type}/${type}.jpg`;
+}
+
+async function removeStoredObject(path: string): Promise<void> {
+  try {
+    await deleteObject(ref(getFirebaseStorage(), path));
+  } catch {
+    /* The Firestore write did not keep this file. */
+  }
+}
+
+async function putProfilePhoto(customerId: string, file: File): Promise<{ url: string; path: string }> {
   const message = profilePhotoError(file);
   if (message) throw new CustomerServiceError(message, "photo");
-  const objectRef = ref(getFirebaseStorage(), `customers/${customerId}/photo/${Date.now()}`);
+  const path = `customers/${customerId}/photo/${Date.now()}`;
+  const objectRef = ref(getFirebaseStorage(), path);
   await uploadBytes(objectRef, file, { contentType: file.type });
-  return getDownloadURL(objectRef);
+  try {
+    return { url: await getDownloadURL(objectRef), path };
+  } catch (error) {
+    await removeStoredObject(path);
+    throw error;
+  }
 }
 
 async function removeProfilePhoto(url: string, customerId: string): Promise<void> {
@@ -372,6 +390,8 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
   if (photoMessage) throw new CustomerServiceError(photoMessage, "photo");
   let id = "";
   let emailClaimed = false;
+  const uploaded: string[] = [];
+  let saved = false;
 
   try {
     const already = await existingCustomerId(customer.phone);
@@ -405,12 +425,16 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
 
     const idDocuments: { type: IdDocumentType; file: string }[] = [];
     for (const item of preparedDocuments) {
-      const objectRef = ref(storage, `customers/${id}/id-document/${item.type}/${item.type}.jpg`);
+      const path = idDocumentPath(id, item.type);
+      const objectRef = ref(storage, path);
       await uploadBytes(objectRef, item.file, { contentType: "image/jpeg" });
+      uploaded.push(path);
       idDocuments.push({ type: item.type, file: await getDownloadURL(objectRef) });
     }
 
-    const photoUrl = await putProfilePhoto(id, customer.photo);
+    const photo = await putProfilePhoto(id, customer.photo);
+    uploaded.push(photo.path);
+    const photoUrl = photo.url;
 
     const payload: Record<string, unknown> = {
       id,
@@ -428,8 +452,10 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
     if (email) payload.email = email;
 
     await setDoc(doc(db, "customers", id), payload);
+    saved = true;
     return id;
   } catch (error) {
+    if (!saved) await Promise.all(uploaded.map((path) => removeStoredObject(path)));
     if (emailClaimed) await releaseEmail(db, email, id);
     if (error instanceof CustomerServiceError) throw error;
     const code =
@@ -531,8 +557,9 @@ export type ProfileUpdate = {
 
 /**
  * Update the signed-in customer's own profile. Phone, id, role, and enabled
- * stay as they are. An ID already stored stays. A new type is appended.
- * A changed email is claimed before the write.
+ * stay as they are. An ID already stored stays. A new type is appended in the
+ * same write as the other profile fields. Files uploaded for that write are
+ * removed if the write does not succeed.
  */
 export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
   const user = getFirebaseAuth().currentUser;
@@ -573,6 +600,9 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
   const previous = current.email;
   const emailChanged = email !== previous;
   let claimed = false;
+  const uploaded: string[] = [];
+  let saved = false;
+  let appended: { type: IdDocumentType; file: string }[] = [];
   try {
     if (emailChanged) {
       await reserveCustomerId(user, user.phoneNumber, email, true);
@@ -590,10 +620,11 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
     if (emailChanged) patch.email = email ? email : deleteField();
     let nextPhoto = current.photo;
     if (update.photo) {
-      nextPhoto = await putProfilePhoto(current.id, update.photo);
+      const photo = await putProfilePhoto(current.id, update.photo);
+      uploaded.push(photo.path);
+      nextPhoto = photo.url;
       patch.photo = nextPhoto;
     }
-    const appended: { type: IdDocumentType; file: string }[] = [];
     if (adding.length) {
       const storage = getFirebaseStorage();
       for (const item of adding) {
@@ -603,20 +634,16 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
         } catch (error) {
           throw new CustomerServiceError(idDocumentErrorMessage(error));
         }
-        const objectRef = ref(storage, `customers/${current.id}/id-document/${item.type}/${item.type}.jpg`);
+        const path = idDocumentPath(current.id, item.type);
+        const objectRef = ref(storage, path);
         await uploadBytes(objectRef, prepared, { contentType: "image/jpeg" });
+        uploaded.push(path);
         appended.push({ type: item.type, file: await getDownloadURL(objectRef) });
       }
     }
+    if (appended.length) patch.idDocuments = arrayUnion(...appended);
     await updateDoc(doc(db, "customers", current.id), patch);
-    if (appended.length) {
-      try {
-        await updateDoc(doc(db, "customers", current.id), { idDocuments: arrayUnion(...appended) });
-      } catch (error) {
-        if (error instanceof CustomerServiceError) throw error;
-        throw new CustomerServiceError("Could not save the ID. Try again.");
-      }
-    }
+    saved = true;
     if (update.photo && current.photo && current.photo !== nextPhoto) {
       await removeProfilePhoto(current.photo, current.id);
     }
@@ -628,6 +655,7 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
       }
     }
   } catch (error) {
+    if (!saved) await Promise.all(uploaded.map((path) => removeStoredObject(path)));
     if (claimed) {
       try {
         await deleteDoc(doc(db, "emails", email));
@@ -638,7 +666,9 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
     if (error instanceof CustomerServiceError) throw error;
     const code = errorCode(error);
     if (code.includes("permission-denied")) {
-      throw new CustomerServiceError("Could not save your profile. Try again.");
+      throw new CustomerServiceError(
+        appended.length ? "Could not save the ID. Try again." : "Could not save your profile. Try again.",
+      );
     }
     if (code.includes("network")) {
       throw new CustomerServiceError("Network error. Check your connection and try again.");
