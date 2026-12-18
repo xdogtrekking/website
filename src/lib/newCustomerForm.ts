@@ -95,6 +95,26 @@ export function validateDocuments(files: IdFiles): {
   return { rows };
 }
 
+/** Extra IDs on an existing profile. Empty is fine. A type already stored is left as it is. */
+export function validateAdditionalDocuments(
+  files: IdFiles,
+  stored: readonly IdDocumentType[],
+): {
+  form?: string;
+  rows: Partial<Record<IdDocumentType, string>>;
+} {
+  const rows: Partial<Record<IdDocumentType, string>> = {};
+  const adding = chosenIdDocuments(files).filter((item) => !stored.includes(item.type));
+  for (const item of adding) {
+    if (!acceptedIdFile(item.file)) rows[item.type] = "Use a photo or a PDF.";
+    else if (item.file.size > maxIdBytes) rows[item.type] = "That file is too large.";
+  }
+  if (stored.length + adding.length > idDocumentTypes.length) {
+    return { form: "Add each ID once.", rows };
+  }
+  return { rows };
+}
+
 /** Lowercased and trimmed. Uniqueness is case-insensitive. */
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();

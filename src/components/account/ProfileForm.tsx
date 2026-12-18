@@ -13,6 +13,7 @@ import {
   normalizeEmail,
   profilePhotoError,
   sessionNationalPhone,
+  validateAdditionalDocuments,
   validateDetails,
   validateDocuments,
   type DetailErrors,
@@ -109,6 +110,67 @@ const documentIcons = {
   voter_id: "voter-id",
   college_id: "college-id",
 } as const satisfies Record<IdDocumentType, "aadhaar" | "dl" | "voter-id" | "college-id">;
+
+function ProfileStoredIds({
+  stored,
+  files,
+  errors,
+  formError,
+  openDoc,
+  onToggle,
+  onFile,
+}: {
+  stored: readonly IdDocumentType[];
+  files: IdFiles;
+  errors: Partial<Record<IdDocumentType, string>>;
+  formError: string;
+  openDoc: IdDocumentType | null;
+  onToggle: (type: IdDocumentType) => void;
+  onFile: (type: IdDocumentType, file: File | null) => void;
+}) {
+  const missing = idDocumentTypes.filter((item) => !stored.includes(item.value));
+  return (
+    <fieldset className={styles.docs} data-invalid={formError ? "true" : "false"}>
+      <legend>ID documents</legend>
+      <p className={styles.hint}>
+        {stored.length ? (missing.length ? "Already on file. You can add another." : "Already on file.") : "Add an ID if you have one."}
+      </p>
+      {stored.length ? (
+        <div className={styles.docRow}>
+          {idDocumentTypes
+            .filter((item) => stored.includes(item.value))
+            .map((item) => (
+              <div key={item.value} className={styles.docBox} data-selected="true">
+                <div className={styles.docHead}>
+                  <span className={styles.docIcon} aria-hidden>
+                    <Icon name={documentIcons[item.value]} size={22} />
+                  </span>
+                  <span className={styles.docLabel}>{item.label}</span>
+                </div>
+              </div>
+            ))}
+        </div>
+      ) : null}
+      {missing.length ? (
+        <div className={styles.docRow}>
+          {missing.map((item) => (
+            <DocumentChoice
+              key={item.value}
+              type={item.value}
+              label={item.label}
+              file={files[item.value]}
+              error={errors[item.value]}
+              expanded={openDoc === item.value}
+              onToggle={() => onToggle(item.value)}
+              onFile={(next) => onFile(item.value, next)}
+            />
+          ))}
+        </div>
+      ) : null}
+      {formError ? <p className={styles.error}>{formError}</p> : null}
+    </fieldset>
+  );
+}
 
 async function copyCustomerId(id: string, setNote: (note: string) => void): Promise<void> {
   try {
@@ -208,7 +270,7 @@ export function ProfileForm() {
       email,
       primaryPhone: phone,
     });
-    const documents = record ? { form: undefined, rows: {} } : validateDocuments(files);
+    const documents = record ? validateAdditionalDocuments(files, record.idTypes) : validateDocuments(files);
     setErrors(next);
     setDocErrors(documents.rows);
     setDocFormError(documents.form ?? "");
@@ -269,9 +331,12 @@ export function ProfileForm() {
           alternatePhone: `+91${alternate}`,
           email: emailValue,
           photo: photoFile ?? undefined,
+          idDocuments: chosenIdDocuments(files).filter((item) => !record.idTypes.includes(item.type)),
         });
         const saved = await loadOwnCustomer();
         if (saved) setRecord(saved);
+        setFiles({});
+        setOpenDoc(null);
       }
       setPhotoFile(null);
       setNotice("Saved.");
@@ -413,30 +478,23 @@ export function ProfileForm() {
         }}
       />
       {record ? (
-        <fieldset className={styles.docs}>
-          <legend>ID documents</legend>
-          <p className={styles.hint}>
-            {record.idTypes.length
-              ? "Already on file."
-              : "No ID on file yet. Add one when you first sign up."}
-          </p>
-          {record.idTypes.length ? (
-            <div className={styles.docRow}>
-              {idDocumentTypes
-                .filter((item) => record.idTypes.includes(item.value))
-                .map((item) => (
-                  <div key={item.value} className={styles.docBox} data-selected="true">
-                    <div className={styles.docHead}>
-                      <span className={styles.docIcon} aria-hidden>
-                        <Icon name={documentIcons[item.value]} size={22} />
-                      </span>
-                      <span className={styles.docLabel}>{item.label}</span>
-                    </div>
-                  </div>
-                ))}
-            </div>
-          ) : null}
-        </fieldset>
+        <ProfileStoredIds
+          stored={record.idTypes}
+          files={files}
+          errors={docErrors}
+          formError={docFormError}
+          openDoc={openDoc}
+          onToggle={(type) => {
+            if (files[type]) return;
+            setOpenDoc((current) => (current === type ? null : type));
+          }}
+          onFile={(type, next) => {
+            setFiles((current) => ({ ...current, [type]: next }));
+            setDocErrors((current) => ({ ...current, [type]: undefined }));
+            setDocFormError("");
+            if (!next) setOpenDoc((current) => (current === type ? null : current));
+          }}
+        />
       ) : (
         <fieldset className={styles.docs} data-invalid={docFormError ? "true" : "false"}>
           <legend>ID documents</legend>

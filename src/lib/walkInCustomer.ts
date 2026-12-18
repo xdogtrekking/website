@@ -16,6 +16,7 @@ import {
   query,
   setDoc,
   updateDoc,
+  arrayUnion,
   where,
 } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
@@ -524,11 +525,14 @@ export type ProfileUpdate = {
   email?: string;
   /** A file replaces the photo. Omit to leave it. Photo cannot be removed. */
   photo?: File;
+  /** ID types not already stored. Omit to leave the files on the profile. */
+  idDocuments?: { type: IdDocumentType; file: File }[];
 };
 
 /**
- * Update the signed-in customer's own profile. Phone, id, role, enabled, and
- * ID files stay as they are. A changed email is claimed before the write.
+ * Update the signed-in customer's own profile. Phone, id, role, and enabled
+ * stay as they are. An ID already stored stays. A new type is appended.
+ * A changed email is claimed before the write.
  */
 export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
   const user = getFirebaseAuth().currentUser;
@@ -558,6 +562,14 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
   if (!current.photo && !update.photo) {
     throw new CustomerServiceError("Add a profile photo.", "photo");
   }
+  const adding = (update.idDocuments ?? []).filter((item) => !current.idTypes.includes(item.type));
+  const seen = new Set<IdDocumentType>();
+  for (const item of adding) {
+    if (seen.has(item.type) || current.idTypes.length + seen.size >= idDocumentTypes.length) {
+      throw new CustomerServiceError("Add each ID once.");
+    }
+    seen.add(item.type);
+  }
   const previous = current.email;
   const emailChanged = email !== previous;
   let claimed = false;
@@ -581,7 +593,30 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
       nextPhoto = await putProfilePhoto(current.id, update.photo);
       patch.photo = nextPhoto;
     }
+    const appended: { type: IdDocumentType; file: string }[] = [];
+    if (adding.length) {
+      const storage = getFirebaseStorage();
+      for (const item of adding) {
+        let prepared: File;
+        try {
+          prepared = await prepareIdDocument(item.file, item.type);
+        } catch (error) {
+          throw new CustomerServiceError(idDocumentErrorMessage(error));
+        }
+        const objectRef = ref(storage, `customers/${current.id}/id-document/${item.type}/${item.type}.jpg`);
+        await uploadBytes(objectRef, prepared, { contentType: "image/jpeg" });
+        appended.push({ type: item.type, file: await getDownloadURL(objectRef) });
+      }
+    }
     await updateDoc(doc(db, "customers", current.id), patch);
+    if (appended.length) {
+      try {
+        await updateDoc(doc(db, "customers", current.id), { idDocuments: arrayUnion(...appended) });
+      } catch (error) {
+        if (error instanceof CustomerServiceError) throw error;
+        throw new CustomerServiceError("Could not save the ID. Try again.");
+      }
+    }
     if (update.photo && current.photo && current.photo !== nextPhoto) {
       await removeProfilePhoto(current.photo, current.id);
     }
