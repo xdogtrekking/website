@@ -30,6 +30,10 @@ function hasId(data: Record<string, unknown>): boolean {
 }
 
 const steps: { label: string; met: (data: Record<string, unknown>) => boolean }[] = [
+  {
+    label: "Photo",
+    met: (data) => typeof data.photo === "string" && data.photo.startsWith("https://"),
+  },
   { label: "Full name", met: (data) => typeof data.billingName === "string" && data.billingName.trim().length > 0 },
   {
     label: "Delivery address",
@@ -47,7 +51,7 @@ const steps: { label: string; met: (data: Record<string, unknown>) => boolean }[
   },
 ];
 
-/** Required profile details. Email stays optional and does not count. */
+/** Required profile details (including photo). Email stays optional and does not count. */
 export function profileCompletion(data: Record<string, unknown> | null): ProfileCompletion {
   const record = data ?? {};
   const missing = steps.filter((step) => !step.met(record)).map((step) => step.label);
