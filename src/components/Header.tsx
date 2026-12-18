@@ -42,7 +42,7 @@ export function Header() {
       <div className={styles.inner}>
         <Link href="/" className={styles.brand} aria-label={siteConfig.brand.shortName}>
           <span className={styles.mark} aria-hidden>
-            <img src={withBasePath(siteConfig.brand.logo)} alt="" width={32} height={32} />
+            <img src={withBasePath(siteConfig.brand.logo)} alt="" width={48} height={48} />
           </span>
           {siteConfig.brand.shortName}
         </Link>

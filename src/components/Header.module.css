@@ -41,14 +41,19 @@
 }
 
 .mark {
-  width: 32px;
-  height: 32px;
+  width: var(--space-48);
+  height: var(--space-48);
   display: grid;
   place-items: center;
   flex: none;
 }
 
-.mark img,
+.mark img {
+  width: var(--space-48);
+  height: var(--space-48);
+  display: block;
+}
+
 .drawerBrand img {
   width: 32px;
   height: 32px;
