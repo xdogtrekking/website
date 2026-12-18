@@ -125,9 +125,8 @@ export function PhotoCropField({
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     if (!drag.current || !session || !stageRef.current) return;
     const box = stageRef.current.getBoundingClientRect();
-    const scale = session.side / box.width;
-    const dx = (event.clientX - drag.current.x) * scale;
-    const dy = (event.clientY - drag.current.y) * scale;
+    const dx = ((event.clientX - drag.current.x) * session.side) / box.width;
+    const dy = ((event.clientY - drag.current.y) * session.side) / box.height;
     setSession(
       clampOffset(session, drag.current.sx - dx, drag.current.sy - dy),
     );
@@ -217,8 +216,9 @@ export function PhotoCropField({
                 draggable={false}
                 style={{
                   width: `${(session.image.naturalWidth / session.side) * 100}%`,
-                  height: `${(session.image.naturalHeight / session.side) * 100}%`,
-                  transform: `translate(${(-session.sx / session.side) * 100}%, ${(-session.sy / session.side) * 100}%)`,
+                  height: "auto",
+                  left: `${(-session.sx / session.side) * 100}%`,
+                  top: `${(-session.sy / session.side) * 100}%`,
                 }}
               />
             </div>
