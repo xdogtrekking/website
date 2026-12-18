@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { siteConfig } from "@/config/site";
+import { siteConfig, withBasePath } from "@/config/site";
 import { useAccountStatus } from "./account/accountStatus";
 import { useCart } from "./CartProvider";
 import { Icon } from "./Icon";
@@ -42,7 +42,7 @@ export function Header() {
       <div className={styles.inner}>
         <Link href="/" className={styles.brand} aria-label={siteConfig.brand.shortName}>
           <span className={styles.mark} aria-hidden>
-            <Icon name="tent" size={18} />
+            <img src={withBasePath(siteConfig.brand.logo)} alt="" width={32} height={32} />
           </span>
           {siteConfig.brand.shortName}
         </Link>
@@ -103,7 +103,10 @@ export function Header() {
           />
           <div id={drawerId} className={styles.drawer} role="dialog" aria-modal="true" aria-label="Menu">
             <div className={styles.drawerHead}>
-              <strong>{siteConfig.brand.name}</strong>
+              <span className={styles.drawerBrand}>
+                <img src={withBasePath(siteConfig.brand.logo)} alt="" width={32} height={32} />
+                <strong>{siteConfig.brand.name}</strong>
+              </span>
               <button type="button" className={styles.close} aria-label="Close menu" onClick={() => setOpen(false)}>
                 <Icon name="close" size={18} />
               </button>

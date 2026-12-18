@@ -6,6 +6,7 @@
   "scripts": {
     "fetch:common-css": "node scripts/fetch-docs-common-css.mjs",
     "copy:pdfjs": "node scripts/copy-pdfjs.mjs",
+    "generate:icons": "node scripts/generate-brand-icons.mjs",
     "predev": "npm run fetch:common-css && npm run copy:pdfjs",
     "dev": "next dev --turbopack",
     "prebuild": "npm run fetch:common-css && npm run copy:pdfjs",

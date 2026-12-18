@@ -45,7 +45,14 @@
   height: 32px;
   display: grid;
   place-items: center;
-  color: var(--color-brand-primary);
+  flex: none;
+}
+
+.mark img,
+.drawerBrand img {
+  width: 32px;
+  height: 32px;
+  display: block;
 }
 
 .nav {
@@ -275,6 +282,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.drawerBrand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .close {
