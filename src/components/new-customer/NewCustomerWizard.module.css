@@ -280,6 +280,10 @@
   text-underline-offset: 0.15em;
 }
 
+.quiet:disabled {
+  cursor: wait;
+}
+
 .eye,
 .copy {
   width: 48px;

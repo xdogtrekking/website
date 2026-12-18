@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+import { useRouter } from "next/navigation";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import {
   capitaliseName,
   chosenIdDocuments,
@@ -133,6 +134,7 @@ export function StableLabel({ label, labels }: { label: string; labels: readonly
 }
 
 export function NewCustomerWizard() {
+  const router = useRouter();
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -157,6 +159,7 @@ export function NewCustomerWizard() {
   const [errors, setErrors] = useState<DetailErrors & { phone?: string; otp?: string }>({});
   const [formError, setFormError] = useState("");
   const [pending, setPending] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [customerId, setCustomerId] = useState("");
   const [existingCustomer, setExistingCustomer] = useState(false);
   const [copyNote, setCopyNote] = useState("");
@@ -261,6 +264,19 @@ export function NewCustomerWizard() {
       stop();
     };
   }, []);
+
+  async function onSignOut() {
+    setSigningOut(true);
+    signedOut.current = true;
+    try {
+      await signOut(getFirebaseAuth());
+      router.replace("/login/");
+    } catch {
+      signedOut.current = false;
+      setSigningOut(false);
+      setFormError("Could not sign out. Try again.");
+    }
+  }
 
   async function requestCode() {
     const message = phoneError(phone);
@@ -743,9 +759,14 @@ export function NewCustomerWizard() {
             {formError}
           </p>
         ) : null}
-        <button type="submit" className={styles.primary} disabled={pending}>
-          <StableLabel labels={submitLabels} label={pending ? "Saving…" : "Submit"} />
-        </button>
+        <div className={styles.actions}>
+          <button type="submit" className={styles.primary} disabled={pending || signingOut}>
+            <StableLabel labels={submitLabels} label={pending ? "Saving…" : "Submit"} />
+          </button>
+          <button type="button" className={styles.quiet} disabled={pending || signingOut} onClick={() => void onSignOut()}>
+            {signingOut ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
       </form>
     );
   }
