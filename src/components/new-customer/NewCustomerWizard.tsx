@@ -16,6 +16,7 @@ import {
   otpLength,
   parseTotalDays,
   phoneError,
+  profilePhotoError,
   sessionNationalPhone,
   validateDetails,
   validateDocuments,
@@ -37,6 +38,7 @@ import {
   type OwnCustomer,
 } from "@/lib/walkInCustomer";
 import { LocationField } from "./LocationField";
+import { PhotoCropField } from "@/components/PhotoCropField";
 import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
 import styles from "./NewCustomerWizard.module.css";
@@ -144,6 +146,9 @@ export function NewCustomerWizard() {
   const [uploadedDocs, setUploadedDocs] = useState<string[]>([]);
   const [alternatePhone, setAlternatePhone] = useState("");
   const [email, setEmail] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+  const [photoError, setPhotoError] = useState("");
   const [messageBase, setMessageBase] = useState<OrderMessageBase | null>(null);
   const [orderDetails, setOrderDetails] = useState("");
   const [totalDays, setTotalDays] = useState("");
@@ -174,6 +179,16 @@ export function NewCustomerWizard() {
     setTotalDays(emptyEnquiry.totalDays);
     setStartDateTime(emptyEnquiry.startDateTime);
   }
+
+  useEffect(() => {
+    if (!photoFile) {
+      setPhotoPreview("");
+      return;
+    }
+    const url = URL.createObjectURL(photoFile);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photoFile]);
 
   useEffect(() => {
     const onSignedOut = (event: Event) => {
@@ -329,11 +344,19 @@ export function NewCustomerWizard() {
       return;
     }
     if (!location) return;
+    const photoMessage = profilePhotoError(photoFile);
+    if (photoMessage) {
+      setPhotoError(photoMessage);
+      document.getElementById("photo")?.focus();
+      return;
+    }
+    if (!photoFile) return;
     const fullName = capitaliseName(billingName.trim());
     const idDocuments = chosenIdDocuments(files);
     const alternate = nationalNumber(alternatePhone);
     setPending(true);
     setFormError("");
+    setPhotoError("");
     try {
       const id = await createWalkInCustomer({
         phone: `+91${phone}`,
@@ -343,6 +366,7 @@ export function NewCustomerWizard() {
         idDocuments,
         alternatePhone: `+91${alternate}`,
         email: normalizeEmail(email) || undefined,
+        photo: photoFile,
       });
       setUploadedDocs(
         idDocuments.map((item) => idDocumentTypes.find((type) => type.value === item.type)?.label ?? item.type),
@@ -376,6 +400,9 @@ export function NewCustomerWizard() {
         setCopyNote("");
         setFormError("");
         setStep("done");
+      } else if (error instanceof CustomerServiceError && error.field === "photo") {
+        setPhotoError(error.message);
+        document.getElementById("photo")?.focus();
       } else if (error instanceof CustomerServiceError && error.field) {
         const field = error.field;
         setErrors((current) => ({ ...current, [field]: error.message }));
@@ -565,6 +592,16 @@ export function NewCustomerWizard() {
       <form className={styles.form} onSubmit={onCreate} noValidate>
         {recaptchaHost}
         <h2>Your details</h2>
+        <PhotoCropField
+          preview={photoPreview}
+          error={photoError}
+          pending={pending}
+          required
+          onCropped={(file) => {
+            setPhotoError("");
+            setPhotoFile(file);
+          }}
+        />
         <PhoneControl
           id="verifiedPhone"
           label="Mobile"

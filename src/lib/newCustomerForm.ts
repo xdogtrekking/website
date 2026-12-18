@@ -64,8 +64,9 @@ function acceptedIdFile(file: File): boolean {
   return /\.(png|jpe?g|webp|gif|pdf|heic|heif)$/i.test(file.name);
 }
 
-/** Optional profile photo. Images only, same 5 MB cap as an ID file. */
-export function profilePhotoError(file: File): string | null {
+/** Required profile photo after square crop. Images only, same 5 MB cap as an ID file. */
+export function profilePhotoError(file: File | null | undefined): string | null {
+  if (!file) return "Add a profile photo.";
   if (!file.type.startsWith("image/")) return "Upload a photo.";
   if (file.size > maxIdBytes) return "That photo is larger than 5 MB.";
   return null;

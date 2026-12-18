@@ -68,7 +68,8 @@ export type WalkInCustomer = {
   idDocuments: { type: IdDocumentType; file: File }[];
   alternatePhone: string;
   email?: string;
-  photo?: File;
+  /** Required. Square-cropped JPEG from the profile photo cropper. */
+  photo: File;
 };
 
 const RECAPTCHA_ELEMENT_ID = "recaptcha-container";
@@ -366,10 +367,8 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
   if (email && optionalEmailError(email)) {
     throw new CustomerServiceError("Enter a valid email, or leave it blank.", "email");
   }
-  if (customer.photo) {
-    const photoMessage = profilePhotoError(customer.photo);
-    if (photoMessage) throw new CustomerServiceError(photoMessage, "photo");
-  }
+  const photoMessage = profilePhotoError(customer.photo);
+  if (photoMessage) throw new CustomerServiceError(photoMessage, "photo");
   let id = "";
   let emailClaimed = false;
 
@@ -403,7 +402,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       idDocuments.push({ type: item.type, file: await getDownloadURL(objectRef) });
     }
 
-    const photoUrl = customer.photo ? await putProfilePhoto(id, customer.photo) : "";
+    const photoUrl = await putProfilePhoto(id, customer.photo);
 
     const payload: Record<string, unknown> = {
       id,
@@ -413,12 +412,12 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       address: customer.address,
       location: new GeoPoint(customer.location.lat, customer.location.lng),
       idDocuments,
+      photo: photoUrl,
       role: "user",
       enabled: true,
     };
     payload.alternatePhone = customer.alternatePhone;
     if (email) payload.email = email;
-    if (photoUrl) payload.photo = photoUrl;
 
     await setDoc(doc(db, "customers", id), payload);
     return id;
@@ -516,8 +515,8 @@ export type ProfileUpdate = {
   location: LatLng;
   alternatePhone: string;
   email?: string;
-  /** A file replaces the photo. Null clears it. Omit to leave it. */
-  photo?: File | null;
+  /** A file replaces the photo. Omit to leave it. Photo cannot be removed. */
+  photo?: File;
 };
 
 /**
@@ -549,6 +548,9 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
   if (!current) {
     throw new CustomerServiceError("Save your details once before updating them.");
   }
+  if (!current.photo && !update.photo) {
+    throw new CustomerServiceError("Add a profile photo.", "photo");
+  }
   const previous = current.email;
   const emailChanged = email !== previous;
   let claimed = false;
@@ -567,15 +569,13 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
       alternatePhone: update.alternatePhone,
     };
     if (emailChanged) patch.email = email ? email : deleteField();
-    let nextPhoto = "";
+    let nextPhoto = current.photo;
     if (update.photo) {
       nextPhoto = await putProfilePhoto(current.id, update.photo);
       patch.photo = nextPhoto;
-    } else if (update.photo === null && current.photo) {
-      patch.photo = deleteField();
     }
     await updateDoc(doc(db, "customers", current.id), patch);
-    if (current.photo && current.photo !== nextPhoto && (update.photo || update.photo === null)) {
+    if (update.photo && current.photo && current.photo !== nextPhoto) {
       await removeProfilePhoto(current.photo, current.id);
     }
     if (emailChanged && previous) {
