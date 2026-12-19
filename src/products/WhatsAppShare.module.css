@@ -1,44 +1,27 @@
-/* Floating corner placement is not in docs design/style.md. Offset uses the extracted page gutters.
-   Icon-only size, circle, and shadow follow the 48px icon button and --shadow-card.
-   UNVERIFIED, proposed, pending Avinash's confirmation. */
+/* Bottom-right of the page content, in normal flow, so the control does not cover Add to cart.
+   Outlined pill and 48px height follow docs design/style.md Buttons. */
 .share {
-  position: fixed;
-  right: var(--space-16);
-  bottom: max(var(--space-16), env(safe-area-inset-bottom));
-  z-index: var(--header-z);
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
+  margin-top: var(--space-24);
+  margin-left: auto;
   align-items: center;
   justify-content: center;
-  width: var(--space-48);
-  height: var(--space-48);
+  min-height: var(--space-48);
+  padding: 0 var(--space-24);
   border: 1px solid var(--color-ink-primary);
-  border-radius: var(--radius-circle);
+  border-radius: var(--radius-pill);
   background: var(--bg-card);
-  color: var(--color-ink-secondary);
-  box-shadow: var(--shadow-card);
+  color: var(--color-ink-primary);
+  font-weight: var(--font-weight-semibold);
   text-decoration: none;
 }
 
 .share:hover {
   background: var(--color-bg-subtle);
-  color: var(--color-ink-primary);
 }
 
 .share:focus-visible {
   outline: none;
   box-shadow: var(--shadow-focus);
-}
-
-@media (min-width: 744px) {
-  .share {
-    right: var(--space-24);
-    bottom: max(var(--space-24), env(safe-area-inset-bottom));
-  }
-}
-
-@media (min-width: 950px) {
-  .share {
-    right: var(--space-32);
-    bottom: max(var(--space-32), env(safe-area-inset-bottom));
-  }
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/Icon";
 import { absoluteUrl } from "@/config/site";
 import { whatsappShareHref, type WhatsAppShareKind } from "@/products/whatsappShare";
 import styles from "./WhatsAppShare.module.css";
@@ -36,14 +35,13 @@ export function WhatsAppShare({
       href={whatsappShareHref(kind, name, pageUrl)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Share on WhatsApp"
       onClick={(event) => {
         const nextUrl = currentPageUrl(fallbackUrl);
         setPageUrl(nextUrl);
         event.currentTarget.href = whatsappShareHref(kind, name, nextUrl);
       }}
     >
-      <Icon name="whatsapp" size={22} />
+      Share on WhatsApp
     </a>
   );
 }
