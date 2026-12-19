@@ -51,6 +51,7 @@
 
 .nav {
   display: none;
+  align-items: center;
   gap: 24px;
 }
 

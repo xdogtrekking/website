@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
+import { CategoriesMenu } from "./CategoriesMenu";
 import styles from "./Header.module.css";
 
 export function Header() {
@@ -44,6 +45,7 @@ export function Header() {
           {siteConfig.brand.shortName}
         </Link>
         <nav className={styles.nav} aria-label="Primary">
+          <CategoriesMenu />
           {siteConfig.nav.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
