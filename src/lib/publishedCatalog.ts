@@ -1,4 +1,4 @@
-import type { GearMode, Product, ProductPhoto } from "@/config/catalog";
+import type { CollectionDiscount, GearCollection, GearMode, Product, ProductPhoto } from "@/config/catalog";
 import { firebaseConfig } from "@/lib/firebase";
 
 type FirestoreValue = {
@@ -125,6 +125,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   const mode: GearMode = buy && !sell ? "buy" : "rent";
   const categoryIds = asStringArray(data.categoryIds);
   const categoryId = categoryIds[0] ?? asString(data.categoryId) ?? "";
+  const collectionIds = uniqueIds([...asStringArray(data.collectionIds), ...asStringArray(data.slugIds)]);
   const photos = photosFromAssets(data.assets);
   const ogImageUrl = asString(data.ogImageUrl);
   const seo = data.seo && typeof data.seo === "object" ? (data.seo as Record<string, unknown>) : undefined;
@@ -138,6 +139,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
     name,
     categoryId,
     categoryIds: categoryIds.length > 0 ? categoryIds : undefined,
+    collectionIds: collectionIds.length > 0 ? collectionIds : undefined,
     mode,
     priceBand: priceBand(mode, data.sortPrice),
     keywords,
@@ -150,9 +152,35 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   };
 }
 
-function productsUrl(pageToken?: string): string {
+function uniqueIds(ids: string[]): string[] {
+  return [...new Set(ids)];
+}
+
+function asNumber(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function discountFrom(value: unknown): CollectionDiscount | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const row = value as Record<string, unknown>;
+  const type = row.type === "fixed" ? "fixed" : "percent";
+  const amount = asNumber(row.value);
+  if (amount <= 0) return undefined;
+  return { type, value: amount };
+}
+
+export function collectionFromPublishedDoc(id: string, data: Record<string, unknown>): GearCollection | null {
+  if (!id) return null;
+  const pageSlug = asString(data.pageSlug) || asString(data.slug) || id;
+  const name = asString(data.name) || pageSlug;
+  if (!pageSlug || !name) return null;
+  const discount = discountFrom(data.discount);
+  return discount ? { id, pageSlug, name, discount } : { id, pageSlug, name };
+}
+
+function documentsUrl(collectionName: string, pageToken?: string): string {
   const url = new URL(
-    `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/products`,
+    `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${collectionName}`,
   );
   url.searchParams.set("pageSize", "300");
   url.searchParams.set("key", firebaseConfig.apiKey);
@@ -172,7 +200,7 @@ export async function fetchPublishedProducts(): Promise<ProductListRead> {
   let documentCount = 0;
   let pageToken: string | undefined;
   do {
-    const response = await fetch(productsUrl(pageToken), { method: "GET" });
+    const response = await fetch(documentsUrl("products", pageToken), { method: "GET" });
     if (!response.ok) {
       throw new Error(`Product list failed (${response.status})`);
     }
@@ -187,4 +215,46 @@ export async function fetchPublishedProducts(): Promise<ProductListRead> {
     pageToken = body.nextPageToken;
   } while (pageToken);
   return { documentCount, products };
+}
+
+async function listCollectionDocs(collectionName: string): Promise<GearCollection[]> {
+  const rows: GearCollection[] = [];
+  let pageToken: string | undefined;
+  do {
+    const response = await fetch(documentsUrl(collectionName, pageToken), { method: "GET" });
+    if (!response.ok) {
+      throw new Error(`${collectionName} list failed (${response.status})`);
+    }
+    const body = (await response.json()) as ListResponse;
+    for (const doc of body.documents ?? []) {
+      const id = asString(decodeFields(doc.fields).id) || documentId(doc.name);
+      const mapped = collectionFromPublishedDoc(id, decodeFields(doc.fields));
+      if (mapped) rows.push(mapped);
+    }
+    pageToken = body.nextPageToken;
+  } while (pageToken);
+  return rows;
+}
+
+async function listCollectionDocsSafe(collectionName: string): Promise<GearCollection[]> {
+  try {
+    return await listCollectionDocs(collectionName);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Read editorial collections. GET only.
+ * Prefer `collections`; also read leftover `slugs` until live docs are migrated.
+ */
+export async function fetchPublishedCollections(): Promise<GearCollection[]> {
+  const [current, legacy] = await Promise.all([
+    listCollectionDocsSafe("collections"),
+    listCollectionDocsSafe("slugs"),
+  ]);
+  const byId = new Map<string, GearCollection>();
+  for (const row of legacy) byId.set(row.id, row);
+  for (const row of current) byId.set(row.id, row);
+  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

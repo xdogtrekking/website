@@ -37,7 +37,8 @@ Walk-in sign-up: https://xdogtrekking.github.io/website/forms/new-customer/
 - `src/config/site.ts` — brand (name, shortName “Outdoor Gear”, logo), contact, nav
 - `src/config/catalog.ts` — sample categories and gear while Firestore has no product documents
 - Storefront lists, search, cart, and product pages show `published` products only. `draft` and `deleted` stay hidden. A failed catalogue read, or an empty `products` collection, keeps the sample catalogue. If live documents exist and none are published, the grid stays empty and uses the existing “Check back after the catalog publish” copy.
-- Published products (read-only): listing cards use `assets[].listingUrl` (400×400), the product page uses `assets[].url`, and share tags use `ogImageUrl`. If `listingUrl` or `ogImageUrl` is missing, the storefront uses `url`.
+- Published products (read-only): listing cards use `assets[].listingUrl` (400×400), the product page uses `assets[].url`, and share tags use `ogImageUrl`. If `listingUrl` or `ogImageUrl` is missing, the storefront uses `url`. Product membership reads `collectionIds`, and still accepts leftover `slugIds` until live documents are migrated.
+- Editorial collections: `/products/collections/` and `/products/collections/{pageSlug}/`. Collection documents are read from `collections`, then leftover `slugs`. The public segment stays `pageSlug`.
 - `public/catalog.json` — lean catalog seed for later MiniSearch
 - `src/lib/firebase.ts` — public Firebase web client config for the website app (inlined; not env vars; not the admin appId/measurementId)
 - `src/lib/cart.ts` — browser cart (`xdog.cart`); rental lines keep size and start/end dates; buy lines have no dates

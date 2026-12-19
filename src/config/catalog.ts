@@ -13,6 +13,19 @@ export type ProductPhoto = {
   listingUrl?: string;
 };
 
+export type CollectionDiscount = {
+  type: "percent" | "fixed";
+  value: number;
+};
+
+/** Editorial collection. Public path uses pageSlug, not the document id. */
+export type GearCollection = {
+  id: string;
+  pageSlug: string;
+  name: string;
+  discount?: CollectionDiscount;
+};
+
 export type Product = {
   id: string;
   slug: string;
@@ -20,6 +33,8 @@ export type Product = {
   categoryId: string;
   /** All category ids when the published document lists more than one. */
   categoryIds?: string[];
+  /** Editorial collection ids. Reads collectionIds, then legacy slugIds. */
+  collectionIds?: string[];
   mode: GearMode;
   priceBand: string;
   keywords: string[];
@@ -168,6 +183,24 @@ export function productsForCategory(slug: string, list: Product[] = products) {
 
 export function productBySlug(slug: string, list: Product[] = products) {
   return list.find((item) => item.slug === slug);
+}
+
+export function collectionByPageSlug(pageSlug: string, list: GearCollection[]) {
+  return list.find((item) => item.pageSlug === pageSlug);
+}
+
+export function productsForCollection(collectionId: string, list: Product[] = products) {
+  return list.filter((item) => (item.collectionIds ?? []).includes(collectionId));
+}
+
+export function collectionHref(pageSlug: string) {
+  return `/products/collections/${pageSlug}/`;
+}
+
+export function collectionDiscountLabel(discount: CollectionDiscount | undefined) {
+  if (!discount || discount.value <= 0) return "";
+  if (discount.type === "fixed") return `₹${discount.value.toLocaleString("en-IN")} off`;
+  return `${discount.value}% off`;
 }
 
 export function productById(id: string, list: Product[] = products) {
