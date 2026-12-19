@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductPageCart } from "@/cart/ProductPageCart";
 import { ProductMedia } from "@/products/ProductMedia";
+import { WhatsAppShare } from "@/products/WhatsAppShare";
 import { productBySlug } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
 import { productHref, withMissingSlug } from "@/products/paths";
@@ -51,6 +52,7 @@ export default async function ProductPage({ params }: Props) {
           <ProductPageCart product={product} />
         </div>
       </div>
+      <WhatsAppShare kind="product" name={product.name} path={productHref(product.slug)} />
     </div>
   );
 }

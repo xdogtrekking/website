@@ -1,0 +1,27 @@
+/* Bottom-right of the page content, in normal flow, so the control does not cover Add to cart.
+   Outlined pill and 48px height follow docs design/style.md Buttons. */
+.share {
+  display: flex;
+  width: fit-content;
+  margin-top: var(--space-24);
+  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-48);
+  padding: 0 var(--space-24);
+  border: 1px solid var(--color-ink-primary);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--color-ink-primary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.share:hover {
+  background: var(--color-bg-subtle);
+}
+
+.share:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}

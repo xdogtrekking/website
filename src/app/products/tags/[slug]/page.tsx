@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductGrid } from "@/products/ProductCard";
+import { WhatsAppShare } from "@/products/WhatsAppShare";
 import { combosForTag, productsForTag, tagByPageSlug } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
 import { comboHref, tagHref, withMissingSlug } from "@/products/paths";
@@ -53,6 +54,7 @@ export default async function TagPage({ params }: Props) {
           ))}
         </ul>
       ) : null}
+      <WhatsAppShare kind="tag" name={tag.name} path={tagHref(tag.pageSlug)} />
     </div>
   );
 }

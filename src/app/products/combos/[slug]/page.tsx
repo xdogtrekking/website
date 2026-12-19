@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductGrid } from "@/products/ProductCard";
+import { WhatsAppShare } from "@/products/WhatsAppShare";
 import { comboByPageSlug, productById } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
 import { comboHref, withMissingSlug } from "@/products/paths";
@@ -55,6 +56,7 @@ export default async function ComboPage({ params }: Props) {
         </div>
       </div>
       <ProductGrid products={members} categories={catalog.categories} />
+      <WhatsAppShare kind="combo" name={combo.name} path={comboHref(combo.pageSlug)} />
     </div>
   );
 }

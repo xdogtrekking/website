@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CollectionCartAdds } from "@/cart/CollectionCartAdds";
 import { ProductGrid } from "@/products/ProductCard";
+import { WhatsAppShare } from "@/products/WhatsAppShare";
 import {
   collectionByPageSlug,
   collectionDiscountLabel,
@@ -56,6 +57,7 @@ export default async function CollectionPage({ params }: Props) {
       <p className={styles.lead}>{discount ? `${discount} on this collection.` : "Gear in this collection."}</p>
       <ProductGrid products={members} categories={catalog.categories} collectionId={collection.id} />
       <CollectionCartAdds products={members} collectionId={collection.id} />
+      <WhatsAppShare kind="collection" name={collection.name} path={collectionHref(collection.pageSlug)} />
     </div>
   );
 }

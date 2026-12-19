@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CategoryPills } from "@/products/CategoryPills";
 import { Filters } from "@/products/Filters";
 import { ProductGrid } from "@/products/ProductCard";
+import { WhatsAppShare } from "@/products/WhatsAppShare";
 import { categoryBySlug, productsForCategory } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
 import { categoryHref, withMissingSlug } from "@/products/paths";
@@ -48,6 +49,7 @@ export default async function CategoryPage({ params }: Props) {
           categories={catalog.categories}
         />
       </div>
+      <WhatsAppShare kind="category" name={category.name} path={categoryHref(category.slug)} />
     </div>
   );
 }
