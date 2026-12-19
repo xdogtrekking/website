@@ -4,6 +4,7 @@ import Link from "next/link";
 import { productById } from "@/config/catalog";
 import { Shimmer } from "@/components/Shimmer";
 import { useAccountStatus } from "@/components/account/accountStatus";
+import { Icon } from "@/components/Icon";
 import { GearPhoto } from "@/products/GearPhoto";
 import { listingImageUrl } from "@/products/productImages";
 import { useCatalog } from "@/products/CatalogProvider";
@@ -82,24 +83,40 @@ export function CartLines({ quote }: { quote: CartQuote }) {
               {priced?.note ? <p className={styles.meta}>{priced.note}</p> : null}
             </div>
             <div className={styles.actions}>
-              <label className={styles.qty}>
-                Quantity
-                <input
-                  type="number"
-                  min={1}
-                  inputMode="numeric"
-                  value={line.quantity}
-                  onChange={(event) => {
-                    const next = Number(event.target.value);
-                    if (Number.isSafeInteger(next) && next >= 1) {
-                      cart.setQuantity(line.id, next);
-                    }
-                  }}
-                />
-              </label>
-              <button type="button" className={styles.remove} onClick={() => cart.remove(line.id)}>
-                Remove
+              <button type="button" className={styles.remove} aria-label="Remove" onClick={() => cart.remove(line.id)}>
+                <Icon name="close" size={18} />
               </button>
+              <div className={styles.qty}>
+                <span id={`qty-${line.id}`} className={styles.sr}>
+                  Quantity
+                </span>
+                <div className={styles.stepper} role="group" aria-labelledby={`qty-${line.id}`}>
+                  <button
+                    type="button"
+                    className={styles.step}
+                    aria-label="Decrease quantity"
+                    onClick={() => {
+                      const next = Math.max(1, line.quantity - 1);
+                      if (next !== line.quantity) cart.setQuantity(line.id, next);
+                    }}
+                  >
+                    <svg className={styles.stepIcon} viewBox="0 0 28 28" aria-hidden="true">
+                      <path d="M7 14h14" />
+                    </svg>
+                  </button>
+                  <span className={styles.qtyValue}>{line.quantity}</span>
+                  <button
+                    type="button"
+                    className={styles.step}
+                    aria-label="Increase quantity"
+                    onClick={() => cart.setQuantity(line.id, Math.max(1, line.quantity + 1))}
+                  >
+                    <svg className={styles.stepIcon} viewBox="0 0 28 28" aria-hidden="true">
+                      <path d="M14 7v14M7 14h14" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
             </div>
           </li>
         );
