@@ -15,7 +15,14 @@ import styles from "./CustomerSession.module.css";
  */
 export function CustomerSession({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState("");
-  const [status, setStatus] = useState<AccountStatus>({ signedIn: false, ready: false, completion: null, photo: null });
+  const [status, setStatus] = useState<AccountStatus>({
+    signedIn: false,
+    ready: false,
+    completion: null,
+    photo: null,
+    customerId: null,
+    authUid: null,
+  });
 
   useEffect(() => {
     const stored = sessionStorage.getItem(SIGN_OUT_REASON_KEY);
@@ -48,10 +55,24 @@ export function CustomerSession({ children }: { children: ReactNode }) {
       hadCustomer = false;
       ending = false;
       if (!user) {
-        setStatus({ signedIn: false, ready: true, completion: null, photo: null });
+        setStatus({
+          signedIn: false,
+          ready: true,
+          completion: null,
+          photo: null,
+          customerId: null,
+          authUid: null,
+        });
         return;
       }
-      setStatus({ signedIn: true, ready: false, completion: null, photo: null });
+      setStatus({
+        signedIn: true,
+        ready: false,
+        completion: null,
+        photo: null,
+        customerId: null,
+        authUid: user.uid,
+      });
 
       const customers = query(
         collection(getFirebaseFirestore(), "customers"),
@@ -69,7 +90,15 @@ export function CustomerSession({ children }: { children: ReactNode }) {
             setNotice("");
             const data = snap.empty ? null : (snap.docs[0].data() as Record<string, unknown>);
             const photo = typeof data?.photo === "string" && data.photo.startsWith("https://") ? data.photo : null;
-            setStatus({ signedIn: true, ready: true, completion: profileCompletion(data), photo });
+            const storedId = typeof data?.id === "string" && data.id ? data.id : snap.docs[0]?.id ?? null;
+            setStatus({
+              signedIn: true,
+              ready: true,
+              completion: profileCompletion(data),
+              photo,
+              customerId: storedId,
+              authUid: user.uid,
+            });
             return;
           }
           void endSession(reason);

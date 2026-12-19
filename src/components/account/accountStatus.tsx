@@ -8,9 +8,20 @@ export type AccountStatus = {
   ready: boolean;
   completion: ProfileCompletion | null;
   photo: string | null;
+  /** Customer document id when this phone already has a customer. */
+  customerId: string | null;
+  /** Firebase Auth uid after OTP. Used only to keep a signed-in browser cart apart. */
+  authUid: string | null;
 };
 
-const empty: AccountStatus = { signedIn: false, ready: false, completion: null, photo: null };
+const empty: AccountStatus = {
+  signedIn: false,
+  ready: false,
+  completion: null,
+  photo: null,
+  customerId: null,
+  authUid: null,
+};
 
 const AccountStatusContext = createContext<AccountStatus>(empty);
 

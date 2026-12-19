@@ -2,13 +2,16 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { Product } from "@/config/catalog";
-import { MAX_QUANTITY } from "./cart";
+import { useAccountStatus } from "@/components/account/accountStatus";
 import { useCart } from "./CartProvider";
 import styles from "./AddToCart.module.css";
 
 export function AddToCart({ product }: { product: Product }) {
   const cart = useCart();
+  const account = useAccountStatus();
+  const router = useRouter();
   const rent = product.mode === "rent";
   const sizes = product.sizes?.filter((value) => value.trim().length > 0) ?? [];
   const [size, setSize] = useState("");
@@ -18,6 +21,17 @@ export function AddToCart({ product }: { product: Product }) {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!account.ready) {
+      setError("The cart is still loading.");
+      setAdded(false);
+      return;
+    }
+    if (!account.signedIn) {
+      setError("Log in to add this to the cart.");
+      setAdded(false);
+      router.push("/login/");
+      return;
+    }
     const result = cart.add({
       productId: product.id,
       quantity,
@@ -28,6 +42,7 @@ export function AddToCart({ product }: { product: Product }) {
     if (result.error) {
       setError(result.error);
       setAdded(false);
+      if (result.error === "Log in to add this to the cart.") router.push("/login/");
       return;
     }
     setError("");
@@ -55,7 +70,6 @@ export function AddToCart({ product }: { product: Product }) {
         <input
           type="number"
           min={1}
-          max={MAX_QUANTITY}
           inputMode="numeric"
           value={quantity}
           onChange={(event) => {

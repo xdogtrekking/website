@@ -106,3 +106,20 @@
 .remove:hover {
   background: var(--color-bg-subtle);
 }
+
+.checkout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin-top: var(--space-24);
+}
+
+.checkoutTitle {
+  font-size: var(--font-size-16);
+  font-weight: 600;
+}
+
+.error {
+  color: var(--text-dark);
+  font-size: var(--font-size-14);
+}

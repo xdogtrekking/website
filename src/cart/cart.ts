@@ -1,13 +1,11 @@
 import type { Product } from "@/config/catalog";
 
-export const CART_STORAGE_KEY = "xdog.cart";
-export const MAX_QUANTITY = 20;
-
 export type CartLine = {
   lineId: string;
   productId: string;
   quantity: number;
   size?: string;
+  collectionId?: string;
   start?: string;
   end?: string;
 };
@@ -16,9 +14,15 @@ export type AddDraft = {
   productId: string;
   quantity: number;
   size: string;
+  collectionId?: string;
   start: string;
   end: string;
 };
+
+/** Browser key for one signed-in customer. This is not the Firestore cart schema. */
+export function cartStorageKey(customerKey: string): string {
+  return `xdog.cart.customer.${customerKey}`;
+}
 
 type StoredCart = { v: 1; lines: CartLine[] };
 
@@ -29,14 +33,16 @@ export function isIsoDate(value: string): boolean {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
+/** Whole number of at least 1. No cart maximum; inventory and product caps decide later. */
 function quantityOk(value: number): boolean {
-  return Number.isInteger(value) && value >= 1 && value <= MAX_QUANTITY;
+  return Number.isSafeInteger(value) && value >= 1;
 }
 
 function lineOk(line: CartLine, products: Product[]): boolean {
   const product = products.find((item) => item.id === line.productId);
   if (!product || !product.available) return false;
   if (!line.lineId || !quantityOk(line.quantity)) return false;
+  if (line.collectionId !== undefined && !line.collectionId.trim()) return false;
   if (product.mode === "buy") {
     return line.size === undefined && line.start === undefined && line.end === undefined;
   }
@@ -70,13 +76,18 @@ export function itemCount(lines: CartLine[]): number {
   return lines.reduce((sum, line) => sum + line.quantity, 0);
 }
 
-function sameRental(line: CartLine, draft: AddDraft): boolean {
+/** Same product, size, and collection increase quantity on the existing line. */
+function sameCartLine(line: CartLine, draft: AddDraft): boolean {
   return (
     line.productId === draft.productId &&
     (line.size ?? "") === draft.size &&
-    line.start === draft.start &&
-    line.end === draft.end
+    (line.collectionId ?? "") === (draft.collectionId ?? "")
   );
+}
+
+function withCollection(line: CartLine, collectionId: string | undefined): CartLine {
+  const id = collectionId?.trim() ?? "";
+  return id ? { ...line, collectionId: id } : line;
 }
 
 export function addLine(
@@ -90,15 +101,15 @@ export function addLine(
     return { lines, error: "That product is not in the catalogue." };
   }
   if (!quantityOk(draft.quantity)) {
-    return { lines, error: `Quantity stays between 1 and ${MAX_QUANTITY}.` };
+    return { lines, error: "Quantity is a whole number of at least 1." };
   }
 
   if (product.mode === "buy") {
-    const existing = lines.find((line) => line.productId === product.id && line.size === undefined);
+    const existing = lines.find((line) => sameCartLine(line, { ...draft, size: "" }));
     if (existing) {
       const quantity = existing.quantity + draft.quantity;
       if (!quantityOk(quantity)) {
-        return { lines, error: `Quantity stays between 1 and ${MAX_QUANTITY}.` };
+        return { lines, error: "Quantity is a whole number of at least 1." };
       }
       return {
         lines: lines.map((line) => (line.lineId === existing.lineId ? { ...line, quantity } : line)),
@@ -106,7 +117,10 @@ export function addLine(
       };
     }
     return {
-      lines: [...lines, { lineId, productId: product.id, quantity: draft.quantity }],
+      lines: [
+        ...lines,
+        withCollection({ lineId, productId: product.id, quantity: draft.quantity }, draft.collectionId),
+      ],
       error: null,
     };
   }
@@ -123,11 +137,11 @@ export function addLine(
     return { lines, error: "The end date is on or after the start date." };
   }
 
-  const existing = lines.find((line) => sameRental(line, draft));
+  const existing = lines.find((line) => sameCartLine(line, draft));
   if (existing) {
     const quantity = existing.quantity + draft.quantity;
     if (!quantityOk(quantity)) {
-      return { lines, error: `Quantity stays between 1 and ${MAX_QUANTITY}.` };
+      return { lines, error: "Quantity is a whole number of at least 1." };
     }
     return {
       lines: lines.map((line) => (line.lineId === existing.lineId ? { ...line, quantity } : line)),
@@ -138,14 +152,17 @@ export function addLine(
   return {
     lines: [
       ...lines,
-      {
-        lineId,
-        productId: product.id,
-        quantity: draft.quantity,
-        ...(draft.size ? { size: draft.size } : {}),
-        start: draft.start,
-        end: draft.end,
-      },
+      withCollection(
+        {
+          lineId,
+          productId: product.id,
+          quantity: draft.quantity,
+          ...(draft.size ? { size: draft.size } : {}),
+          start: draft.start,
+          end: draft.end,
+        },
+        draft.collectionId,
+      ),
     ],
     error: null,
   };

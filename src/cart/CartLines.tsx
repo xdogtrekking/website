@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { productById } from "@/config/catalog";
 import { Shimmer } from "@/components/Shimmer";
+import { useAccountStatus } from "@/components/account/accountStatus";
 import { useCatalog } from "@/products/CatalogProvider";
 import frame from "@/components/account/AccountTabs.module.css";
-import { MAX_QUANTITY } from "./cart";
 import { useCart } from "./CartProvider";
 import styles from "./CartLines.module.css";
 
@@ -19,8 +19,9 @@ function displayDate(value: string): string {
 export function CartLines() {
   const cart = useCart();
   const catalog = useCatalog();
+  const account = useAccountStatus();
 
-  if (!cart.ready) {
+  if (!account.ready || !cart.ready || !account.signedIn) {
     return (
       <div className={frame.status} aria-busy="true">
         <Shimmer className={frame.sentence} />
@@ -66,12 +67,11 @@ export function CartLines() {
                 <input
                   type="number"
                   min={1}
-                  max={MAX_QUANTITY}
                   inputMode="numeric"
                   value={line.quantity}
                   onChange={(event) => {
                     const next = Number(event.target.value);
-                    if (Number.isInteger(next) && next >= 1 && next <= MAX_QUANTITY) {
+                    if (Number.isSafeInteger(next) && next >= 1) {
                       cart.setQuantity(line.lineId, next);
                     }
                   }}
