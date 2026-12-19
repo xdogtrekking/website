@@ -1,28 +1,8 @@
 import Link from "next/link";
 import { categories as sampleCategories, type Category } from "@/config/catalog";
-import { Icon } from "@/components/Icon";
-import type { IconName } from "@/components/icons";
-import { glyphs } from "@/components/icons";
 import { categoryHref } from "./paths";
+import { CategoryIcon, categoryIconName } from "./CategoryIcon";
 import styles from "./CategoryPills.module.css";
-
-const icons: Record<string, IconName> = {
-  backpacks: "backpack",
-  tents: "tent",
-  sleeping: "sleeping-bag",
-  footwear: "boot",
-  jackets: "down-jacket",
-  poles: "trekking-pole",
-};
-
-function isIconName(value: string): value is IconName {
-  return value in glyphs;
-}
-
-function categoryIconName(category: Category): IconName {
-  if (category.icon && isIconName(category.icon)) return category.icon;
-  return icons[category.id] ?? "backpack";
-}
 
 export function CategoryPills({
   categories = sampleCategories,
@@ -55,7 +35,7 @@ export function CategoryPills({
               aria-current={current ? "page" : undefined}
             >
               <span className={styles.icon} aria-hidden style={hex ? { background: hex } : undefined}>
-                <Icon name={categoryIconName(category)} />
+                <CategoryIcon name={categoryIconName(category.icon)} />
               </span>
               <span className={styles.label}>{category.name}</span>
             </Link>
