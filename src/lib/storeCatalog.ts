@@ -10,15 +10,17 @@ let cached: Promise<StoreCatalog> | null = null;
 
 async function loadUncached(): Promise<StoreCatalog> {
   try {
-    const published = await fetchPublishedProducts();
-    if (published.length > 0) return { source: "firestore", products: published };
+    const read = await fetchPublishedProducts();
+    // Live documents exist: show only published rows. An all-draft or all-deleted
+    // collection stays empty instead of bringing the sample catalogue back.
+    if (read.documentCount > 0) return { source: "firestore", products: read.products };
   } catch {
     // Keep the sample catalogue so listings stay up when the read fails.
   }
   return { source: "sample", products: sampleProducts };
 }
 
-/** Build-time and request-time catalogue. Empty Firestore falls back to the sample rows. */
+/** Build-time and request-time catalogue. A failed or empty Firestore read falls back to the sample rows. */
 export function loadStoreCatalog(): Promise<StoreCatalog> {
   if (!cached) cached = loadUncached();
   return cached;

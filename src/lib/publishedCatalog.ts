@@ -99,9 +99,19 @@ function priceBand(mode: GearMode, sortPrice: unknown): string {
   return mode === "buy" ? rupees(sortPrice) : `From ${rupees(sortPrice)} / day`;
 }
 
+/**
+ * Storefront shows published rows, plus legacy rows with no status.
+ * `draft` and `deleted` stay off listings, search, cart, and PDP.
+ * Firestore rules still allow reading those documents, so this filter is required.
+ */
+export function isShownOnStorefront(status: unknown): boolean {
+  const value = asString(status);
+  if (value === "draft" || value === "deleted") return false;
+  return value === "" || value === "published";
+}
+
 function isStorefrontProduct(data: Record<string, unknown>): boolean {
-  const status = asString(data.status);
-  return status === "" || status === "published";
+  return isShownOnStorefront(data.status);
 }
 
 export function productFromPublishedDoc(id: string, data: Record<string, unknown>): Product | null {
@@ -150,9 +160,16 @@ function productsUrl(pageToken?: string): string {
   return url.toString();
 }
 
-/** Read published products. GET only — this storefront never writes the catalogue. */
-export async function fetchPublishedProducts(): Promise<Product[]> {
+export type ProductListRead = {
+  /** Documents returned by the list, including `draft` and `deleted`. */
+  documentCount: number;
+  products: Product[];
+};
+
+/** Read storefront products. GET only — this storefront never writes the catalogue. */
+export async function fetchPublishedProducts(): Promise<ProductListRead> {
   const products: Product[] = [];
+  let documentCount = 0;
   let pageToken: string | undefined;
   do {
     const response = await fetch(productsUrl(pageToken), { method: "GET" });
@@ -161,11 +178,13 @@ export async function fetchPublishedProducts(): Promise<Product[]> {
     }
     const body = (await response.json()) as ListResponse;
     for (const doc of body.documents ?? []) {
-      const id = asString(decodeFields(doc.fields).id) || documentId(doc.name);
-      const mapped = productFromPublishedDoc(id, decodeFields(doc.fields));
+      documentCount += 1;
+      const fields = decodeFields(doc.fields);
+      const id = asString(fields.id) || documentId(doc.name);
+      const mapped = productFromPublishedDoc(id, fields);
       if (mapped) products.push(mapped);
     }
     pageToken = body.nextPageToken;
   } while (pageToken);
-  return products;
+  return { documentCount, products };
 }

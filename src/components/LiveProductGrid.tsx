@@ -9,9 +9,9 @@ type Props = {
   pick: "featured" | "all" | { category: string };
 };
 
-export function LiveProductGrid({ initial, pick }: Props) {
+export function LiveProductGrid({ pick }: Props) {
   const catalog = useCatalog();
-  const list = catalog.products.length > 0 ? catalog.products : initial;
+  const list = catalog.products;
   const products =
     pick === "featured" ? featuredProducts(list) : pick === "all" ? list : productsForCategory(pick.category, list);
   return <ProductGrid products={products} />;
