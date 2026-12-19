@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductPageCart } from "@/cart/ProductPageCart";
+import { ProductDescription } from "@/products/ProductDescription";
 import { ProductMedia } from "@/products/ProductMedia";
 import { ProductMembership } from "@/products/ProductMembership";
+import { descriptionPlainText } from "@/products/productDescription";
 import { WhatsAppShare } from "@/products/WhatsAppShare";
 import { productBySlug } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = productBySlug(slug, catalog.products);
   if (!product) return { title: catalogueNotFoundTitle("product") };
 
-  const description = product.description ?? siteConfig.brand.tagline;
+  const description = product.description ? descriptionPlainText(product.description) : siteConfig.brand.tagline;
   return shareMetadata({
     title: product.name,
     description,
@@ -52,7 +54,7 @@ export default async function ProductPage({ params }: Props) {
             collections={catalog.collections}
           />
           <h1 className={styles.title}>{product.name}</h1>
-          {product.description ? <p className={styles.lead}>{product.description}</p> : null}
+          {product.description ? <ProductDescription description={product.description} /> : null}
           <ProductPageCart product={product} />
         </div>
       </div>
