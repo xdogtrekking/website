@@ -5,7 +5,6 @@ export type RentalCatalog = {
   products: Product[];
   combos: Combo[];
   collections: GearCollection[];
-  defaultDays: number[] | null;
 };
 
 export type LineQuote = {
@@ -56,20 +55,9 @@ export function rentalDays(start: string, end: string): number | null {
   return days >= 1 ? days : null;
 }
 
-/**
- * Effective day map. Product override wins over catalogue default days.
- * When default days cannot be read, use the day rows stored on the document.
- */
-export function effectiveDayPrices(
-  dayPrices: DayPrice[] | undefined,
-  daysOverride: number[] | null | undefined,
-  defaultDays: number[] | null,
-): DayPrice[] {
-  const rows = [...(dayPrices ?? [])].sort((a, b) => a.days - b.days);
-  const offered = daysOverride && daysOverride.length > 0 ? daysOverride : defaultDays;
-  if (!offered || offered.length === 0) return rows;
-  const allowed = new Set(offered);
-  return rows.filter((row) => allowed.has(row.days));
+/** Every stored day-price row is offered. The row key is the rental length. */
+export function offeredDayPrices(dayPrices: DayPrice[] | undefined): DayPrice[] {
+  return [...(dayPrices ?? [])].sort((a, b) => a.days - b.days);
 }
 
 /**
@@ -107,10 +95,10 @@ export function applyCollectionDiscount(amount: number, discount: CollectionDisc
 function lineRows(line: CartLine, catalog: RentalCatalog): DayPrice[] {
   if (line.comboId) {
     const combo = catalog.combos.find((item) => item.id === line.comboId);
-    return effectiveDayPrices(combo?.dayPrices, null, null);
+    return offeredDayPrices(combo?.dayPrices);
   }
   const product = line.productId ? catalog.products.find((item) => item.id === line.productId) : undefined;
-  return effectiveDayPrices(product?.dayPrices, product?.daysOverride, catalog.defaultDays);
+  return offeredDayPrices(product?.dayPrices);
 }
 
 export function quoteCartLine(line: CartLine, days: number | null, catalog: RentalCatalog): LineQuote {

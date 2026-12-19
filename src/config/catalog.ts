@@ -87,8 +87,7 @@ export type Product = {
   /** Open Graph preview. Distinct from listingUrl and the PDP url. */
   ogImageUrl?: string;
   description?: string;
-  /** null uses catalog default days. A list offers only those days. */
-  daysOverride?: number[] | null;
+  /** Offered rental lengths are the keys of these stored price rows. */
   dayPrices?: DayPrice[];
 };
 

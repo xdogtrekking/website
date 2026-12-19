@@ -8,7 +8,6 @@ type CatalogApi = {
   categories: Category[];
   combos: Combo[];
   collections: GearCollection[];
-  defaultDays: number[] | null;
 };
 
 const CatalogContext = createContext<CatalogApi | null>(null);
@@ -19,18 +18,16 @@ export function CatalogProvider({
   categories,
   combos,
   collections,
-  defaultDays,
   children,
 }: {
   products: Product[];
   categories: Category[];
   combos: Combo[];
   collections: GearCollection[];
-  defaultDays: number[] | null;
   children: ReactNode;
 }) {
   return (
-    <CatalogContext.Provider value={{ products, categories, combos, collections, defaultDays }}>
+    <CatalogContext.Provider value={{ products, categories, combos, collections }}>
       {children}
     </CatalogContext.Provider>
   );

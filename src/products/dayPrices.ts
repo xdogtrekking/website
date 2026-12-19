@@ -23,17 +23,3 @@ export function dayPricesFrom(value: unknown): DayPrice[] {
   }
   return rows;
 }
-
-/** Product day override. null means use the catalogue default days. */
-export function daysOverrideFrom(value: unknown): number[] | null {
-  if (value == null) return null;
-  if (!Array.isArray(value)) return null;
-  const days = value.map(positiveInt).filter((item): item is number => item != null);
-  return days.length > 0 ? days : null;
-}
-
-export function defaultDaysFrom(value: unknown): number[] | null {
-  if (!Array.isArray(value)) return null;
-  const days = value.map(positiveInt).filter((item): item is number => item != null);
-  return days.length > 0 ? days : null;
-}

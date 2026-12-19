@@ -6,7 +6,7 @@ import {
   isPublishedStatus,
   queryPublishedFirestoreDocuments,
 } from "@/lib/firestoreRest";
-import { dayPricesFrom, daysOverrideFrom } from "./dayPrices";
+import { dayPricesFrom } from "./dayPrices";
 import { photosFromAssets } from "./photosFromAssets";
 
 function sizesFromAttributes(attributes: unknown): string[] {
@@ -73,7 +73,6 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
     photos: photos.length > 0 ? photos : undefined,
     ogImageUrl: ogImageUrl || undefined,
     description: description || undefined,
-    daysOverride: daysOverrideFrom(data.daysOverride),
     dayPrices: dayPrices.length > 0 ? dayPrices : undefined,
   };
 }
