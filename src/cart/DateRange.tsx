@@ -58,12 +58,14 @@ export function DateRange({ start, end, onChange }: Props) {
 
   function pick(day: string) {
     if (day < today) return;
-    if (!start || day < start) {
+    // A finished range, or no start yet: this click is the new start.
+    if (!start || end) {
       onChange({ start: day, end: "" });
       return;
     }
-    if (day === start) {
-      onChange({ start, end: "" });
+    // Start is chosen and the end is still open. An earlier day resets the start.
+    if (day <= start) {
+      onChange({ start: day, end: "" });
       return;
     }
     onChange({ start, end: day });

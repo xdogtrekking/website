@@ -22,8 +22,8 @@ export function CartBoard() {
     () => (ready ? defaultRentalRange(cart.lines, catalog) : { start: "", end: "" }),
     [ready, cart.lines, catalog],
   );
-  const start = picked?.start ?? fallback.start;
-  const end = picked?.end ?? fallback.end;
+  const start = picked ? picked.start : fallback.start;
+  const end = picked ? picked.end : fallback.end;
   const quote = useMemo(() => quoteCart(cart.lines, start, end, catalog), [cart.lines, start, end, catalog]);
 
   return (
