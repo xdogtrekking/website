@@ -19,7 +19,16 @@ export type AddDraft = {
   end: string;
 };
 
-/** Browser key for one signed-in customer. This is not the Firestore cart schema. */
+/**
+ * Decided cart path: customers/{customerId}/cart.
+ * The line document id is still open, and rules do not allow this path yet.
+ * Do not write cart lines onto the customer document.
+ */
+export function cartCollectionPath(customerId: string): string {
+  return `customers/${customerId}/cart`;
+}
+
+/** Browser key for one signed-in customer while the line document id stays open. */
 export function cartStorageKey(customerKey: string): string {
   return `xdog.cart.customer.${customerKey}`;
 }
