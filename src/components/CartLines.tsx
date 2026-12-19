@@ -14,12 +14,12 @@ function displayDate(value: string): string {
   );
 }
 
-export function CartLines() {
+export function CartLines({ embedded = false }: { embedded?: boolean }) {
   const cart = useCart();
   const catalog = useCatalog();
 
   return (
-    <div className={styles.page}>
+    <div className={embedded ? undefined : styles.page}>
       <h1 className={styles.title}>Cart</h1>
       {cart.ready && cart.lines.length === 0 ? (
         <>

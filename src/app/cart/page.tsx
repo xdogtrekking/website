@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import { CartLines } from "@/components/CartLines";
+import { CartAccount } from "@/components/account/CartAccount";
 
 export const metadata: Metadata = { title: "Cart" };
 
 export default function CartPage() {
-  return (
-    <div className="container">
-      <CartLines />
-    </div>
-  );
+  return <CartAccount />;
 }

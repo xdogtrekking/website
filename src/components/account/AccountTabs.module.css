@@ -24,6 +24,7 @@
   flex-wrap: nowrap;
   align-self: stretch;
   flex: 0 0 auto;
+  justify-content: space-between;
   gap: var(--space-4);
   width: 100%;
   max-width: 100%;
@@ -67,6 +68,28 @@
   flex: none;
 }
 
+/* Four labelled tabs do not fit the 375px row with icons. Labels and the
+   cart count stay; icons return on the desktop column. */
+@media (max-width: 743px) {
+  .iconWrap {
+    display: none;
+  }
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--space-24);
+  height: var(--space-24);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-circle);
+  background: var(--color-ink-primary);
+  color: var(--text-on-accent);
+  font-size: var(--font-size-14);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 .dot {
   position: absolute;
   /*
@@ -100,6 +123,7 @@
 
   .tabs {
     flex-direction: column;
+    justify-content: flex-start;
     align-self: flex-start;
     width: max-content;
     max-width: 11rem;

@@ -45,7 +45,7 @@ Firestore and Storage security rules and Firebase deploy config live in the priv
 
 ### Cart
 
-`/cart/` stores lines in the browser (works before login). A rental line needs a size and start and end dates; a buy line does not. Quantity and remove persist; max quantity is 20. The header shows the item count.
+`/cart/` stores lines in the browser (works before login). A rental line needs a size and start and end dates; a buy line does not. Quantity and remove persist; max quantity is 20. After sign-in, Cart is the second profile tab and shows the item count.
 
 ### Account and walk-in
 
@@ -55,4 +55,4 @@ One to four ID files (Aadhaar, DL, Voter ID, College ID; at least one) are store
 
 Account login is `/login/` (phone OTP) and then `/profile/`, where the same person saves or updates full name, delivery address, map pin, alternate phone, optional email, ID documents, and a required square profile photo (`customers.photo`: crop then 400×400 JPEG; replace only, not remove). The first save also uploads ID documents. Later visits show those documents as already on file; a completed profile can still add ID types that are not on file. After Delivery Address the profile always shows that full name and delivery address are the billing name and billing address on order invoices.
 
-Profile, Orders, and Settings are the signed-in tabs (row on a phone, column from 744px). Settings is where that customer signs out. A teal dot stays at the top-right corner of the header account circle and the Profile tab until photo, full name, delivery address, map pin, one ID document, and alternate phone are saved. Enable Phone auth and authorized domains before testing on Pages (see docs `firebase/FIREBASE_SETUP.md`).
+Profile, Cart, Orders, and Settings are the signed-in tabs (row on a phone, column from 744px). On a phone the row fills the width and the tabs are spaced evenly. Settings is where that customer signs out. A teal dot stays at the top-right corner of the header account circle and the Profile tab until photo, full name, delivery address, map pin, one ID document, and alternate phone are saved. Enable Phone auth and authorized domains before testing on Pages (see docs `firebase/FIREBASE_SETUP.md`).

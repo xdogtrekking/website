@@ -76,30 +76,6 @@
   gap: 8px;
 }
 
-.cart {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-height: var(--space-48);
-  padding: 0 var(--space-16);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-ink-primary);
-  background: var(--bg-card);
-  color: var(--text-dark);
-  font-size: var(--font-size-14);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.cart:hover {
-  background: var(--color-bg-subtle);
-}
-
-.cartCount {
-  min-width: 1.25rem;
-  text-align: center;
-}
-
 .login {
   display: none;
   align-items: center;
