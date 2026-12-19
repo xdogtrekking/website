@@ -20,12 +20,11 @@
   text-decoration: none;
 }
 
-/* Icon is --space-32 so it sits inside the 48px circle. The supplied file is 16px. */
+/* Icon is --space-32 so it sits inside the 48px circle. The supplied file is 256px. */
 .share img {
   display: block;
   width: var(--space-32);
   height: var(--space-32);
-  image-rendering: pixelated;
 }
 
 .share:focus-visible {

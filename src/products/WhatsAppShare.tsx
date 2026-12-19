@@ -5,7 +5,7 @@ import { absoluteUrl, withBasePath } from "@/config/site";
 import { whatsappShareHref, type WhatsAppShareKind } from "@/products/whatsappShare";
 import styles from "./WhatsAppShare.module.css";
 
-const shareIcon = withBasePath("/icons/whatsapp-fab-icon.png");
+const shareIcon = withBasePath("/icons/whatsapp-fab-icon-outline.png");
 
 /** Current page URL without a hash, so the shared link matches what the visitor is viewing. */
 function currentPageUrl(fallback: string): string {
@@ -72,7 +72,7 @@ export function WhatsAppShare({
         event.currentTarget.href = whatsappShareHref(kind, name, nextUrl);
       }}
     >
-      <img src={shareIcon} alt="" width={16} height={16} />
+      <img src={shareIcon} alt="" width={256} height={256} />
     </a>
     </>
   );
