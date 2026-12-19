@@ -5,7 +5,8 @@
 .share {
   position: fixed;
   right: var(--space-16);
-  bottom: max(var(--space-16), env(safe-area-inset-bottom));
+  /* --share-covered is the mobile browser chrome below the visual viewport. */
+  bottom: calc(max(var(--space-16), env(safe-area-inset-bottom)) + var(--share-covered, 0px));
   z-index: var(--header-z);
   display: inline-flex;
   align-items: center;
@@ -19,11 +20,12 @@
   text-decoration: none;
 }
 
-/* Icon is --space-32 so it sits inside the 48px circle. */
+/* Icon is --space-32 so it sits inside the 48px circle. The supplied file is 16px. */
 .share img {
   display: block;
   width: var(--space-32);
   height: var(--space-32);
+  image-rendering: pixelated;
 }
 
 .share:focus-visible {
@@ -31,16 +33,22 @@
   box-shadow: var(--shadow-focus);
 }
 
+/* In-flow space so the last control can scroll above the fixed circle. */
+.clearance {
+  display: block;
+  height: calc(var(--space-48) + var(--space-16));
+}
+
 @media (min-width: 744px) {
   .share {
     right: var(--space-24);
-    bottom: max(var(--space-24), env(safe-area-inset-bottom));
+    bottom: calc(max(var(--space-24), env(safe-area-inset-bottom)) + var(--share-covered, 0px));
   }
 }
 
 @media (min-width: 950px) {
   .share {
     right: var(--space-32);
-    bottom: max(var(--space-32), env(safe-area-inset-bottom));
+    bottom: calc(max(var(--space-32), env(safe-area-inset-bottom)) + var(--share-covered, 0px));
   }
 }

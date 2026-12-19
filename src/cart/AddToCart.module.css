@@ -91,3 +91,13 @@
 .outline:hover {
   background: var(--color-bg-subtle);
 }
+
+/* Phone: leave the floating share circle's corner clear of Add to cart.
+   Circle is --space-48 and the phone gutter is --space-16. */
+@media (max-width: 743px) {
+  .primary,
+  .outline {
+    width: calc(100% - var(--space-48) - var(--space-16));
+    margin-right: calc(var(--space-48) + var(--space-16));
+  }
+}

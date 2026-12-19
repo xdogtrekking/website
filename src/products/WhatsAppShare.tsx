@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { absoluteUrl, withBasePath } from "@/config/site";
 import { whatsappShareHref, type WhatsAppShareKind } from "@/products/whatsappShare";
 import styles from "./WhatsAppShare.module.css";
 
-const shareIcon = withBasePath("/icons/whatsapp-share.png");
+const shareIcon = withBasePath("/icons/whatsapp-fab-icon.png");
 
 /** Current page URL without a hash, so the shared link matches what the visitor is viewing. */
 function currentPageUrl(fallback: string): string {
@@ -26,13 +26,41 @@ export function WhatsAppShare({
 }) {
   const fallbackUrl = absoluteUrl(path);
   const [pageUrl, setPageUrl] = useState(fallbackUrl);
+  const shareRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     setPageUrl(currentPageUrl(fallbackUrl));
   }, [fallbackUrl]);
 
+  useEffect(() => {
+    const node = shareRef.current;
+    const viewport = window.visualViewport;
+    if (!node || !viewport) return;
+    const share = node;
+    const view = viewport;
+
+    /** Keep the circle above mobile browser chrome, which covers the layout viewport bottom. */
+    function place() {
+      const covered = Math.max(0, window.innerHeight - view.height - view.offsetTop);
+      share.style.setProperty("--share-covered", `${covered}px`);
+    }
+
+    place();
+    viewport.addEventListener("resize", place);
+    viewport.addEventListener("scroll", place);
+    window.addEventListener("resize", place);
+    return () => {
+      viewport.removeEventListener("resize", place);
+      viewport.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+    };
+  }, []);
+
   return (
+    <>
+    <span className={styles.clearance} aria-hidden="true" />
     <a
+      ref={shareRef}
       className={styles.share}
       href={whatsappShareHref(kind, name, pageUrl)}
       target="_blank"
@@ -44,7 +72,8 @@ export function WhatsAppShare({
         event.currentTarget.href = whatsappShareHref(kind, name, nextUrl);
       }}
     >
-      <img src={shareIcon} alt="" width={32} height={32} />
+      <img src={shareIcon} alt="" width={16} height={16} />
     </a>
+    </>
   );
 }
