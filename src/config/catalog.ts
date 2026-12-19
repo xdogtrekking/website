@@ -7,11 +7,19 @@ export type Category = {
   blurb: string;
 };
 
+/** Photo pair from docs products-firestore (4e04b39). listingUrl is the 400×400 file. */
+export type ProductPhoto = {
+  url: string;
+  listingUrl?: string;
+};
+
 export type Product = {
   id: string;
   slug: string;
   name: string;
   categoryId: string;
+  /** All category ids when the published document lists more than one. */
+  categoryIds?: string[];
   mode: GearMode;
   priceBand: string;
   keywords: string[];
@@ -21,6 +29,10 @@ export type Product = {
   label?: string;
   /** Sample sizes so a rental line can record a choice. The catalogue import replaces them. */
   sizes?: string[];
+  photos?: ProductPhoto[];
+  /** Open Graph preview. Distinct from listingUrl and the PDP url. */
+  ogImageUrl?: string;
+  description?: string;
 };
 
 export const categories: Category[] = [
@@ -141,20 +153,31 @@ export function categoryBySlug(slug: string) {
   return categories.find((item) => item.slug === slug);
 }
 
-export function productsForCategory(slug: string) {
-  if (slug === "all") return products;
-  if (slug === "buy") return products.filter((item) => item.mode === "buy");
+export function productCategoryIds(product: Product): string[] {
+  if (product.categoryIds && product.categoryIds.length > 0) return product.categoryIds;
+  return [product.categoryId];
+}
+
+export function productsForCategory(slug: string, list: Product[] = products) {
+  if (slug === "all") return list;
+  if (slug === "buy") return list.filter((item) => item.mode === "buy");
   const category = categoryBySlug(slug);
   if (!category) return [];
-  return products.filter((item) => item.categoryId === category.id);
+  return list.filter((item) => productCategoryIds(item).includes(category.id) || productCategoryIds(item).includes(category.slug));
 }
 
-export function productBySlug(slug: string) {
-  return products.find((item) => item.slug === slug);
+export function productBySlug(slug: string, list: Product[] = products) {
+  return list.find((item) => item.slug === slug);
 }
 
-export function productById(id: string) {
-  return products.find((item) => item.id === id);
+export function productById(id: string, list: Product[] = products) {
+  return list.find((item) => item.id === id);
+}
+
+/** Home featured row. Published Firestore rows have no featured flag, so the row shows every published product. */
+export function featuredProducts(list: Product[] = products) {
+  const featured = list.filter((item) => item.featured);
+  return featured.length > 0 ? featured : list;
 }
 
 export const categoryParams = [

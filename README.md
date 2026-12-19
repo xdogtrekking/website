@@ -35,7 +35,8 @@ Walk-in sign-up: https://xdogtrekking.github.io/website/forms/new-customer/
 ## Config
 
 - `src/config/site.ts` — brand (name, shortName “Outdoor Gear”, logo), contact, nav
-- `src/config/catalog.ts` — categories and featured gear
+- `src/config/catalog.ts` — sample categories and gear while Firestore has no published products
+- Published products (read-only): listing cards use `assets[].listingUrl` (400×400), the product page uses `assets[].url`, and share tags use `ogImageUrl`. If `listingUrl` or `ogImageUrl` is missing, the storefront uses `url`.
 - `public/catalog.json` — lean catalog seed for later MiniSearch
 - `src/lib/firebase.ts` — public Firebase web client config for the website app (inlined; not env vars; not the admin appId/measurementId)
 - `src/lib/cart.ts` — browser cart (`xdog.cart`); rental lines keep size and start/end dates; buy lines have no dates

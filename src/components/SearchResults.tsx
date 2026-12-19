@@ -3,20 +3,21 @@
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { ProductGrid } from "@/components/ProductCard";
-import { products } from "@/config/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 
 export function SearchResults() {
   const params = useSearchParams();
+  const catalog = useCatalog();
   const query = (params.get("q") ?? "").trim().toLowerCase();
   const matched = useMemo(() => {
-    if (!query) return products;
-    return products.filter((item) => {
+    if (!query) return catalog.products;
+    return catalog.products.filter((item) => {
       const haystack = [item.name, item.categoryId, ...item.keywords, ...item.destinations]
         .join(" ")
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [query]);
+  }, [catalog.products, query]);
 
   return <ProductGrid products={matched} />;
 }

@@ -1,13 +1,21 @@
 /** Brand, contact, and nav. Do not hardcode these in components. */
 const shopPhoneDigits = "919945555897";
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const origin = process.env.NEXT_PUBLIC_SITE_ORIGIN ?? "http://localhost:3000";
 
 /** Prefix a public-file path with the GitHub Pages base path when the build sets one. */
 export function withBasePath(path: string): string {
   return `${basePath}${path}`;
 }
 
+/** Absolute storefront URL for Open Graph tags. Crawlers need the full origin. */
+export function absoluteUrl(path: string): string {
+  const normalised = path.startsWith("/") ? path : `/${path}`;
+  return `${origin}${basePath}${normalised}`;
+}
+
 export const siteConfig = {
+  origin,
   brand: {
     name: "XDog Trekking",
     shortName: "Outdoor Gear",

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { products } from "@/config/catalog";
+import { useCatalog } from "./CatalogProvider";
 import {
   CART_STORAGE_KEY,
   addLine,
@@ -29,15 +29,16 @@ function persist(lines: CartLine[]) {
   window.localStorage.setItem(CART_STORAGE_KEY, serializeCart(lines));
 }
 
-function storedLines(): CartLine[] {
-  return readCart(window.localStorage.getItem(CART_STORAGE_KEY), products);
-}
-
 export function CartProvider({ children }: { children: ReactNode }) {
+  const catalog = useCatalog();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
   const linesRef = useRef<CartLine[]>([]);
   const loaded = useRef(false);
+
+  function storedLines(): CartLine[] {
+    return readCart(window.localStorage.getItem(CART_STORAGE_KEY), catalog.products);
+  }
 
   useEffect(() => {
     if (loaded.current) {
@@ -61,7 +62,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   function add(draft: AddDraft) {
     const base = loaded.current ? linesRef.current : storedLines();
     loaded.current = true;
-    const next = addLine(base, draft, products, crypto.randomUUID());
+    const next = addLine(base, draft, catalog.products, crypto.randomUUID());
     if (!next.error) commit(next.lines);
     else setReady(true);
     return { error: next.error };

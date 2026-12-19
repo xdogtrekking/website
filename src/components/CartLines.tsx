@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { productById } from "@/config/catalog";
 import { MAX_QUANTITY } from "@/lib/cart";
+import { useCatalog } from "./CatalogProvider";
 import { useCart } from "./CartProvider";
 import styles from "./CartLines.module.css";
 
@@ -15,6 +16,7 @@ function displayDate(value: string): string {
 
 export function CartLines() {
   const cart = useCart();
+  const catalog = useCatalog();
 
   return (
     <div className={styles.page}>
@@ -30,7 +32,7 @@ export function CartLines() {
       {cart.lines.length > 0 ? (
         <ul className={styles.list}>
           {cart.lines.map((line) => {
-            const product = productById(line.productId);
+            const product = productById(line.productId, catalog.products);
             if (!product) return null;
             const rent = product.mode === "rent";
             return (

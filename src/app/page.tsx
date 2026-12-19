@@ -1,12 +1,13 @@
 import { CategoryPills } from "@/components/CategoryPills";
 import { ProductGrid } from "@/components/ProductCard";
 import { SearchBar } from "@/components/SearchBar";
-import { products } from "@/config/catalog";
+import { featuredProducts } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
+import { loadStoreCatalog } from "@/lib/storeCatalog";
 import styles from "./page.module.css";
 
-export default function HomePage() {
-  const featured = products.filter((item) => item.featured);
+export default async function HomePage() {
+  const catalog = await loadStoreCatalog();
   return (
     <>
       <section className={styles.hero} aria-labelledby="hero-title">
@@ -27,7 +28,7 @@ export default function HomePage() {
           <h2 id="featured-title" className={styles.sectionTitle}>
             Featured for the trail
           </h2>
-          <ProductGrid products={featured} />
+          <ProductGrid products={featuredProducts(catalog.products)} />
         </section>
       </div>
     </>

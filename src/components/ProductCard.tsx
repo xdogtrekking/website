@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Product } from "@/config/catalog";
 import { categories } from "@/config/catalog";
-import { GearPhoto } from "./GearPhoto";
+import { ProductPhoto } from "./ProductPhoto";
 import { Shimmer } from "./Shimmer";
 import styles from "./ProductCard.module.css";
 
@@ -28,8 +28,8 @@ export function ProductGrid({ products }: { products: Product[] }) {
   }
   return (
     <div className={styles.grid}>
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+      {products.map((product, index) => (
+        <ProductCard key={product.id} product={product} priority={index < 2} />
       ))}
     </div>
   );
@@ -43,13 +43,13 @@ function cardBadge(label: string | undefined): "New" | "Popular" | null {
   return null;
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
   const category = categories.find((item) => item.id === product.categoryId);
   const badge = cardBadge(product.label);
   return (
     <Link href={`/product/${product.slug}/`} className={styles.card}>
       <div className={styles.photo}>
-        <GearPhoto kind={product.categoryId} label={product.name} />
+        <ProductPhoto product={product} priority={priority} />
         {badge === "New" ? <span className={`${styles.badge} ${styles.badgeNew}`}>New</span> : null}
         {badge === "Popular" ? <span className={`${styles.badge} ${styles.badgePopular}`}>Popular</span> : null}
       </div>

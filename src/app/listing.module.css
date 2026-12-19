@@ -106,6 +106,7 @@
 }
 
 .frame {
+  display: block;
   box-shadow: var(--shadow-card);
 }
 
@@ -118,6 +119,7 @@
   /* UNVERIFIED, proposed, pending Avinash's confirmation — thumb pixel size not extracted; 1:1 + gap 8px are */
   width: 64px;
   flex: 0 0 auto;
+  padding: 0;
   border: 1px solid var(--border-color);
   cursor: pointer;
   background: var(--bg-card);
