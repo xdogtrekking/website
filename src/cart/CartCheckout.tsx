@@ -6,11 +6,12 @@ import { useAccountStatus } from "@/components/account/accountStatus";
 import { Shimmer } from "@/components/Shimmer";
 import frame from "@/components/account/AccountTabs.module.css";
 import { useCart } from "./CartProvider";
+import { rupees, type CartQuote } from "./rentalPrice";
 import styles from "./CartLines.module.css";
 
 const PROFILE_CHECKOUT_ERROR = "Complete your profile before checkout.";
 
-export function CartCheckout() {
+export function CartCheckout({ quote }: { quote: CartQuote }) {
   const router = useRouter();
   const account = useAccountStatus();
   const cart = useCart();
@@ -42,6 +43,10 @@ export function CartCheckout() {
       <h2 id="cart-checkout" className={styles.checkoutTitle}>
         Checkout
       </h2>
+      <p className={styles.total}>
+        Total {quote.total != null ? rupees(quote.total) : "—"}
+      </p>
+      {quote.total == null ? <p className={styles.meta}>The total shows when every line has a rental price.</p> : null}
       {blocked ? (
         <>
           <p className={styles.error} role="alert">

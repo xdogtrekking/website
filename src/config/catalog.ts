@@ -15,6 +15,13 @@ export type ProductPhoto = {
   listingUrl?: string;
 };
 
+/** One rental duration. Payable is discountedPrice when that field is present, otherwise price. */
+export type DayPrice = {
+  days: number;
+  price: number;
+  discountedPrice?: number;
+};
+
 export type CollectionDiscount = {
   type: "percent" | "fixed";
   value: number;
@@ -52,6 +59,8 @@ export type Combo = {
   /** Read only when a combo document already stores a share image. Combos have no required ogImageUrl. */
   ogImageUrl?: string;
   priceBand?: string;
+  /** Combo day map. Cart prices a combo from this map only. */
+  dayPrices?: DayPrice[];
 };
 
 export type Product = {
@@ -78,6 +87,9 @@ export type Product = {
   /** Open Graph preview. Distinct from listingUrl and the PDP url. */
   ogImageUrl?: string;
   description?: string;
+  /** null uses catalog default days. A list offers only those days. */
+  daysOverride?: number[] | null;
+  dayPrices?: DayPrice[];
 };
 
 export const categories: Category[] = [

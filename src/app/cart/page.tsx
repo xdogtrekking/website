@@ -1,7 +1,6 @@
 import { AccountTabs } from "@/components/account/AccountTabs";
 import frame from "@/components/account/AccountTabs.module.css";
-import { CartCheckout } from "@/cart/CartCheckout";
-import { CartLines } from "@/cart/CartLines";
+import { CartBoard } from "@/cart/CartBoard";
 import styles from "../listing.module.css";
 
 export const metadata = { title: "Cart" };
@@ -13,8 +12,7 @@ export default function CartPage() {
         <AccountTabs current="cart" />
         <div className={frame.body}>
           <h1 className={styles.title}>Cart</h1>
-          <CartLines />
-          <CartCheckout />
+          <CartBoard />
         </div>
       </div>
     </div>

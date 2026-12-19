@@ -9,6 +9,7 @@ import {
 import { fetchPublishedCollections } from "@/collections/publishedCollections";
 import { fetchCategories } from "@/products/publishedCategories";
 import { fetchPublishedCombos } from "@/products/publishedCombos";
+import { fetchDefaultDays } from "@/products/catalogSettings";
 import { fetchPublishedProducts } from "@/products/publishedProducts";
 import { fetchTags } from "@/products/publishedTags";
 
@@ -19,6 +20,8 @@ export type StoreCatalog = {
   categories: Category[];
   tags: GearTag[];
   combos: Combo[];
+  /** Catalogue default rental days. null when catalogSettings is not publicly readable. */
+  defaultDays: number[] | null;
 };
 
 let cached: Promise<StoreCatalog> | null = null;
@@ -33,22 +36,23 @@ async function loadCollections(): Promise<GearCollection[]> {
 }
 
 async function loadUncached(): Promise<StoreCatalog> {
-  const [collections, categories, tags, combos] = await Promise.all([
+  const [collections, categories, tags, combos, defaultDays] = await Promise.all([
     loadCollections(),
     fetchCategories(),
     fetchTags(),
     fetchPublishedCombos(),
+    fetchDefaultDays(),
   ]);
   try {
     const read = await fetchPublishedProducts();
     // Published query returned rows: show those products only.
     if (read.documentCount > 0) {
-      return { source: "firestore", products: read.products, collections, categories, tags, combos };
+      return { source: "firestore", products: read.products, collections, categories, tags, combos, defaultDays };
     }
   } catch {
     // Keep the sample catalogue so listings stay up when the read fails.
   }
-  return { source: "sample", products: sampleProducts, collections, categories, tags, combos };
+  return { source: "sample", products: sampleProducts, collections, categories, tags, combos, defaultDays };
 }
 
 /** Build-time and request-time catalogue. A failed or empty Firestore read falls back to the sample rows. */

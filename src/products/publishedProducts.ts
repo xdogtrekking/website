@@ -6,6 +6,7 @@ import {
   isPublishedStatus,
   queryPublishedFirestoreDocuments,
 } from "@/lib/firestoreRest";
+import { dayPricesFrom, daysOverrideFrom } from "./dayPrices";
 import { photosFromAssets } from "./photosFromAssets";
 
 function sizesFromAttributes(attributes: unknown): string[] {
@@ -53,6 +54,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   const brand = asString(data.brand);
   const keywords = [name, brand, ...categoryIds].filter((item) => item.length > 0);
   const sizes = mode === "rent" ? sizesFromAttributes(data.attributes) : [];
+  const dayPrices = dayPricesFrom(data.dayPrices);
 
   return {
     id,
@@ -71,6 +73,8 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
     photos: photos.length > 0 ? photos : undefined,
     ogImageUrl: ogImageUrl || undefined,
     description: description || undefined,
+    daysOverride: daysOverrideFrom(data.daysOverride),
+    dayPrices: dayPrices.length > 0 ? dayPrices : undefined,
   };
 }
 

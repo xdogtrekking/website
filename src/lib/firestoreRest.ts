@@ -157,3 +157,15 @@ export async function queryPublishedFirestoreDocuments(
 export function isPublishedStatus(status: unknown): boolean {
   return asString(status) === "published";
 }
+
+/** Read one document. Used for catalogue settings the published query cannot list. */
+export async function fetchFirestoreDocument(
+  path: string,
+): Promise<Record<string, unknown> | null> {
+  const response = await fetch(`${documentsBase()}/${path}?key=${firebaseConfig.apiKey}`);
+  if (response.status === 404 || response.status === 403) return null;
+  if (!response.ok) throw new Error(`Document read failed (${response.status})`);
+  const doc = (await response.json()) as FirestoreDocument;
+  if (!doc.fields) return null;
+  return decodeFields(doc.fields);
+}

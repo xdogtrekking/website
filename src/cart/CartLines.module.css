@@ -1,6 +1,14 @@
 .lead {
   color: var(--text-gray);
   font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  margin-bottom: var(--space-24);
+}
+
+.dates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
   margin-bottom: var(--space-24);
 }
 
@@ -12,20 +20,44 @@
 }
 
 .line {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-16);
-  border: 1px solid var(--border-color);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: var(--space-12);
+  padding: var(--space-12);
   border-radius: var(--radius-card);
   background: var(--bg-card);
   box-shadow: var(--shadow-card);
 }
 
+/* UNVERIFIED, proposed, pending Avinash's confirmation — cart thumb size; 1:1 and --radius-card are extracted */
+.thumb {
+  position: relative;
+  width: 64px;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--color-bg-subtle);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
 .name {
-  font-size: var(--font-size-16);
-  font-weight: 600;
-  margin-bottom: var(--space-8);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body);
+  color: var(--text-dark);
 }
 
 .name a {
@@ -35,9 +67,18 @@
 .meta {
   color: var(--text-gray);
   font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+}
+
+.price {
+  /* weight 700 at 14px UNVERIFIED in docs — same working value as the product card price */
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-dark);
 }
 
 .actions {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -46,24 +87,30 @@
 
 .qty {
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: var(--space-8);
   font-size: var(--font-size-14);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--text-dark);
 }
 
 .qty input {
-  width: 6rem;
+  width: auto;
+  min-width: var(--space-48);
   min-height: var(--space-48);
-  padding: 12px var(--space-16);
+  padding: var(--space-12) var(--space-16);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
   background: var(--bg-card);
   font: inherit;
   font-size: var(--font-size-16);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--text-dark);
+}
+
+.qty input:hover {
+  border-color: var(--border-hover);
 }
 
 .qty input:focus-visible {
@@ -100,7 +147,7 @@
   border: 1px solid var(--color-ink-primary);
   background: var(--bg-card);
   color: var(--text-dark);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .remove:hover {
@@ -116,7 +163,13 @@
 
 .checkoutTitle {
   font-size: var(--font-size-16);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
+}
+
+.total {
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-dark);
 }
 
 .error {

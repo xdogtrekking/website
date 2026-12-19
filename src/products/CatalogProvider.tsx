@@ -1,11 +1,14 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import type { Category, Product } from "@/config/catalog";
+import type { Category, Combo, GearCollection, Product } from "@/config/catalog";
 
 type CatalogApi = {
   products: Product[];
   categories: Category[];
+  combos: Combo[];
+  collections: GearCollection[];
+  defaultDays: number[] | null;
 };
 
 const CatalogContext = createContext<CatalogApi | null>(null);
@@ -14,13 +17,23 @@ const CatalogContext = createContext<CatalogApi | null>(null);
 export function CatalogProvider({
   products,
   categories,
+  combos,
+  collections,
+  defaultDays,
   children,
 }: {
   products: Product[];
   categories: Category[];
+  combos: Combo[];
+  collections: GearCollection[];
+  defaultDays: number[] | null;
   children: ReactNode;
 }) {
-  return <CatalogContext.Provider value={{ products, categories }}>{children}</CatalogContext.Provider>;
+  return (
+    <CatalogContext.Provider value={{ products, categories, combos, collections, defaultDays }}>
+      {children}
+    </CatalogContext.Provider>
+  );
 }
 
 export function useCatalog(): CatalogApi {
