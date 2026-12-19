@@ -1,5 +1,5 @@
 /**
- * Raster brand icons from public/brand/xdog-logo.png.
+ * White tent mark on a Glacier Teal square, from the tent glyph.
  * Writes favicon.ico (16, 32, 48), apple-touch-icon.png (180),
  * and the PWA icons (192, 512). Sharp is Next's optional dependency.
  */
@@ -9,7 +9,19 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const source = join(root, "public/brand/xdog-logo.png");
+const teal = "#0E6F73";
+
+function tentSvg(size) {
+  const pad = size * 0.22;
+  const scale = (size - pad * 2) / 28;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+  <rect width="${size}" height="${size}" fill="${teal}"/>
+  <g transform="translate(${pad} ${pad}) scale(${scale})" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 6L4.5 22.5h19L14 6Z"/>
+    <path d="M12 3.5L14 6l2-2.5M10.5 22.5L14 14.5l3.5 8"/>
+  </g>
+</svg>`;
+}
 
 const outputs = [
   { file: "public/apple-touch-icon.png", size: 180 },
@@ -42,10 +54,7 @@ function icoFromPngs(images) {
 }
 
 async function png(size) {
-  return sharp(source)
-    .resize(size, size, { fit: "fill" })
-    .png()
-    .toBuffer();
+  return sharp(Buffer.from(tentSvg(size))).png().toBuffer();
 }
 
 const faviconImages = [];

@@ -12,9 +12,7 @@ export const siteConfig = {
     name: "XDog Trekking",
     shortName: "Outdoor Gear",
     tagline: "Gear for the trail, ready when you are",
-    /** Traced from public/brand/xdog-logo.png. */
-    logo: "/brand/logo.svg",
-    /** Ink and teal sampled from that logo. Same teal as the accent token. */
+    /** Deep Slate and Glacier Teal from the brand spec. */
     ink: "#131b1c",
     teal: "#0e6f73",
   },

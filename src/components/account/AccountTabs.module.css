@@ -37,13 +37,12 @@
   gap: var(--space-8);
   min-height: 48px;
   padding: 0 var(--space-12);
-  border-radius: var(--radius-md);
-  /* UNVERIFIED, proposed, pending Avinash's confirmation — same 2px weight as the old underline */
-  border-bottom: 2px solid transparent;
-  border-left: 2px solid transparent;
-  font-size: 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-ink-primary);
+  background: var(--bg-card);
+  font-size: var(--font-size-14);
   font-weight: 600;
-  color: var(--text-gray);
+  color: var(--text-dark);
   text-decoration: none;
   transition:
     color var(--duration-base) var(--ease-standard),
@@ -51,15 +50,10 @@
     border-color var(--duration-base) var(--ease-standard);
 }
 
-.tab:hover {
-  color: var(--text-dark);
-  background: var(--bg-main);
-}
-
+.tab:hover,
 .tab[aria-current="page"] {
   color: var(--text-dark);
-  background: var(--color-brand-soft);
-  border-bottom-color: var(--color-accent);
+  background: var(--color-bg-subtle);
 }
 
 .label {
@@ -109,11 +103,6 @@
     align-self: flex-start;
     width: max-content;
     max-width: 11rem;
-  }
-
-  .tab[aria-current="page"] {
-    border-bottom-color: transparent;
-    border-left-color: var(--color-accent);
   }
 }
 

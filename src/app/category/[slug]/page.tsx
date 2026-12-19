@@ -1,3 +1,4 @@
+import { CategoryPills } from "@/components/CategoryPills";
 import { Filters } from "@/components/Filters";
 import { ProductGrid } from "@/components/ProductCard";
 import { categoryBySlug, categoryParams, productsForCategory } from "@/config/catalog";
@@ -27,6 +28,7 @@ export default async function CategoryPage({ params }: Props) {
 
   return (
     <div className={`container ${styles.page}`}>
+      <CategoryPills active={category?.slug} embedded />
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.lead}>{blurb}</p>
       <div className={styles.stack}>

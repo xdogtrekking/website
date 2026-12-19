@@ -13,21 +13,34 @@ const icons: Record<string, IconName> = {
   poles: "trekking-pole",
 };
 
-export function CategoryPills() {
+export function CategoryPills({ active, embedded = false }: { active?: string; embedded?: boolean }) {
   return (
-    <section className={styles.section} id="categories" aria-labelledby="categories-title">
+    <section
+      className={styles.section}
+      id="categories"
+      aria-labelledby="categories-title"
+      data-embedded={embedded ? "true" : undefined}
+    >
       <h2 id="categories-title" className={styles.title}>
         Browse gear
       </h2>
       <div className={styles.row}>
-        {categories.map((category) => (
-          <Link key={category.id} href={`/category/${category.slug}/`} className={styles.pill}>
-            <span className={styles.icon} aria-hidden>
-              <Icon name={icons[category.id] ?? "backpack"} />
-            </span>
-            {category.name}
-          </Link>
-        ))}
+        {categories.map((category) => {
+          const current = active === category.slug;
+          return (
+            <Link
+              key={category.id}
+              href={`/category/${category.slug}/`}
+              className={styles.pill}
+              aria-current={current ? "page" : undefined}
+            >
+              <span className={styles.icon} aria-hidden>
+                <Icon name={icons[category.id] ?? "backpack"} />
+              </span>
+              <span className={styles.label}>{category.name}</span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
