@@ -7,6 +7,8 @@ import type { Product } from "@/config/catalog";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { productSizes } from "./cart";
 import { useCart } from "./CartProvider";
+import { DayPriceOptions } from "./DayPriceOptions";
+import { offeredDayPrices } from "./rentalPrice";
 import styles from "./AddToCart.module.css";
 
 export function AddToCart({ product, collectionId }: { product: Product; collectionId?: string }) {
@@ -15,7 +17,9 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   const router = useRouter();
   const rent = product.mode === "rent";
   const sizes = productSizes(product);
+  const dayRows = rent ? offeredDayPrices(product.dayPrices) : [];
   const [size, setSize] = useState("");
+  const [selectedDays, setSelectedDays] = useState<number | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
@@ -32,6 +36,11 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
       setError("Log in to add this to the cart.");
       setAdded(false);
       router.push("/login/");
+      return;
+    }
+    if (dayRows.length > 0 && selectedDays == null) {
+      setError("Choose a rental length.");
+      setAdded(false);
       return;
     }
     setPending(true);
@@ -55,6 +64,9 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   return (
     <form className={styles.form} onSubmit={(event) => void onSubmit(event)}>
       <p className={styles.mode}>{rent ? "Rent" : "Buy"}</p>
+      {rent ? (
+        <DayPriceOptions dayPrices={product.dayPrices} selectedDays={selectedDays} onSelect={setSelectedDays} />
+      ) : null}
       {sizes.length > 0 ? (
         <label className={styles.field}>
           Size
