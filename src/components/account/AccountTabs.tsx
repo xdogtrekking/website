@@ -40,23 +40,28 @@ export function AccountTabs({
   return (
     <nav className={styles.tabs} aria-label="Account">
       {tabs.map((tab) => (
-        <Link
-          key={tab.id}
-          href={tab.href}
-          className={styles.tab}
-          aria-current={current === tab.id ? "page" : undefined}
-        >
-          {tab.icon ? (
-            <span className={styles.iconWrap}>
-              <Icon name={tab.icon} size={18} />
-            </span>
-          ) : null}
-          <span className={styles.label}>{tab.label}</span>
-          {tab.id === "profile" && unfinished ? <span className={styles.dot} aria-hidden /> : null}
-          {tab.id === "profile" && unfinished ? <span className={styles.sr}>Details still needed</span> : null}
-          {tab.id === "cart" && cartHasItems ? <span className={styles.dot} aria-hidden /> : null}
-          {tab.id === "cart" && cartHasItems ? <span className={styles.sr}>Items in cart</span> : null}
-        </Link>
+        <span key={tab.id} className={styles.tabSlot}>
+          <span className={styles.tabSizer} aria-hidden="true">
+            <Icon name="settings" size={18} />
+            Settings
+          </span>
+          <Link
+            href={tab.href}
+            className={styles.tab}
+            aria-current={current === tab.id ? "page" : undefined}
+          >
+            {tab.icon ? (
+              <span className={styles.iconWrap}>
+                <Icon name={tab.icon} size={18} />
+              </span>
+            ) : null}
+            <span className={styles.label}>{tab.label}</span>
+            {tab.id === "profile" && unfinished ? <span className={styles.dot} aria-hidden /> : null}
+            {tab.id === "profile" && unfinished ? <span className={styles.sr}>Details still needed</span> : null}
+            {tab.id === "cart" && cartHasItems ? <span className={styles.dot} aria-hidden /> : null}
+            {tab.id === "cart" && cartHasItems ? <span className={styles.sr}>Items in cart</span> : null}
+          </Link>
+        </span>
       ))}
     </nav>
   );

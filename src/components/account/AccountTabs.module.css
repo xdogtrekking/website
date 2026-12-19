@@ -18,25 +18,54 @@
   max-width: 560px;
 }
 
+/* Phone: one nowrap pill row. Scroll sideways when the four account tabs do not fit. */
 .tabs {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
   align-self: stretch;
   flex: 0 0 auto;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-8);
   width: 100%;
   max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.tabSlot {
+  display: grid;
+  flex: 0 0 auto;
+}
+
+.tabSizer,
+.tab {
+  grid-area: 1 / 1;
+}
+
+/* Hidden Settings label at the selected weight. Every tab uses that width, so the bar stays even. */
+.tabSizer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--space-48);
+  padding: 0 var(--space-12);
+  border: 1px solid transparent;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .tab {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: var(--space-8);
-  min-height: 48px;
+  width: 100%;
+  min-height: var(--space-48);
   padding: 0 var(--space-12);
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-ink-primary);
@@ -45,6 +74,7 @@
   font-weight: 600;
   color: var(--text-dark);
   text-decoration: none;
+  white-space: nowrap;
   transition:
     color var(--duration-base) var(--ease-standard),
     background-color var(--duration-base) var(--ease-standard),
@@ -66,14 +96,6 @@
   width: 18px;
   height: 18px;
   flex: none;
-}
-
-/* Icon-and-label tabs at --space-12 padding overflow the 375px row.
-   --space-4 is the existing step that lets the four tabs fit and space evenly. */
-@media (max-width: 743px) {
-  .tab {
-    padding-inline: var(--space-4);
-  }
 }
 
 .dot {
@@ -111,8 +133,18 @@
     flex-direction: column;
     justify-content: flex-start;
     align-self: flex-start;
-    width: max-content;
-    max-width: 11rem;
+    overflow: visible;
+    width: auto;
+  }
+
+  .tabSlot {
+    width: 100%;
+  }
+
+  .tabSizer,
+  .tab {
+    justify-content: flex-start;
+    text-align: left;
   }
 }
 
