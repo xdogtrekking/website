@@ -44,7 +44,7 @@ export function WhatsAppShare({
         event.currentTarget.href = whatsappShareHref(kind, name, nextUrl);
       }}
     >
-      <img src={shareIcon} alt="" width={48} height={48} />
+      <img src={shareIcon} alt="" width={32} height={32} />
     </a>
   );
 }

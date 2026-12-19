@@ -1,23 +1,46 @@
-/* Bottom-right of the page content, in normal flow, so the control does not cover Add to cart.
-   The control is the supplied WhatsApp icon at the 48px touch size. */
+/* Floating corner placement is not in docs design/style.md.
+   Offset uses the extracted page gutters: 16px, then 24px from 744px, then 32px from 950px.
+   Circle size 48px and --radius-circle follow the icon-only action.
+   UNVERIFIED, proposed, pending Avinash's confirmation. */
 .share {
-  display: flex;
-  width: var(--space-48);
-  height: var(--space-48);
-  margin-top: var(--space-24);
-  margin-left: auto;
+  position: fixed;
+  right: var(--space-16);
+  bottom: max(var(--space-16), env(safe-area-inset-bottom));
+  z-index: var(--header-z);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: var(--space-48);
+  height: var(--space-48);
+  border: 1px solid var(--color-ink-primary);
+  border-radius: var(--radius-circle);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
   text-decoration: none;
 }
 
+/* Icon is --space-32 so it sits inside the 48px circle. */
 .share img {
   display: block;
-  width: var(--space-48);
-  height: var(--space-48);
+  width: var(--space-32);
+  height: var(--space-32);
 }
 
 .share:focus-visible {
   outline: none;
   box-shadow: var(--shadow-focus);
+}
+
+@media (min-width: 744px) {
+  .share {
+    right: var(--space-24);
+    bottom: max(var(--space-24), env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 950px) {
+  .share {
+    right: var(--space-32);
+    bottom: max(var(--space-32), env(safe-area-inset-bottom));
+  }
 }
