@@ -16,9 +16,9 @@ type FirestoreDocument = {
   fields?: Record<string, FirestoreValue>;
 };
 
-type ListResponse = {
-  documents?: FirestoreDocument[];
-  nextPageToken?: string;
+type RunQueryRow = {
+  document?: FirestoreDocument;
+  readTime?: string;
 };
 
 function decodeValue(value: FirestoreValue | undefined): unknown {
@@ -69,14 +69,20 @@ function documentId(name: string | undefined): string {
   return parts[parts.length - 1] ?? "";
 }
 
-function documentsUrl(collectionName: string, pageToken?: string): string {
-  const url = new URL(
-    `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${collectionName}`,
-  );
-  url.searchParams.set("pageSize", "300");
+function documentsBase(): string {
+  return `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+}
+
+function runQueryUrl(): string {
+  const url = new URL(`${documentsBase()}:runQuery`);
   url.searchParams.set("key", firebaseConfig.apiKey);
-  if (pageToken) url.searchParams.set("pageToken", pageToken);
   return url.toString();
+}
+
+function pushDocument(documents: FirestoreListDocument[], doc: FirestoreDocument): void {
+  const data = decodeFields(doc.fields);
+  const id = asString(data.id) || documentId(doc.name);
+  documents.push({ id, data });
 }
 
 export type FirestoreListDocument = {
@@ -89,27 +95,65 @@ export type FirestoreListRead = {
   documents: FirestoreListDocument[];
 };
 
-/** GET a Firestore collection. This storefront never writes. */
-export async function listFirestoreDocuments(
+const PUBLISHED_PAGE_SIZE = 300;
+
+/**
+ * Query a catalogue collection for `status == "published"` only.
+ * Public rules deny an unfiltered list. This storefront never writes.
+ */
+export async function queryPublishedFirestoreDocuments(
   collectionName: string,
   failedLabel = collectionName,
 ): Promise<FirestoreListRead> {
   const documents: FirestoreListDocument[] = [];
   let documentCount = 0;
-  let pageToken: string | undefined;
-  do {
-    const response = await fetch(documentsUrl(collectionName, pageToken), { method: "GET" });
+  let cursor: string | undefined;
+  for (;;) {
+    const structuredQuery: Record<string, unknown> = {
+      from: [{ collectionId: collectionName }],
+      where: {
+        fieldFilter: {
+          field: { fieldPath: "status" },
+          op: "EQUAL",
+          value: { stringValue: "published" },
+        },
+      },
+      orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }],
+      limit: PUBLISHED_PAGE_SIZE,
+    };
+    if (cursor) {
+      structuredQuery.startAt = {
+        values: [{ referenceValue: cursor }],
+        before: false,
+      };
+    }
+    const response = await fetch(runQueryUrl(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ structuredQuery }),
+    });
     if (!response.ok) {
-      throw new Error(`${failedLabel} list failed (${response.status})`);
+      throw new Error(`${failedLabel} query failed (${response.status})`);
     }
-    const body = (await response.json()) as ListResponse;
-    for (const doc of body.documents ?? []) {
+    const rows = (await response.json()) as RunQueryRow[];
+    const page = rows.filter((row) => row.document?.name);
+    if (page.length === 0) break;
+    // startAt can include the previous page's last document. Skip that cursor row.
+    const fresh = cursor ? page.filter((row) => row.document?.name !== cursor) : page;
+    if (fresh.length === 0) break;
+    for (const row of fresh) {
+      const doc = row.document;
+      if (!doc?.name) continue;
       documentCount += 1;
-      const data = decodeFields(doc.fields);
-      const id = asString(data.id) || documentId(doc.name);
-      documents.push({ id, data });
+      pushDocument(documents, doc);
+      cursor = doc.name;
     }
-    pageToken = body.nextPageToken;
-  } while (pageToken);
+    if (page.length < PUBLISHED_PAGE_SIZE) break;
+  }
   return { documentCount, documents };
+}
+
+/** True only when the catalogue document is published. */
+export function isPublishedStatus(status: unknown): boolean {
+  return asString(status) === "published";
 }

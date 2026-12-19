@@ -1,5 +1,5 @@
 import type { CollectionDiscount, GearCollection } from "@/config/catalog";
-import { asNumber, asString, listFirestoreDocuments } from "@/lib/firestoreRest";
+import { asNumber, asString, isPublishedStatus, queryPublishedFirestoreDocuments } from "@/lib/firestoreRest";
 import { photosFromAssets } from "@/products/photosFromAssets";
 
 function discountFrom(value: unknown): CollectionDiscount | undefined {
@@ -12,7 +12,7 @@ function discountFrom(value: unknown): CollectionDiscount | undefined {
 }
 
 export function collectionFromPublishedDoc(id: string, data: Record<string, unknown>): GearCollection | null {
-  if (!id) return null;
+  if (!id || !isPublishedStatus(data.status)) return null;
   const pageSlug = asString(data.pageSlug) || asString(data.slug) || id;
   const name = asString(data.name) || pageSlug;
   if (!pageSlug || !name) return null;
@@ -27,7 +27,7 @@ export function collectionFromPublishedDoc(id: string, data: Record<string, unkn
 }
 
 async function listCollectionDocs(collectionName: string): Promise<GearCollection[]> {
-  const read = await listFirestoreDocuments(collectionName);
+  const read = await queryPublishedFirestoreDocuments(collectionName);
   const rows: GearCollection[] = [];
   for (const doc of read.documents) {
     const mapped = collectionFromPublishedDoc(doc.id, doc.data);
@@ -44,7 +44,7 @@ async function listCollectionDocsSafe(collectionName: string): Promise<GearColle
   }
 }
 
-/** Read editorial collections from `collections`. GET only. */
+/** Read published editorial collections from `collections`. Query only. */
 export async function fetchPublishedCollections(): Promise<GearCollection[]> {
   const rows = await listCollectionDocsSafe("collections");
   return rows.sort((a, b) => a.name.localeCompare(b.name));

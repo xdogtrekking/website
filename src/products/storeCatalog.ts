@@ -41,8 +41,7 @@ async function loadUncached(): Promise<StoreCatalog> {
   ]);
   try {
     const read = await fetchPublishedProducts();
-    // Live documents exist: show only published rows. An all-draft or all-deleted
-    // collection stays empty instead of bringing the sample catalogue back.
+    // Published query returned rows: show those products only.
     if (read.documentCount > 0) {
       return { source: "firestore", products: read.products, collections, categories, tags, combos };
     }

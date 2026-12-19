@@ -1,5 +1,11 @@
 import type { GearMode, Product } from "@/config/catalog";
-import { asBoolean, asString, asStringArray, listFirestoreDocuments } from "@/lib/firestoreRest";
+import {
+  asBoolean,
+  asString,
+  asStringArray,
+  isPublishedStatus,
+  queryPublishedFirestoreDocuments,
+} from "@/lib/firestoreRest";
 import { photosFromAssets } from "./photosFromAssets";
 
 function sizesFromAttributes(attributes: unknown): string[] {
@@ -19,15 +25,9 @@ function priceBand(mode: GearMode, sortPrice: unknown): string {
   return mode === "buy" ? rupees(sortPrice) : `From ${rupees(sortPrice)} / day`;
 }
 
-/**
- * Storefront shows published rows, plus legacy rows with no status.
- * `draft` and `deleted` stay off listings, search, cart, and PDP.
- * Firestore rules still allow reading those documents, so this filter is required.
- */
+/** Storefront shows `published` rows only. Draft, deleted, and missing status stay off public pages. */
 export function isShownOnStorefront(status: unknown): boolean {
-  const value = asString(status);
-  if (value === "draft" || value === "deleted") return false;
-  return value === "" || value === "published";
+  return isPublishedStatus(status);
 }
 
 function isStorefrontProduct(data: Record<string, unknown>): boolean {
@@ -75,14 +75,14 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
 }
 
 export type ProductListRead = {
-  /** Documents returned by the list, including `draft` and `deleted`. */
+  /** Published documents returned by the query. */
   documentCount: number;
   products: Product[];
 };
 
-/** Read storefront products. GET only — this storefront never writes the catalogue. */
+/** Read published products. Query only — this storefront never writes the catalogue. */
 export async function fetchPublishedProducts(): Promise<ProductListRead> {
-  const read = await listFirestoreDocuments("products", "Product");
+  const read = await queryPublishedFirestoreDocuments("products", "Product");
   const products: Product[] = [];
   for (const doc of read.documents) {
     const mapped = productFromPublishedDoc(doc.id, doc.data);

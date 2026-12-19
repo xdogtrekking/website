@@ -32,7 +32,7 @@ export type GearCollection = {
   photos?: ProductPhoto[];
 };
 
-/** Custom tag. Public path uses pageSlug. No status field. */
+/** Custom tag. Public path uses pageSlug. Storefront reads published tags only. */
 export type GearTag = {
   id: string;
   pageSlug: string;

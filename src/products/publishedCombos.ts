@@ -1,5 +1,5 @@
 import { combos as sampleCombos, type Combo } from "@/config/catalog";
-import { asNumber, asString, asStringArray, listFirestoreDocuments } from "@/lib/firestoreRest";
+import { asNumber, asString, asStringArray, queryPublishedFirestoreDocuments } from "@/lib/firestoreRest";
 import { photosFromAssets } from "./photosFromAssets";
 import { isShownOnStorefront } from "./publishedProducts";
 
@@ -30,18 +30,18 @@ export function comboFromPublishedDoc(id: string, data: Record<string, unknown>)
   };
 }
 
-/** Read published combos. GET only. Draft and deleted stay off the storefront. A failed or empty read keeps the sample combo. */
+/** Read published combos. Query only. Draft and deleted stay off the storefront. A failed or empty read keeps the sample combo. */
 export async function fetchPublishedCombos(): Promise<Combo[]> {
   try {
-    const read = await listFirestoreDocuments("combos", "Combo");
+    const read = await queryPublishedFirestoreDocuments("combos", "Combo");
     const rows: Combo[] = [];
     for (const doc of read.documents) {
       const mapped = comboFromPublishedDoc(doc.id, doc.data);
       if (mapped) rows.push(mapped);
     }
-    if (read.documentCount > 0) return rows.sort((a, b) => a.name.localeCompare(b.name));
+    if (rows.length > 0) return rows.sort((a, b) => a.name.localeCompare(b.name));
   } catch {
-    // Combos are staff-read in the current rules. Keep the sample combo.
+    // Keep the sample combo when the published query is denied or fails.
   }
   return sampleCombos;
 }
