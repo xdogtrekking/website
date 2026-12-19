@@ -34,10 +34,6 @@ function priceBand(mode: GearMode, sortPrice: unknown): string {
   return mode === "buy" ? rupees(sortPrice) : `From ${rupees(sortPrice)} / day`;
 }
 
-function uniqueIds(ids: string[]): string[] {
-  return [...new Set(ids)];
-}
-
 /**
  * Storefront shows published rows, plus legacy rows with no status.
  * `draft` and `deleted` stay off listings, search, cart, and PDP.
@@ -60,14 +56,11 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   if (!slug || !name) return null;
 
   const buy = asBoolean(data.buy);
-  // `rent` is the offer field. Leftover `sell` still counts until live documents are migrated.
-  const rent = Object.prototype.hasOwnProperty.call(data, "rent")
-    ? asBoolean(data.rent)
-    : asBoolean(data.sell);
+  const rent = asBoolean(data.rent);
   const mode: GearMode = buy && !rent ? "buy" : "rent";
   const categoryIds = asStringArray(data.categoryIds);
   const categoryId = categoryIds[0] ?? asString(data.categoryId) ?? "";
-  const collectionIds = uniqueIds([...asStringArray(data.collectionIds), ...asStringArray(data.slugIds)]);
+  const collectionIds = asStringArray(data.collectionIds);
   const photos = photosFromAssets(data.assets);
   const ogImageUrl = asString(data.ogImageUrl);
   const seo = data.seo && typeof data.seo === "object" ? (data.seo as Record<string, unknown>) : undefined;

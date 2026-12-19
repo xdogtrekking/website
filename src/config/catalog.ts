@@ -33,7 +33,7 @@ export type Product = {
   categoryId: string;
   /** All category ids when the published document lists more than one. */
   categoryIds?: string[];
-  /** Editorial collection ids. Reads collectionIds, then legacy slugIds. */
+  /** Editorial collection ids from `collectionIds`. */
   collectionIds?: string[];
   mode: GearMode;
   priceBand: string;

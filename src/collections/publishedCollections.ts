@@ -37,17 +37,8 @@ async function listCollectionDocsSafe(collectionName: string): Promise<GearColle
   }
 }
 
-/**
- * Read editorial collections. GET only.
- * Prefer `collections`; also read leftover `slugs` until live docs are migrated.
- */
+/** Read editorial collections from `collections`. GET only. */
 export async function fetchPublishedCollections(): Promise<GearCollection[]> {
-  const [current, legacy] = await Promise.all([
-    listCollectionDocsSafe("collections"),
-    listCollectionDocsSafe("slugs"),
-  ]);
-  const byId = new Map<string, GearCollection>();
-  for (const row of legacy) byId.set(row.id, row);
-  for (const row of current) byId.set(row.id, row);
-  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const rows = await listCollectionDocsSafe("collections");
+  return rows.sort((a, b) => a.name.localeCompare(b.name));
 }
