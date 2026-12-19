@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { ProductGrid } from "@/products/ProductCard";
 import { comboByPageSlug, productById } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
-import { comboHref } from "@/products/paths";
+import { comboHref, withMissingSlug } from "@/products/paths";
+import { catalogueNotFoundTitle } from "@/products/CatalogueNotFound";
 import { shareMetadata, storedOrFirstPhotoShareUrl } from "@/products/shareMetadata";
 import { loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../../listing.module.css";
@@ -12,15 +13,14 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
   const catalog = await loadStoreCatalog();
-  const params = catalog.combos.map((item) => ({ slug: item.pageSlug }));
-  return params.length > 0 ? params : [{ slug: "_" }];
+  return withMissingSlug(catalog.combos.map((item) => ({ slug: item.pageSlug })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const catalog = await loadStoreCatalog();
   const combo = comboByPageSlug(slug, catalog.combos);
-  if (!combo) return { title: "Combo" };
+  if (!combo) return { title: catalogueNotFoundTitle("combo") };
   return shareMetadata({
     title: combo.name,
     description: siteConfig.brand.tagline,

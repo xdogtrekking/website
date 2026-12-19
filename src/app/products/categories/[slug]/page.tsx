@@ -5,7 +5,8 @@ import { Filters } from "@/products/Filters";
 import { ProductGrid } from "@/products/ProductCard";
 import { categoryBySlug, productsForCategory } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
-import { categoryHref } from "@/products/paths";
+import { categoryHref, withMissingSlug } from "@/products/paths";
+import { catalogueNotFoundTitle } from "@/products/CatalogueNotFound";
 import { logoShareMetadata } from "@/products/shareMetadata";
 import { loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../../listing.module.css";
@@ -14,18 +15,18 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
   const catalog = await loadStoreCatalog();
-  const params = catalog.categories.map((item) => ({ slug: item.slug }));
-  return params.length > 0 ? params : [{ slug: "_" }];
+  return withMissingSlug(catalog.categories.map((item) => ({ slug: item.slug })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const catalog = await loadStoreCatalog();
   const category = categoryBySlug(slug, catalog.categories);
+  if (!category) return { title: catalogueNotFoundTitle("category") };
   return logoShareMetadata(
-    category?.name ?? "Category",
-    category?.blurb ?? siteConfig.brand.tagline,
-    categoryHref(category?.slug ?? slug),
+    category.name,
+    category.blurb ?? siteConfig.brand.tagline,
+    categoryHref(category.slug),
   );
 }
 

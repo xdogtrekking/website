@@ -4,7 +4,8 @@ import { AddToCart } from "@/cart/AddToCart";
 import { ProductMedia } from "@/products/ProductMedia";
 import { productBySlug } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
-import { productHref } from "@/products/paths";
+import { productHref, withMissingSlug } from "@/products/paths";
+import { catalogueNotFoundTitle } from "@/products/CatalogueNotFound";
 import { productShareUrl, shareMetadata } from "@/products/shareMetadata";
 import { loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../listing.module.css";
@@ -13,15 +14,14 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
   const catalog = await loadStoreCatalog();
-  const params = catalog.products.map((item) => ({ slug: item.slug }));
-  return params.length > 0 ? params : [{ slug: "_" }];
+  return withMissingSlug(catalog.products.map((item) => ({ slug: item.slug })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const catalog = await loadStoreCatalog();
   const product = productBySlug(slug, catalog.products);
-  if (!product) return { title: "Product" };
+  if (!product) return { title: catalogueNotFoundTitle("product") };
 
   const description = product.description ?? siteConfig.brand.tagline;
   return shareMetadata({

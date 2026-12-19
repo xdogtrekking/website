@@ -17,3 +17,8 @@ export function comboHref(pageSlug: string): string {
 export function productsIndexHref(): string {
   return "/products/";
 }
+
+/** Keep a missing-slug path in the static export so a failed lookup can render the 404 page. */
+export function withMissingSlug(params: { slug: string }[]): { slug: string }[] {
+  return params.some((item) => item.slug === "_") ? params : [...params, { slug: "_" }];
+}

@@ -9,6 +9,8 @@ import {
 } from "@/collections/collections";
 import { siteConfig } from "@/config/site";
 import { collectionShareUrl, shareMetadata } from "@/products/shareMetadata";
+import { withMissingSlug } from "@/products/paths";
+import { catalogueNotFoundTitle } from "@/products/CatalogueNotFound";
 import { loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../../listing.module.css";
 
@@ -16,16 +18,14 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
   const catalog = await loadStoreCatalog();
-  const params = catalog.collections.map((item) => ({ slug: item.pageSlug }));
-  // Static export needs at least one path when the list is empty.
-  return params.length > 0 ? params : [{ slug: "_" }];
+  return withMissingSlug(catalog.collections.map((item) => ({ slug: item.pageSlug })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const catalog = await loadStoreCatalog();
   const collection = collectionByPageSlug(slug, catalog.collections);
-  if (!collection) return { title: "Collection" };
+  if (!collection) return { title: catalogueNotFoundTitle("collection") };
   return shareMetadata({
     title: collection.name,
     description: siteConfig.brand.tagline,
