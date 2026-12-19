@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CollectionCartAdds } from "@/cart/CollectionCartAdds";
 import { ProductGrid } from "@/products/ProductCard";
 import {
   collectionByPageSlug,
@@ -42,6 +43,7 @@ export default async function CollectionPage({ params }: Props) {
   if (!collection) notFound();
   const discount = collectionDiscountLabel(collection.discount);
   const photo = collection.photos?.[0]?.url;
+  const members = productsForCollection(collection.id, catalog.products);
 
   return (
     <div className={`container ${styles.page}`}>
@@ -52,10 +54,8 @@ export default async function CollectionPage({ params }: Props) {
       ) : null}
       <h1 className={styles.title}>{collection.name}</h1>
       <p className={styles.lead}>{discount ? `${discount} on this collection.` : "Gear in this collection."}</p>
-      <ProductGrid
-        products={productsForCollection(collection.id, catalog.products)}
-        categories={catalog.categories}
-      />
+      <ProductGrid products={members} categories={catalog.categories} collectionId={collection.id} />
+      <CollectionCartAdds products={members} collectionId={collection.id} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
-export function productHref(pageSlug: string): string {
-  return `/products/${pageSlug}/`;
+export function productHref(pageSlug: string, collectionId?: string): string {
+  const path = `/products/${pageSlug}/`;
+  return collectionId ? `${path}?collection=${encodeURIComponent(collectionId)}` : path;
 }
 
 export function categoryHref(pageSlug: string): string {

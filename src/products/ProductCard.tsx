@@ -26,9 +26,11 @@ export function ProductGridHold() {
 export function ProductGrid({
   products,
   categories = sampleCategories,
+  collectionId,
 }: {
   products: Product[];
   categories?: Category[];
+  collectionId?: string;
 }) {
   if (products.length === 0) {
     return <p className={styles.empty}>Nothing in this list yet. Check back after the catalog publish.</p>;
@@ -36,7 +38,13 @@ export function ProductGrid({
   return (
     <div className={styles.grid}>
       {products.map((product, index) => (
-        <ProductCard key={product.id} product={product} categories={categories} priority={index < 2} />
+        <ProductCard
+          key={product.id}
+          product={product}
+          categories={categories}
+          collectionId={collectionId}
+          priority={index < 2}
+        />
       ))}
     </div>
   );
@@ -53,16 +61,18 @@ function cardBadge(label: string | undefined): "New" | "Popular" | null {
 function ProductCard({
   product,
   categories,
+  collectionId,
   priority,
 }: {
   product: Product;
   categories: Category[];
+  collectionId?: string;
   priority?: boolean;
 }) {
   const category = categories.find((item) => item.id === product.categoryId);
   const badge = cardBadge(product.label);
   return (
-    <Link href={productHref(product.slug)} className={styles.card}>
+    <Link href={productHref(product.slug, collectionId)} className={styles.card}>
       <div className={styles.photo}>
         <ProductPhoto product={product} priority={priority} />
         {badge === "New" ? <span className={`${styles.badge} ${styles.badgeNew}`}>New</span> : null}

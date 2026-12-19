@@ -10,7 +10,7 @@ export type AccountStatus = {
   photo: string | null;
   /** Customer document id when this phone already has a customer. */
   customerId: string | null;
-  /** Firebase Auth uid after OTP. Used only to keep a signed-in browser cart apart. */
+  /** Firebase Auth uid after OTP. */
   authUid: string | null;
 };
 

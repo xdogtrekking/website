@@ -1,13 +1,14 @@
 import type { Product } from "@/config/catalog";
 
 export type CartLine = {
-  lineId: string;
-  productId: string;
+  id: string;
+  customerId: string;
+  productId?: string;
+  comboId?: string;
   quantity: number;
   size?: string;
   collectionId?: string;
-  start?: string;
-  end?: string;
+  updatedAt: string;
 };
 
 export type AddDraft = {
@@ -15,70 +16,37 @@ export type AddDraft = {
   quantity: number;
   size: string;
   collectionId?: string;
-  start: string;
-  end: string;
 };
 
-/**
- * Decided cart path: customers/{customerId}/cart.
- * The line document id is still open, and rules do not allow this path yet.
- * Do not write cart lines onto the customer document.
- */
+/** Decided cart path: customers/{customerId}/cart/{nanoId}. */
 export function cartCollectionPath(customerId: string): string {
   return `customers/${customerId}/cart`;
 }
 
-/** Browser key for one signed-in customer while the line document id stays open. */
-export function cartStorageKey(customerKey: string): string {
-  return `xdog.cart.customer.${customerKey}`;
+export function cartLinePath(customerId: string, nanoId: string): string {
+  return `${cartCollectionPath(customerId)}/${nanoId}`;
 }
 
-type StoredCart = { v: 1; lines: CartLine[] };
+const NANO_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-export function isIsoDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+/** Letters and digits only, matching the cart document id rule. */
+export function mintNanoId(length = 8): string {
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => NANO_ALPHABET[byte % NANO_ALPHABET.length]).join("");
+}
+
+export function cartUpdatedAt(): string {
+  return new Date().toISOString();
 }
 
 /** Whole number of at least 1. No cart maximum; inventory and product caps decide later. */
-function quantityOk(value: number): boolean {
+export function quantityOk(value: number): boolean {
   return Number.isSafeInteger(value) && value >= 1;
 }
 
-function lineOk(line: CartLine, products: Product[]): boolean {
-  const product = products.find((item) => item.id === line.productId);
-  if (!product || !product.available) return false;
-  if (!line.lineId || !quantityOk(line.quantity)) return false;
-  if (line.collectionId !== undefined && !line.collectionId.trim()) return false;
-  if (product.mode === "buy") {
-    return line.size === undefined && line.start === undefined && line.end === undefined;
-  }
-  const sizes = product.sizes?.filter((value) => value.trim().length > 0) ?? [];
-  if (sizes.length > 0) {
-    if (!line.size || !sizes.includes(line.size)) return false;
-  } else if (line.size !== undefined) {
-    return false;
-  }
-  if (!line.start || !line.end || !isIsoDate(line.start) || !isIsoDate(line.end)) return false;
-  return line.end >= line.start;
-}
-
-export function readCart(raw: string | null, products: Product[]): CartLine[] {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw) as StoredCart;
-    if (parsed?.v !== 1 || !Array.isArray(parsed.lines)) return [];
-    return parsed.lines.filter((line) => lineOk(line, products));
-  } catch {
-    return [];
-  }
-}
-
-export function serializeCart(lines: CartLine[]): string {
-  const stored: StoredCart = { v: 1, lines };
-  return JSON.stringify(stored);
+export function productSizes(product: Product): string[] {
+  return product.sizes?.filter((value) => value.trim().length > 0) ?? [];
 }
 
 export function itemCount(lines: CartLine[]): number {
@@ -86,102 +54,81 @@ export function itemCount(lines: CartLine[]): number {
 }
 
 /** Same product, size, and collection increase quantity on the existing line. */
-function sameCartLine(line: CartLine, draft: AddDraft): boolean {
+export function sameCartLine(
+  line: CartLine,
+  draft: { productId: string; size: string; collectionId?: string },
+): boolean {
   return (
-    line.productId === draft.productId &&
+    (line.productId ?? "") === draft.productId &&
     (line.size ?? "") === draft.size &&
     (line.collectionId ?? "") === (draft.collectionId ?? "")
   );
 }
 
-function withCollection(line: CartLine, collectionId: string | undefined): CartLine {
+export function attributedCollectionId(collectionId: string | undefined): string | undefined {
   const id = collectionId?.trim() ?? "";
-  return id ? { ...line, collectionId: id } : line;
+  return id || undefined;
 }
 
-export function addLine(
-  lines: CartLine[],
-  draft: AddDraft,
-  products: Product[],
-  lineId: string,
-): { lines: CartLine[]; error: string | null } {
-  const product = products.find((item) => item.id === draft.productId);
-  if (!product || !product.available) {
-    return { lines, error: "That product is not in the catalogue." };
-  }
-  if (!quantityOk(draft.quantity)) {
-    return { lines, error: "Quantity is a whole number of at least 1." };
-  }
-
-  if (product.mode === "buy") {
-    const existing = lines.find((line) => sameCartLine(line, { ...draft, size: "" }));
-    if (existing) {
-      const quantity = existing.quantity + draft.quantity;
-      if (!quantityOk(quantity)) {
-        return { lines, error: "Quantity is a whole number of at least 1." };
-      }
-      return {
-        lines: lines.map((line) => (line.lineId === existing.lineId ? { ...line, quantity } : line)),
-        error: null,
-      };
-    }
-    return {
-      lines: [
-        ...lines,
-        withCollection({ lineId, productId: product.id, quantity: draft.quantity }, draft.collectionId),
-      ],
-      error: null,
-    };
-  }
-
-  const sizes = product.sizes?.filter((value) => value.trim().length > 0) ?? [];
-  if (sizes.length > 0) {
-    if (!draft.size) return { lines, error: "Choose a size." };
-    if (!sizes.includes(draft.size)) return { lines, error: "Choose a size from the list." };
-  } else if (draft.size) {
-    return { lines, error: "That product has no size." };
-  }
-  if (!draft.start || !draft.end) return { lines, error: "Choose a start date and an end date." };
-  if (!isIsoDate(draft.start) || !isIsoDate(draft.end) || draft.end < draft.start) {
-    return { lines, error: "The end date is on or after the start date." };
-  }
-
-  const existing = lines.find((line) => sameCartLine(line, draft));
-  if (existing) {
-    const quantity = existing.quantity + draft.quantity;
-    if (!quantityOk(quantity)) {
-      return { lines, error: "Quantity is a whole number of at least 1." };
-    }
-    return {
-      lines: lines.map((line) => (line.lineId === existing.lineId ? { ...line, quantity } : line)),
-      error: null,
-    };
-  }
-
+export function readCartLine(id: string, data: Record<string, unknown>): CartLine | null {
+  if (typeof data.id !== "string" || data.id !== id) return null;
+  if (typeof data.customerId !== "string" || !data.customerId) return null;
+  if (typeof data.quantity !== "number" || !quantityOk(data.quantity)) return null;
+  if (typeof data.updatedAt !== "string" || !data.updatedAt) return null;
+  const productId = typeof data.productId === "string" && data.productId ? data.productId : undefined;
+  const comboId = typeof data.comboId === "string" && data.comboId ? data.comboId : undefined;
+  if (Boolean(productId) === Boolean(comboId)) return null;
+  const size = typeof data.size === "string" && data.size ? data.size : undefined;
+  const collectionId = typeof data.collectionId === "string" && data.collectionId ? data.collectionId : undefined;
   return {
-    lines: [
-      ...lines,
-      withCollection(
-        {
-          lineId,
-          productId: product.id,
-          quantity: draft.quantity,
-          ...(draft.size ? { size: draft.size } : {}),
-          start: draft.start,
-          end: draft.end,
-        },
-        draft.collectionId,
-      ),
-    ],
-    error: null,
+    id,
+    customerId: data.customerId,
+    ...(productId ? { productId } : { comboId }),
+    quantity: data.quantity,
+    ...(size ? { size } : {}),
+    ...(collectionId ? { collectionId } : {}),
+    updatedAt: data.updatedAt,
   };
 }
 
-export function setLineQuantity(lines: CartLine[], lineId: string, quantity: number): CartLine[] {
-  if (!quantityOk(quantity)) return lines;
-  return lines.map((line) => (line.lineId === lineId ? { ...line, quantity } : line));
+export function cartLineWrite(line: CartLine): Record<string, string | number> {
+  const payload: Record<string, string | number> = {
+    id: line.id,
+    customerId: line.customerId,
+    quantity: line.quantity,
+    updatedAt: line.updatedAt,
+  };
+  if (line.productId) payload.productId = line.productId;
+  if (line.comboId) payload.comboId = line.comboId;
+  if (line.size) payload.size = line.size;
+  if (line.collectionId) payload.collectionId = line.collectionId;
+  return payload;
 }
 
-export function removeLine(lines: CartLine[], lineId: string): CartLine[] {
-  return lines.filter((line) => line.lineId !== lineId);
+export function validateAdd(
+  draft: AddDraft,
+  products: Product[],
+):
+  | { product: Product; size: string; collectionId?: string; error: null }
+  | { product?: undefined; size?: undefined; collectionId?: undefined; error: string } {
+  const product = products.find((item) => item.id === draft.productId);
+  if (!product || !product.available) {
+    return { error: "That product is not in the catalogue." };
+  }
+  if (!quantityOk(draft.quantity)) {
+    return { error: "Quantity is a whole number of at least 1." };
+  }
+  const sizes = productSizes(product);
+  if (sizes.length > 0) {
+    if (!draft.size) return { error: "Choose a size." };
+    if (!sizes.includes(draft.size)) return { error: "Choose a size from the list." };
+  } else if (draft.size) {
+    return { error: "That product has no size." };
+  }
+  return {
+    product,
+    size: sizes.length > 0 ? draft.size : "",
+    collectionId: attributedCollectionId(draft.collectionId),
+    error: null,
+  };
 }

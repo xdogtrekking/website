@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AddToCart } from "@/cart/AddToCart";
+import { ProductPageCart } from "@/cart/ProductPageCart";
 import { ProductMedia } from "@/products/ProductMedia";
 import { productBySlug } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
@@ -48,7 +48,7 @@ export default async function ProductPage({ params }: Props) {
           <p className={`${styles.lead} ${styles.category}`}>{category?.name}</p>
           <h1 className={styles.title}>{product.name}</h1>
           {product.description ? <p className={styles.lead}>{product.description}</p> : null}
-          <AddToCart product={product} />
+          <ProductPageCart product={product} />
         </div>
       </div>
     </div>

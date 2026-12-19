@@ -5,21 +5,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Product } from "@/config/catalog";
 import { useAccountStatus } from "@/components/account/accountStatus";
+import { productSizes } from "./cart";
 import { useCart } from "./CartProvider";
 import styles from "./AddToCart.module.css";
 
-export function AddToCart({ product }: { product: Product }) {
+export function AddToCart({ product, collectionId }: { product: Product; collectionId?: string }) {
   const cart = useCart();
   const account = useAccountStatus();
   const router = useRouter();
   const rent = product.mode === "rent";
-  const sizes = product.sizes?.filter((value) => value.trim().length > 0) ?? [];
+  const sizes = productSizes(product);
   const [size, setSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
+  const [pending, setPending] = useState(false);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!account.ready) {
       setError("The cart is still loading.");
@@ -32,13 +34,14 @@ export function AddToCart({ product }: { product: Product }) {
       router.push("/login/");
       return;
     }
-    const result = cart.add({
+    setPending(true);
+    const result = await cart.add({
       productId: product.id,
       quantity,
-      size: rent && sizes.length > 0 ? size : "",
-      start: "",
-      end: "",
+      size: sizes.length > 0 ? size : "",
+      ...(collectionId ? { collectionId } : {}),
     });
+    setPending(false);
     if (result.error) {
       setError(result.error);
       setAdded(false);
@@ -50,9 +53,9 @@ export function AddToCart({ product }: { product: Product }) {
   }
 
   return (
-    <form className={styles.form} onSubmit={onSubmit}>
+    <form className={styles.form} onSubmit={(event) => void onSubmit(event)}>
       <p className={styles.mode}>{rent ? "Rent" : "Buy"}</p>
-      {rent && sizes.length > 0 ? (
+      {sizes.length > 0 ? (
         <label className={styles.field}>
           Size
           <select value={size} onChange={(event) => setSize(event.target.value)} required>
@@ -79,7 +82,7 @@ export function AddToCart({ product }: { product: Product }) {
           required
         />
       </label>
-      <button type="submit" className={rent ? styles.primary : styles.outline}>
+      <button type="submit" className={rent ? styles.primary : styles.outline} disabled={pending}>
         Add to cart
       </button>
       {error ? (

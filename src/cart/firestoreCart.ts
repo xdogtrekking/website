@@ -1,0 +1,106 @@
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  onSnapshot,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+  type Unsubscribe,
+} from "firebase/firestore";
+import { getFirebaseFirestore } from "@/lib/firebase";
+import {
+  cartCollectionPath,
+  cartLineWrite,
+  cartUpdatedAt,
+  mintNanoId,
+  quantityOk,
+  readCartLine,
+  sameCartLine,
+  type CartLine,
+} from "./cart";
+
+function cartLines(customerId: string) {
+  return collection(getFirebaseFirestore(), "customers", customerId, "cart");
+}
+
+function lineRef(customerId: string, nanoId: string) {
+  return doc(getFirebaseFirestore(), "customers", customerId, "cart", nanoId);
+}
+
+export function watchCustomerCart(
+  customerId: string,
+  onLines: (lines: CartLine[]) => void,
+  onError: () => void,
+): Unsubscribe {
+  return onSnapshot(
+    cartLines(customerId),
+    (snap) => {
+      const lines = snap.docs
+        .map((row) => readCartLine(row.id, row.data() as Record<string, unknown>))
+        .filter((line): line is CartLine => Boolean(line));
+      onLines(lines);
+    },
+    () => onError(),
+  );
+}
+
+async function matchingLine(
+  customerId: string,
+  productId: string,
+  size: string,
+  collectionId: string | undefined,
+): Promise<CartLine | null> {
+  const clauses = [where("productId", "==", productId)];
+  if (size) clauses.push(where("size", "==", size));
+  if (collectionId) clauses.push(where("collectionId", "==", collectionId));
+  const snap = await getDocs(query(cartLines(customerId), ...clauses));
+  const lines = snap.docs
+    .map((row) => readCartLine(row.id, row.data() as Record<string, unknown>))
+    .filter((line): line is CartLine => Boolean(line));
+  return lines.find((line) => sameCartLine(line, { productId, size, collectionId })) ?? null;
+}
+
+export async function addCustomerCartLine(
+  customerId: string,
+  draft: { productId: string; quantity: number; size: string; collectionId?: string },
+): Promise<void> {
+  const existing = await matchingLine(customerId, draft.productId, draft.size, draft.collectionId);
+  if (existing) {
+    const quantity = existing.quantity + draft.quantity;
+    if (!quantityOk(quantity)) throw new Error("Quantity is a whole number of at least 1.");
+    await updateDoc(lineRef(customerId, existing.id), {
+      quantity,
+      updatedAt: cartUpdatedAt(),
+    });
+    return;
+  }
+
+  const id = mintNanoId();
+  const line: CartLine = {
+    id,
+    customerId,
+    productId: draft.productId,
+    quantity: draft.quantity,
+    updatedAt: cartUpdatedAt(),
+    ...(draft.size ? { size: draft.size } : {}),
+    ...(draft.collectionId ? { collectionId: draft.collectionId } : {}),
+  };
+  await setDoc(lineRef(customerId, id), cartLineWrite(line));
+}
+
+export async function setCustomerCartQuantity(customerId: string, lineId: string, quantity: number): Promise<void> {
+  if (!quantityOk(quantity)) return;
+  await updateDoc(lineRef(customerId, lineId), {
+    quantity,
+    updatedAt: cartUpdatedAt(),
+  });
+}
+
+export async function removeCustomerCartLine(customerId: string, lineId: string): Promise<void> {
+  await deleteDoc(lineRef(customerId, lineId));
+}
+
+export { cartCollectionPath };
