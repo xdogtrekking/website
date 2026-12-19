@@ -93,11 +93,12 @@
 }
 
 /* Phone: leave the floating share circle's corner clear of Add to cart.
-   Circle is --space-48 and the phone gutter is --space-16. */
+   Circle is 10% larger than --space-48. Phone gutter is --space-16.
+   UNVERIFIED, proposed, pending Avinash's confirmation. */
 @media (max-width: 743px) {
   .primary,
   .outline {
-    width: calc(100% - var(--space-48) - var(--space-16));
-    margin-right: calc(var(--space-48) + var(--space-16));
+    width: calc(100% - var(--space-48) * 1.1 - var(--space-16));
+    margin-right: calc(var(--space-48) * 1.1 + var(--space-16));
   }
 }

@@ -1,8 +1,9 @@
 /* Floating corner placement is not in docs design/style.md.
    Offset uses the extracted page gutters: 16px, then 24px from 744px, then 32px from 950px.
-   Circle size 48px and --radius-circle follow the icon-only action.
+   Circle is 10% larger than --space-48. --radius-circle follows the icon-only action.
    UNVERIFIED, proposed, pending Avinash's confirmation. */
 .share {
+  --share-circle: calc(var(--space-48) * 1.1);
   position: fixed;
   right: var(--space-16);
   /* --share-covered is the mobile browser chrome below the visual viewport. */
@@ -11,8 +12,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--space-48);
-  height: var(--space-48);
+  width: var(--share-circle);
+  height: var(--share-circle);
   border: 1px solid var(--color-ink-primary);
   border-radius: var(--radius-circle);
   background: var(--bg-card);
@@ -20,7 +21,7 @@
   text-decoration: none;
 }
 
-/* Icon is --space-32 so it sits inside the 48px circle. The supplied file is 256px. */
+/* Icon stays --space-32. The larger circle leaves a gap on every side. The supplied file is 256px. */
 .share img {
   display: block;
   width: var(--space-32);
@@ -35,7 +36,7 @@
 /* In-flow space so the last control can scroll above the fixed circle. */
 .clearance {
   display: block;
-  height: calc(var(--space-48) + var(--space-16));
+  height: calc(var(--space-48) * 1.1 + var(--space-16));
 }
 
 @media (min-width: 744px) {
