@@ -1,8 +1,9 @@
 import Link from "next/link";
-import type { Product } from "@/config/catalog";
-import { categories } from "@/config/catalog";
+import type { Category, Product } from "@/config/catalog";
+import { categories as sampleCategories } from "@/config/catalog";
 import { Shimmer } from "@/components/Shimmer";
 import { ProductPhoto } from "./ProductPhoto";
+import { productHref } from "./paths";
 import styles from "./ProductCard.module.css";
 
 /** Four cards is a stand-in until the results render. UNVERIFIED, not the catalog size. */
@@ -22,14 +23,20 @@ export function ProductGridHold() {
   );
 }
 
-export function ProductGrid({ products }: { products: Product[] }) {
+export function ProductGrid({
+  products,
+  categories = sampleCategories,
+}: {
+  products: Product[];
+  categories?: Category[];
+}) {
   if (products.length === 0) {
     return <p className={styles.empty}>Nothing in this list yet. Check back after the catalog publish.</p>;
   }
   return (
     <div className={styles.grid}>
       {products.map((product, index) => (
-        <ProductCard key={product.id} product={product} priority={index < 2} />
+        <ProductCard key={product.id} product={product} categories={categories} priority={index < 2} />
       ))}
     </div>
   );
@@ -43,11 +50,19 @@ function cardBadge(label: string | undefined): "New" | "Popular" | null {
   return null;
 }
 
-function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
+function ProductCard({
+  product,
+  categories,
+  priority,
+}: {
+  product: Product;
+  categories: Category[];
+  priority?: boolean;
+}) {
   const category = categories.find((item) => item.id === product.categoryId);
   const badge = cardBadge(product.label);
   return (
-    <Link href={`/product/${product.slug}/`} className={styles.card}>
+    <Link href={productHref(product.slug)} className={styles.card}>
       <div className={styles.photo}>
         <ProductPhoto product={product} priority={priority} />
         {badge === "New" ? <span className={`${styles.badge} ${styles.badgeNew}`}>New</span> : null}

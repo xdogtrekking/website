@@ -14,5 +14,5 @@ export function LiveProductGrid({ pick }: Props) {
   const list = catalog.products;
   const products =
     pick === "featured" ? featuredProducts(list) : pick === "all" ? list : productsForCategory(pick.category, list);
-  return <ProductGrid products={products} />;
+  return <ProductGrid products={products} categories={catalog.categories} />;
 }

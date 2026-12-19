@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ProductGrid } from "@/products/ProductCard";
+import { combosForTag, productsForTag, tagByPageSlug } from "@/config/catalog";
+import { siteConfig } from "@/config/site";
+import { comboHref, tagHref } from "@/products/paths";
+import { logoShareMetadata } from "@/products/shareMetadata";
+import { loadStoreCatalog } from "@/products/storeCatalog";
+import styles from "../../../listing.module.css";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateStaticParams() {
+  const catalog = await loadStoreCatalog();
+  const params = catalog.tags.map((item) => ({ slug: item.pageSlug }));
+  return params.length > 0 ? params : [{ slug: "_" }];
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const catalog = await loadStoreCatalog();
+  const tag = tagByPageSlug(slug, catalog.tags);
+  return logoShareMetadata(tag?.name ?? "Tag", siteConfig.brand.tagline, tagHref(tag?.pageSlug ?? slug));
+}
+
+export default async function TagPage({ params }: Props) {
+  const { slug } = await params;
+  const catalog = await loadStoreCatalog();
+  const tag = tagByPageSlug(slug, catalog.tags);
+  if (!tag) notFound();
+  const products = productsForTag(tag.id, catalog.products);
+  const combos = combosForTag(tag.id, catalog.combos);
+  const chipStyle =
+    tag.backgroundColor || tag.textColor
+      ? { background: tag.backgroundColor, color: tag.textColor }
+      : undefined;
+
+  return (
+    <div className={`container ${styles.page}`}>
+      <h1 className={styles.title} style={chipStyle}>
+        {tag.name}
+      </h1>
+      <p className={styles.lead}>Gear with this tag.</p>
+      <ProductGrid products={products} categories={catalog.categories} />
+      {combos.length > 0 ? (
+        <ul className={styles.list}>
+          {combos.map((combo) => (
+            <li key={combo.id}>
+              <Link href={comboHref(combo.pageSlug)}>{combo.name}</Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}

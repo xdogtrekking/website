@@ -4,7 +4,9 @@ export type Category = {
   id: string;
   slug: string;
   name: string;
-  blurb: string;
+  blurb?: string;
+  /** Optional hex colour or icon identifier from the category document. */
+  icon?: string;
 };
 
 /** Photo pair from docs products-firestore (4e04b39). listingUrl is the 400×400 file. */
@@ -24,6 +26,32 @@ export type GearCollection = {
   pageSlug: string;
   name: string;
   discount?: CollectionDiscount;
+  /** Present only when the collection document already stores a share image. */
+  ogImageUrl?: string;
+  /** Present only when the collection document already stores photo assets. */
+  photos?: ProductPhoto[];
+};
+
+/** Custom tag. Public path uses pageSlug. No status field. */
+export type GearTag = {
+  id: string;
+  pageSlug: string;
+  name: string;
+  backgroundColor?: string;
+  textColor?: string;
+};
+
+/** Published combo of 2–3 products. Public path uses pageSlug. */
+export type Combo = {
+  id: string;
+  pageSlug: string;
+  name: string;
+  productIds: string[];
+  tagIds?: string[];
+  photos?: ProductPhoto[];
+  /** Read only when a combo document already stores a share image. Combos have no required ogImageUrl. */
+  ogImageUrl?: string;
+  priceBand?: string;
 };
 
 export type Product = {
@@ -35,6 +63,8 @@ export type Product = {
   categoryIds?: string[];
   /** Editorial collection ids from `collectionIds`. */
   collectionIds?: string[];
+  /** Tag ids from `tagIds`. */
+  tagIds?: string[];
   mode: GearMode;
   priceBand: string;
   keywords: string[];
@@ -57,6 +87,21 @@ export const categories: Category[] = [
   { id: "footwear", slug: "footwear", name: "Footwear", blurb: "Boots and shoes" },
   { id: "jackets", slug: "jackets", name: "Jackets", blurb: "Shells and insulation" },
   { id: "poles", slug: "trek-poles", name: "Trek poles", blurb: "Support on steep ground" },
+];
+
+/** Sample tags while Firestore has no tag documents. */
+export const tags: GearTag[] = [{ id: "popular", pageSlug: "popular", name: "Popular" }];
+
+/** Sample combo while Firestore has no combo documents. */
+export const combos: Combo[] = [
+  {
+    id: "weekend-pack",
+    pageSlug: "weekend-pack",
+    name: "Weekend pack",
+    productIds: ["pack-65", "tent-2"],
+    tagIds: ["popular"],
+    priceBand: "₹450",
+  },
 ];
 
 /** Sample size lists. Real sizes arrive with the catalogue import. */
@@ -85,6 +130,7 @@ export const products: Product[] = [
     available: true,
     featured: true,
     label: "Popular",
+    tagIds: ["popular"],
     sizes: apparelSizes,
   },
   {
@@ -99,6 +145,7 @@ export const products: Product[] = [
     available: true,
     featured: true,
     label: "New",
+    tagIds: ["popular"],
     sizes: oneSize,
   },
   {
@@ -164,8 +211,24 @@ export const products: Product[] = [
   },
 ];
 
-export function categoryBySlug(slug: string) {
-  return categories.find((item) => item.slug === slug);
+export function categoryBySlug(slug: string, list: Category[] = categories) {
+  return list.find((item) => item.slug === slug);
+}
+
+export function tagByPageSlug(pageSlug: string, list: GearTag[]) {
+  return list.find((item) => item.pageSlug === pageSlug);
+}
+
+export function comboByPageSlug(pageSlug: string, list: Combo[]) {
+  return list.find((item) => item.pageSlug === pageSlug);
+}
+
+export function productsForTag(tagId: string, list: Product[] = products) {
+  return list.filter((item) => (item.tagIds ?? []).includes(tagId));
+}
+
+export function combosForTag(tagId: string, list: Combo[]) {
+  return list.filter((item) => (item.tagIds ?? []).includes(tagId));
 }
 
 export function productCategoryIds(product: Product): string[] {
@@ -173,12 +236,14 @@ export function productCategoryIds(product: Product): string[] {
   return [product.categoryId];
 }
 
-export function productsForCategory(slug: string, list: Product[] = products) {
+export function productsForCategory(slug: string, list: Product[] = products, categoryList: Category[] = categories) {
   if (slug === "all") return list;
   if (slug === "buy") return list.filter((item) => item.mode === "buy");
-  const category = categoryBySlug(slug);
+  const category = categoryBySlug(slug, categoryList);
   if (!category) return [];
-  return list.filter((item) => productCategoryIds(item).includes(category.id) || productCategoryIds(item).includes(category.slug));
+  return list.filter(
+    (item) => productCategoryIds(item).includes(category.id) || productCategoryIds(item).includes(category.slug),
+  );
 }
 
 export function productBySlug(slug: string, list: Product[] = products) {

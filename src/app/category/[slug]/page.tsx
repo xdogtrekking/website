@@ -1,42 +1,31 @@
-import { CategoryPills } from "@/products/CategoryPills";
-import { Filters } from "@/products/Filters";
-import { ProductGrid } from "@/products/ProductCard";
-import { categoryBySlug, categoryParams, productsForCategory } from "@/config/catalog";
+import type { Metadata } from "next";
+import { PathRedirect } from "@/products/PathRedirect";
+import { categoryHref, productsIndexHref } from "@/products/paths";
 import { loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../listing.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return categoryParams;
+function legacyCategoryHref(slug: string): string {
+  if (slug === "all" || slug === "buy") return productsIndexHref();
+  return categoryHref(slug);
 }
 
-export async function generateMetadata({ params }: Props) {
-  const { slug } = await params;
-  if (slug === "all") return { title: "All gear" };
-  if (slug === "buy") return { title: "Buy" };
-  return { title: categoryBySlug(slug)?.name ?? "Category" };
-}
-
-export default async function CategoryPage({ params }: Props) {
-  const { slug } = await params;
+export async function generateStaticParams() {
   const catalog = await loadStoreCatalog();
-  const category = slug === "all" || slug === "buy" ? undefined : categoryBySlug(slug);
-  const title = slug === "all" ? "All gear" : slug === "buy" ? "Buy" : (category?.name ?? slug);
-  const blurb =
-    slug === "buy"
-      ? "Gear you can buy."
-      : (category?.blurb ?? "Gear in this category.");
+  return [{ slug: "all" }, { slug: "buy" }, ...catalog.categories.map((item) => ({ slug: item.slug }))];
+}
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  return { title: "Category", alternates: { canonical: legacyCategoryHref(slug) } };
+}
+
+export default async function LegacyCategoryPage({ params }: Props) {
+  const { slug } = await params;
   return (
     <div className={`container ${styles.page}`}>
-      <CategoryPills active={category?.slug} embedded />
-      <h1 className={styles.title}>{title}</h1>
-      <p className={styles.lead}>{blurb}</p>
-      <div className={styles.stack}>
-        <Filters />
-        <ProductGrid products={productsForCategory(slug, catalog.products)} />
-      </div>
+      <PathRedirect href={legacyCategoryHref(slug)} />
     </div>
   );
 }

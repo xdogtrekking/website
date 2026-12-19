@@ -1,21 +1,6 @@
-import type { GearMode, Product, ProductPhoto } from "@/config/catalog";
+import type { GearMode, Product } from "@/config/catalog";
 import { asBoolean, asString, asStringArray, listFirestoreDocuments } from "@/lib/firestoreRest";
-
-function photosFromAssets(assets: unknown): ProductPhoto[] {
-  if (!Array.isArray(assets)) return [];
-  const photos: ProductPhoto[] = [];
-  for (const row of assets) {
-    if (!row || typeof row !== "object") continue;
-    const asset = row as Record<string, unknown>;
-    const type = asString(asset.type);
-    const url = asString(asset.url);
-    if (!url) continue;
-    if (type && type !== "photo") continue;
-    const listingUrl = asString(asset.listingUrl);
-    photos.push(listingUrl ? { url, listingUrl } : { url });
-  }
-  return photos;
-}
+import { photosFromAssets } from "./photosFromAssets";
 
 function sizesFromAttributes(attributes: unknown): string[] {
   if (!Array.isArray(attributes)) return ["One size"];
@@ -61,6 +46,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   const categoryIds = asStringArray(data.categoryIds);
   const categoryId = categoryIds[0] ?? asString(data.categoryId) ?? "";
   const collectionIds = asStringArray(data.collectionIds);
+  const tagIds = asStringArray(data.tagIds);
   const photos = photosFromAssets(data.assets);
   const ogImageUrl = asString(data.ogImageUrl);
   const seo = data.seo && typeof data.seo === "object" ? (data.seo as Record<string, unknown>) : undefined;
@@ -75,6 +61,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
     categoryId,
     categoryIds: categoryIds.length > 0 ? categoryIds : undefined,
     collectionIds: collectionIds.length > 0 ? collectionIds : undefined,
+    tagIds: tagIds.length > 0 ? tagIds : undefined,
     mode,
     priceBand: priceBand(mode, data.sortPrice),
     keywords,

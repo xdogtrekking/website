@@ -1,10 +1,17 @@
+import type { Metadata } from "next";
 import { CategoryPills } from "@/products/CategoryPills";
 import { ProductGrid } from "@/products/ProductCard";
 import { SearchBar } from "@/products/SearchBar";
 import { featuredProducts } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
+import { logoShareMetadata } from "@/products/shareMetadata";
 import { loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "./page.module.css";
+
+export const metadata: Metadata = {
+  ...logoShareMetadata(siteConfig.brand.name, siteConfig.brand.tagline, "/"),
+  title: { absolute: siteConfig.brand.name },
+};
 
 export default async function HomePage() {
   const catalog = await loadStoreCatalog();
@@ -23,12 +30,12 @@ export default async function HomePage() {
         </div>
       </section>
       <div className="container">
-        <CategoryPills />
+        <CategoryPills categories={catalog.categories} />
         <section className={styles.section} aria-labelledby="featured-title">
           <h2 id="featured-title" className={styles.sectionTitle}>
             Featured for the trail
           </h2>
-          <ProductGrid products={featuredProducts(catalog.products)} />
+          <ProductGrid products={featuredProducts(catalog.products)} categories={catalog.categories} />
         </section>
       </div>
     </>

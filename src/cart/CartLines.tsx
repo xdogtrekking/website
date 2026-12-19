@@ -49,7 +49,7 @@ export function CartLines() {
           <li key={line.lineId} className={styles.line}>
             <div>
               <h2 className={styles.name}>
-                <Link href={`/product/${product.slug}/`}>{product.name}</Link>
+                <Link href={`/products/${product.slug}/`}>{product.name}</Link>
               </h2>
               <p className={styles.meta}>{product.priceBand}</p>
               {rent && line.size ? <p className={styles.meta}>Size {line.size}</p> : null}

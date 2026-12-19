@@ -1,5 +1,6 @@
 import type { CollectionDiscount, GearCollection } from "@/config/catalog";
 import { asNumber, asString, listFirestoreDocuments } from "@/lib/firestoreRest";
+import { photosFromAssets } from "@/products/photosFromAssets";
 
 function discountFrom(value: unknown): CollectionDiscount | undefined {
   if (!value || typeof value !== "object") return undefined;
@@ -16,7 +17,13 @@ export function collectionFromPublishedDoc(id: string, data: Record<string, unkn
   const name = asString(data.name) || pageSlug;
   if (!pageSlug || !name) return null;
   const discount = discountFrom(data.discount);
-  return discount ? { id, pageSlug, name, discount } : { id, pageSlug, name };
+  const photos = photosFromAssets(data.assets);
+  const ogImageUrl = asString(data.ogImageUrl);
+  const row: GearCollection = { id, pageSlug, name };
+  if (discount) row.discount = discount;
+  if (ogImageUrl) row.ogImageUrl = ogImageUrl;
+  if (photos.length > 0) row.photos = photos;
+  return row;
 }
 
 async function listCollectionDocs(collectionName: string): Promise<GearCollection[]> {
