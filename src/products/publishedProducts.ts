@@ -60,8 +60,11 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   if (!slug || !name) return null;
 
   const buy = asBoolean(data.buy);
-  const sell = asBoolean(data.sell);
-  const mode: GearMode = buy && !sell ? "buy" : "rent";
+  // `rent` is the offer field. Leftover `sell` still counts until live documents are migrated.
+  const rent = Object.prototype.hasOwnProperty.call(data, "rent")
+    ? asBoolean(data.rent)
+    : asBoolean(data.sell);
+  const mode: GearMode = buy && !rent ? "buy" : "rent";
   const categoryIds = asStringArray(data.categoryIds);
   const categoryId = categoryIds[0] ?? asString(data.categoryId) ?? "";
   const collectionIds = uniqueIds([...asStringArray(data.collectionIds), ...asStringArray(data.slugIds)]);
