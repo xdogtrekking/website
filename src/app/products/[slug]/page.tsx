@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductPageCart } from "@/cart/ProductPageCart";
 import { ProductMedia } from "@/products/ProductMedia";
+import { ProductMembership } from "@/products/ProductMembership";
 import { WhatsAppShare } from "@/products/WhatsAppShare";
 import { productBySlug } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
@@ -39,14 +40,17 @@ export default async function ProductPage({ params }: Props) {
   const catalog = await loadStoreCatalog();
   const product = productBySlug(slug, catalog.products);
   if (!product) notFound();
-  const category = catalog.categories.find((item) => item.id === product.categoryId);
-
   return (
     <div className={`container ${styles.page}`}>
       <div className={`${styles.stack} ${styles.product}`}>
         <ProductMedia product={product} />
         <div>
-          <p className={`${styles.lead} ${styles.category}`}>{category?.name}</p>
+          <ProductMembership
+            product={product}
+            categories={catalog.categories}
+            tags={catalog.tags}
+            collections={catalog.collections}
+          />
           <h1 className={styles.title}>{product.name}</h1>
           {product.description ? <p className={styles.lead}>{product.description}</p> : null}
           <ProductPageCart product={product} />

@@ -1,0 +1,17 @@
+.membership {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
+.row {
+  margin: 0;
+  color: var(--text-gray);
+  font-size: var(--font-size-14);
+}
+
+.row a {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+}
