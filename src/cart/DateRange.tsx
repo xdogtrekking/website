@@ -58,12 +58,12 @@ export function DateRange({ start, end, onChange }: Props) {
 
   function pick(day: string) {
     if (day < today) return;
-    if (!start || end) {
+    if (!start || day < start) {
       onChange({ start: day, end: "" });
       return;
     }
-    if (day < start) {
-      onChange({ start: day, end: "" });
+    if (day === start) {
+      onChange({ start, end: "" });
       return;
     }
     onChange({ start, end: day });
@@ -98,6 +98,7 @@ export function DateRange({ start, end, onChange }: Props) {
             const edge = day === start || day === end;
             const between = Boolean(start && end && day > start && day < end);
             const past = day < today;
+            const range = start && end && day === start ? "start" : start && end && day === end ? "end" : between ? "between" : "none";
             return (
               <button
                 key={day}
@@ -106,11 +107,12 @@ export function DateRange({ start, end, onChange }: Props) {
                 disabled={past}
                 data-edge={edge ? "true" : "false"}
                 data-between={between ? "true" : "false"}
+                data-range={range}
                 aria-pressed={edge}
                 aria-label={displayDate(day)}
                 onClick={() => pick(day)}
               >
-                {Number(day.slice(8))}
+                <span className={styles.mark}>{Number(day.slice(8))}</span>
               </button>
             );
           }),

@@ -28,13 +28,13 @@ export function CartBoard() {
 
   return (
     <>
+      <CartLines quote={quote} />
       {ready ? (
         <div className={styles.dates}>
           <DateRange start={start} end={end} onChange={setPicked} />
           {quote.days ? <p className={styles.meta}>{quote.days} rental days</p> : null}
         </div>
       ) : null}
-      <CartLines quote={quote} />
       <CartCheckout quote={quote} />
     </>
   );
