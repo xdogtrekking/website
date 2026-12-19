@@ -1,8 +1,8 @@
-import { CategoryPills } from "@/components/CategoryPills";
-import { Filters } from "@/components/Filters";
-import { ProductGrid } from "@/components/ProductCard";
+import { CategoryPills } from "@/products/CategoryPills";
+import { Filters } from "@/products/Filters";
+import { ProductGrid } from "@/products/ProductCard";
 import { categoryBySlug, categoryParams, productsForCategory } from "@/config/catalog";
-import { loadStoreCatalog } from "@/lib/storeCatalog";
+import { loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../listing.module.css";
 
 type Props = { params: Promise<{ slug: string }> };

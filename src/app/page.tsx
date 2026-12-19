@@ -1,9 +1,9 @@
-import { CategoryPills } from "@/components/CategoryPills";
-import { ProductGrid } from "@/components/ProductCard";
-import { SearchBar } from "@/components/SearchBar";
+import { CategoryPills } from "@/products/CategoryPills";
+import { ProductGrid } from "@/products/ProductCard";
+import { SearchBar } from "@/products/SearchBar";
 import { featuredProducts } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
-import { loadStoreCatalog } from "@/lib/storeCatalog";
+import { loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "./page.module.css";
 
 export default async function HomePage() {

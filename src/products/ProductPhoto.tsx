@@ -1,5 +1,5 @@
 import type { Product } from "@/config/catalog";
-import { listingImageUrl } from "@/lib/productImages";
+import { listingImageUrl } from "./productImages";
 import { GearPhoto } from "./GearPhoto";
 import styles from "./ProductPhoto.module.css";
 

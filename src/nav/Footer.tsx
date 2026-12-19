@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { Icon } from "./Icon";
+import { Icon } from "@/components/Icon";
 import styles from "./Footer.module.css";
 
 export function Footer() {

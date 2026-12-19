@@ -185,24 +185,6 @@ export function productBySlug(slug: string, list: Product[] = products) {
   return list.find((item) => item.slug === slug);
 }
 
-export function collectionByPageSlug(pageSlug: string, list: GearCollection[]) {
-  return list.find((item) => item.pageSlug === pageSlug);
-}
-
-export function productsForCollection(collectionId: string, list: Product[] = products) {
-  return list.filter((item) => (item.collectionIds ?? []).includes(collectionId));
-}
-
-export function collectionHref(pageSlug: string) {
-  return `/products/collections/${pageSlug}/`;
-}
-
-export function collectionDiscountLabel(discount: CollectionDiscount | undefined) {
-  if (!discount || discount.value <= 0) return "";
-  if (discount.type === "fixed") return `₹${discount.value.toLocaleString("en-IN")} off`;
-  return `${discount.value}% off`;
-}
-
 export function productById(id: string, list: Product[] = products) {
   return list.find((item) => item.id === id);
 }

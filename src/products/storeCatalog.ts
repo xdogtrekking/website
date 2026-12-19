@@ -1,5 +1,6 @@
 import { products as sampleProducts, type GearCollection, type Product } from "@/config/catalog";
-import { fetchPublishedCollections, fetchPublishedProducts } from "@/lib/publishedCatalog";
+import { fetchPublishedCollections } from "@/collections/publishedCollections";
+import { fetchPublishedProducts } from "@/products/publishedProducts";
 
 export type StoreCatalog = {
   source: "firestore" | "sample";

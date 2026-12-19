@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { CartProvider } from "@/components/CartProvider";
-import { CatalogProvider } from "@/components/CatalogProvider";
+import { CartProvider } from "@/cart/CartProvider";
+import { CatalogProvider } from "@/products/CatalogProvider";
 import { CustomerSession } from "@/components/CustomerSession";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
+import { Footer } from "@/nav/Footer";
+import { Header } from "@/nav/Header";
 import { absoluteUrl, siteConfig, withBasePath } from "@/config/site";
-import { loadStoreCatalog } from "@/lib/storeCatalog";
+import { loadStoreCatalog } from "@/products/storeCatalog";
 import "./globals.css";
 
 export const metadata: Metadata = {

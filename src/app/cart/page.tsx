@@ -1,6 +1,6 @@
 import { AccountTabs } from "@/components/account/AccountTabs";
 import frame from "@/components/account/AccountTabs.module.css";
-import { CartLines } from "@/components/CartLines";
+import { CartLines } from "@/cart/CartLines";
 import styles from "../listing.module.css";
 
 export const metadata = { title: "Cart" };

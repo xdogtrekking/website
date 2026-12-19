@@ -5,6 +5,7 @@
  * Pin / fetch: scripts/fetch-docs-common-css.mjs + DOCS_COMMIT.
  */
 @import "../styles/xdog-common.css";
+@import "../styles/hide-scrollbars.css";
 
 :root {
   /* Website-only stacking (not in shared common.css) */
@@ -22,20 +23,6 @@
 
 html {
   scroll-behavior: smooth;
-}
-
-/* Hide scrollbars on every scroller. The content still scrolls. */
-html,
-body,
-* {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-*::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
 }
 
 body {

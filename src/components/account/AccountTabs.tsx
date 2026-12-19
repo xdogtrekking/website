@@ -9,7 +9,7 @@ import { profileStatusText } from "@/lib/profileCompletion";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import { Shimmer } from "@/components/Shimmer";
-import { useCart } from "@/components/CartProvider";
+import { useCart } from "@/cart/CartProvider";
 import { useAccountStatus } from "./accountStatus";
 import styles from "./AccountTabs.module.css";
 

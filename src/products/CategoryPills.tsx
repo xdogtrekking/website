@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { categories } from "@/config/catalog";
-import { Icon } from "./Icon";
-import type { IconName } from "./icons";
+import { Icon } from "@/components/Icon";
+import type { IconName } from "@/components/icons";
 import styles from "./CategoryPills.module.css";
 
 const icons: Record<string, IconName> = {

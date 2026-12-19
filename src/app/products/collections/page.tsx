@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { collectionDiscountLabel, collectionHref } from "@/config/catalog";
-import { loadStoreCatalog } from "@/lib/storeCatalog";
+import { collectionDiscountLabel, collectionHref } from "@/collections/collections";
+import { loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../listing.module.css";
 
 export const metadata = { title: "Collections" };

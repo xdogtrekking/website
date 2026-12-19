@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Product } from "@/config/catalog";
 import { categories } from "@/config/catalog";
+import { Shimmer } from "@/components/Shimmer";
 import { ProductPhoto } from "./ProductPhoto";
-import { Shimmer } from "./Shimmer";
 import styles from "./ProductCard.module.css";
 
 /** Four cards is a stand-in until the results render. UNVERIFIED, not the catalog size. */

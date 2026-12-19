@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { Filters } from "@/components/Filters";
-import { ProductGridHold } from "@/components/ProductCard";
-import { SearchResults } from "@/components/SearchResults";
+import { Filters } from "@/products/Filters";
+import { ProductGridHold } from "@/products/ProductCard";
+import { SearchResults } from "@/products/SearchResults";
 import styles from "../listing.module.css";
 
 export const metadata = { title: "Search" };

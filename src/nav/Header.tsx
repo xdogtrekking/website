@@ -3,9 +3,9 @@
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { useAccountStatus } from "./account/accountStatus";
-import { Icon } from "./Icon";
-import { Shimmer } from "./Shimmer";
+import { useAccountStatus } from "@/components/account/accountStatus";
+import { Icon } from "@/components/Icon";
+import { Shimmer } from "@/components/Shimmer";
 import styles from "./Header.module.css";
 
 export function Header() {

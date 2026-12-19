@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { ProductGrid } from "@/components/ProductCard";
+import { ProductGrid } from "@/products/ProductCard";
 import {
   collectionByPageSlug,
   collectionDiscountLabel,
   productsForCollection,
-} from "@/config/catalog";
-import { loadStoreCatalog } from "@/lib/storeCatalog";
+} from "@/collections/collections";
+import { loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../../listing.module.css";
 
 type Props = { params: Promise<{ slug: string }> };

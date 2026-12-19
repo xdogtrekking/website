@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { productById } from "@/config/catalog";
-import { MAX_QUANTITY } from "@/lib/cart";
-import { Shimmer } from "./Shimmer";
-import { useCatalog } from "./CatalogProvider";
+import { Shimmer } from "@/components/Shimmer";
+import { useCatalog } from "@/products/CatalogProvider";
+import frame from "@/components/account/AccountTabs.module.css";
+import { MAX_QUANTITY } from "./cart";
 import { useCart } from "./CartProvider";
-import frame from "./account/AccountTabs.module.css";
 import styles from "./CartLines.module.css";
 
 function displayDate(value: string): string {

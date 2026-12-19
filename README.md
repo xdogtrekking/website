@@ -41,7 +41,7 @@ Walk-in sign-up: https://xdogtrekking.github.io/website/forms/new-customer/
 - Editorial collections: `/products/collections/` and `/products/collections/{pageSlug}/`. Collection documents are read from `collections`, then leftover `slugs`. The public segment stays `pageSlug`.
 - `public/catalog.json` — lean catalog seed for later MiniSearch
 - `src/lib/firebase.ts` — public Firebase web client config for the website app (inlined; not env vars; not the admin appId/measurementId)
-- `src/lib/cart.ts` — browser cart (`xdog.cart`); rental lines keep size and start/end dates; buy lines have no dates
+- `src/cart/cart.ts` — browser cart (`xdog.cart`); rental lines keep size and start/end dates; buy lines have no dates
 
 Firestore and Storage security rules and Firebase deploy config live in the private **xdogtrekking/docs** repo (`firebase/`). See its `FIREBASE_SETUP.md`. This repo only consumes the public client config at runtime.
 

@@ -1,5 +1,5 @@
-import { Icon } from "./Icon";
-import type { IconName } from "./icons";
+import { Icon } from "@/components/Icon";
+import type { IconName } from "@/components/icons";
 import styles from "./GearPhoto.module.css";
 
 type Props = { kind: string; label: string };

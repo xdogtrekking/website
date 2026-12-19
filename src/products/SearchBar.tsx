@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Icon } from "./Icon";
+import { Icon } from "@/components/Icon";
 import styles from "./SearchBar.module.css";
 
 const phrases = [

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AddToCart } from "@/components/AddToCart";
-import { ProductMedia } from "@/components/ProductMedia";
+import { AddToCart } from "@/cart/AddToCart";
+import { ProductMedia } from "@/products/ProductMedia";
 import { categories, productBySlug } from "@/config/catalog";
 import { absoluteUrl, siteConfig } from "@/config/site";
-import { openGraphImageUrl } from "@/lib/productImages";
-import { loadStoreCatalog } from "@/lib/storeCatalog";
+import { openGraphImageUrl } from "@/products/productImages";
+import { loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../listing.module.css";
 
 type Props = { params: Promise<{ slug: string }> };

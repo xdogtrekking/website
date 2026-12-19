@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { destinations } from "@/config/catalog";
-import { Icon } from "./Icon";
+import { Icon } from "@/components/Icon";
 import styles from "./Filters.module.css";
 
 type Props = {

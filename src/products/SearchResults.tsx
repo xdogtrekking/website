@@ -2,8 +2,8 @@
 
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { ProductGrid } from "@/components/ProductCard";
-import { useCatalog } from "@/components/CatalogProvider";
+import { ProductGrid } from "./ProductCard";
+import { useCatalog } from "./CatalogProvider";
 
 export function SearchResults() {
   const params = useSearchParams();

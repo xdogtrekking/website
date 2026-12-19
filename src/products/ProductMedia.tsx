@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Product } from "@/config/catalog";
-import { pdpImageUrls } from "@/lib/productImages";
+import { pdpImageUrls } from "./productImages";
 import { GearPhoto } from "./GearPhoto";
 import styles from "@/app/listing.module.css";
 

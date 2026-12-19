@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { Product } from "@/config/catalog";
-import { MAX_QUANTITY } from "@/lib/cart";
+import { MAX_QUANTITY } from "./cart";
 import { DateRange } from "./DateRange";
 import { useCart } from "./CartProvider";
 import styles from "./AddToCart.module.css";

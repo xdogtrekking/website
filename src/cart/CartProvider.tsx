@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { useCatalog } from "./CatalogProvider";
+import { useCatalog } from "@/products/CatalogProvider";
 import {
   CART_STORAGE_KEY,
   addLine,
@@ -12,7 +12,7 @@ import {
   setLineQuantity,
   type AddDraft,
   type CartLine,
-} from "@/lib/cart";
+} from "./cart";
 
 type CartApi = {
   lines: CartLine[];
