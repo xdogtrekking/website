@@ -68,26 +68,12 @@
   flex: none;
 }
 
-/* Four labelled tabs do not fit the 375px row with icons. Labels and the
-   cart count stay; icons return on the desktop column. */
+/* Icon-and-label tabs at --space-12 padding overflow the 375px row.
+   --space-4 is the existing step that lets the four tabs fit and space evenly. */
 @media (max-width: 743px) {
-  .iconWrap {
-    display: none;
+  .tab {
+    padding-inline: var(--space-4);
   }
-}
-
-.count {
-  display: inline-grid;
-  place-items: center;
-  min-width: var(--space-24);
-  height: var(--space-24);
-  padding-inline: var(--space-4);
-  border-radius: var(--radius-circle);
-  background: var(--color-ink-primary);
-  color: var(--text-on-accent);
-  font-size: var(--font-size-14);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
 }
 
 .dot {

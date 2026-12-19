@@ -15,7 +15,7 @@ import styles from "./AccountTabs.module.css";
 
 const tabs: { id: "profile" | "cart" | "orders" | "settings"; href: string; label: string; icon?: IconName }[] = [
   { id: "profile", href: "/profile/", label: "Profile", icon: "user" },
-  { id: "cart", href: "/cart/", label: "Cart" },
+  { id: "cart", href: "/cart/", label: "Cart", icon: "cart" },
   { id: "orders", href: "/orders/", label: "Orders", icon: "receipt" },
   { id: "settings", href: "/settings/", label: "Settings", icon: "settings" },
 ];
@@ -31,14 +31,11 @@ export function AccountTabs({
   const { ready, signedIn, completion } = useAccountStatus();
   const cart = useCart();
   const unfinished = Boolean(ready && signedIn && completion && !completion.complete);
-  const cartCount = cart.ready ? cart.count : 0;
-  const cartLabel = `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`;
+  const cartHasItems = Boolean(cart.ready && cart.count > 0);
 
   useEffect(() => {
     if (requireSignIn && ready && !signedIn) router.replace("/login/");
   }, [ready, signedIn, requireSignIn, router]);
-
-  if (!requireSignIn && (!ready || !signedIn)) return null;
 
   return (
     <nav className={styles.tabs} aria-label="Account">
@@ -48,7 +45,6 @@ export function AccountTabs({
           href={tab.href}
           className={styles.tab}
           aria-current={current === tab.id ? "page" : undefined}
-          aria-label={tab.id === "cart" ? cartLabel : undefined}
         >
           {tab.icon ? (
             <span className={styles.iconWrap}>
@@ -56,9 +52,10 @@ export function AccountTabs({
             </span>
           ) : null}
           <span className={styles.label}>{tab.label}</span>
-          {tab.id === "cart" ? <span className={styles.count}>{cartCount}</span> : null}
           {tab.id === "profile" && unfinished ? <span className={styles.dot} aria-hidden /> : null}
           {tab.id === "profile" && unfinished ? <span className={styles.sr}>Details still needed</span> : null}
+          {tab.id === "cart" && cartHasItems ? <span className={styles.dot} aria-hidden /> : null}
+          {tab.id === "cart" && cartHasItems ? <span className={styles.sr}>Items in cart</span> : null}
         </Link>
       ))}
     </nav>

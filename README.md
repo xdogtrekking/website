@@ -47,7 +47,7 @@ Firestore and Storage security rules and Firebase deploy config live in the priv
 
 ### Cart
 
-`/cart/` stores lines in the browser (works before login). A rental line needs a size and start and end dates; a buy line does not. Quantity and remove persist; max quantity is 20. After sign-in, Cart is the second profile tab and shows the item count.
+`/cart/` stores lines in the browser (works before login). A rental line needs a size and start and end dates; a buy line does not. Quantity and remove persist; max quantity is 20. The page keeps the account rail and the Cart title on the first paint. The result slot shimmers until the stored lines are read, then shows the lines or the empty sentence. Cart is the second profile tab, with the same icon and label as the other tabs. The Glacier Teal dot sits on Cart only after those lines are read and the cart is not empty.
 
 ### Account and walk-in
 
