@@ -34,11 +34,24 @@ Walk-in sign-up: https://xdogtrekking.github.io/website/forms/new-customer/
 
 ## Config
 
-- `src/config/site.ts` — brand, contact, nav
+- `src/config/site.ts` — brand (name, shortName “Outdoor Gear”, logo), contact, nav
 - `src/config/catalog.ts` — categories and featured gear
 - `public/catalog.json` — lean catalog seed for later MiniSearch
 - `src/lib/firebase.ts` — public Firebase web client config for the website app (inlined; not env vars; not the admin appId/measurementId)
+- `src/lib/cart.ts` — browser cart (`xdog.cart`); rental lines keep size and start/end dates; buy lines have no dates
 
 Firestore and Storage security rules and Firebase deploy config live in the private **xdogtrekking/docs** repo (`firebase/`). See its `FIREBASE_SETUP.md`. This repo only consumes the public client config at runtime.
 
-Walk-in form (`/forms/new-customer/`) uses Firebase phone OTP, then creates `customers/{id}` on submit. `id` is letters and digits (also stored on the document; no underscore or hyphen). `reserveCustomerId` (asia-south1) issues 8 characters, sets custom claims `customerId`, `phone`, optional `email`, and `role` (`user` for a new walk-in), and the form refreshes the ID token before the upload. A new customer is stored with `enabled: true`. `enabled: false` blacklists that phone: the site listens to the customer document and signs them out. Firestore rules do not check that length. `authUid` is the phone-login uid. One to four ID files (Aadhaar, DL, Voter ID, College ID; at least one) are stored as JPEGs at `customers/{id}/id-document/{type}/{type}.jpg`. The browser converts each photo or PDF before upload: 1028 px wide, aspect ratio kept. A PDF keeps its first two pages, stacked in that one JPEG. Alternate phone is required. An optional email is saved only when `emails/{email}` is free. A phone that already has a customer stops after OTP and shows only that customer id, plus a temporary Open WhatsApp link with the same order message. Account login is `/login/` (phone OTP) and then `/profile/`, where the same person saves or updates full name, delivery address, map pin, alternate phone, optional email, and an optional photo (`customers.photo`). The first save also uploads ID documents. Later visits show those documents as already on file. Profile, Orders, and Settings are the signed-in tabs. Settings is where that customer signs out. A teal dot stays at the top-right corner of the header account circle and the Profile tab until the five required details are saved. Enable Phone auth and authorized domains before testing on Pages (see docs `firebase/FIREBASE_SETUP.md`).
+### Cart
+
+`/cart/` stores lines in the browser (works before login). A rental line needs a size and start and end dates; a buy line does not. Quantity and remove persist; max quantity is 20. The header shows the item count.
+
+### Account and walk-in
+
+Walk-in form (`/forms/new-customer/`) uses Firebase phone OTP, then creates `customers/{id}` on submit. `id` is letters and digits (also stored on the document; no underscore or hyphen). `reserveCustomerId` (asia-south1) issues 8 characters, sets custom claims `customerId`, `phone`, optional `email`, and `role` (`user` for a new walk-in), and the form refreshes the ID token before the upload. A new customer is stored with `enabled: true`. `enabled: false` blacklists that phone: the site listens to the customer document and signs them out. Firestore rules do not check that length. `authUid` is the phone-login uid.
+
+One to four ID files (Aadhaar, DL, Voter ID, College ID; at least one) are stored as JPEGs at `customers/{id}/id-document/{type}/{type}.jpg`. The browser converts each photo or PDF before upload: 1028 px wide, aspect ratio kept. A PDF keeps its first two pages, stacked in that one JPEG. Alternate phone is required. An optional email is saved only when `emails/{email}` is free. A phone that already has a customer stops after OTP and shows only that customer id, plus a temporary Open WhatsApp link with the same order message. After OTP a walk-in can sign out from that screen.
+
+Account login is `/login/` (phone OTP) and then `/profile/`, where the same person saves or updates full name, delivery address, map pin, alternate phone, optional email, ID documents, and a required square profile photo (`customers.photo`: crop then 400×400 JPEG; replace only, not remove). The first save also uploads ID documents. Later visits show those documents as already on file; a completed profile can still add ID types that are not on file. After Delivery Address the profile always shows that full name and delivery address are the billing name and billing address on order invoices.
+
+Profile, Orders, and Settings are the signed-in tabs (row on a phone, column from 744px). Settings is where that customer signs out. A teal dot stays at the top-right corner of the header account circle and the Profile tab until photo, full name, delivery address, map pin, one ID document, and alternate phone are saved. Enable Phone auth and authorized domains before testing on Pages (see docs `firebase/FIREBASE_SETUP.md`).
