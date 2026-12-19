@@ -4,16 +4,14 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { Product } from "@/config/catalog";
 import { MAX_QUANTITY } from "./cart";
-import { DateRange } from "./DateRange";
 import { useCart } from "./CartProvider";
 import styles from "./AddToCart.module.css";
 
 export function AddToCart({ product }: { product: Product }) {
   const cart = useCart();
   const rent = product.mode === "rent";
+  const sizes = product.sizes?.filter((value) => value.trim().length > 0) ?? [];
   const [size, setSize] = useState("");
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
@@ -23,9 +21,9 @@ export function AddToCart({ product }: { product: Product }) {
     const result = cart.add({
       productId: product.id,
       quantity,
-      size: rent ? size : "",
-      start: rent ? start : "",
-      end: rent ? end : "",
+      size: rent && sizes.length > 0 ? size : "",
+      start: "",
+      end: "",
     });
     if (result.error) {
       setError(result.error);
@@ -39,31 +37,19 @@ export function AddToCart({ product }: { product: Product }) {
   return (
     <form className={styles.form} onSubmit={onSubmit}>
       <p className={styles.mode}>{rent ? "Rent" : "Buy"}</p>
-      {rent ? (
-        <>
-          <label className={styles.field}>
-            Size
-            <select value={size} onChange={(event) => setSize(event.target.value)} required>
-              <option value="">Choose a size</option>
-              {(product.sizes ?? []).map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
-          <DateRange
-            start={start}
-            end={end}
-            onChange={(next) => {
-              setStart(next.start);
-              setEnd(next.end);
-            }}
-          />
-        </>
-      ) : (
-        <p className={styles.note}>No rental dates on a buy line.</p>
-      )}
+      {rent && sizes.length > 0 ? (
+        <label className={styles.field}>
+          Size
+          <select value={size} onChange={(event) => setSize(event.target.value)} required>
+            <option value="">Choose a size</option>
+            {sizes.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <label className={styles.field}>
         Quantity
         <input

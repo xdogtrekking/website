@@ -9,11 +9,10 @@ import {
 import { photosFromAssets } from "./photosFromAssets";
 
 function sizesFromAttributes(attributes: unknown): string[] {
-  if (!Array.isArray(attributes)) return ["One size"];
+  if (!Array.isArray(attributes)) return [];
   const rows = attributes.filter((item): item is Record<string, unknown> => !!item && typeof item === "object");
-  const size = rows.find((item) => asString(item.name).toLowerCase() === "size") ?? rows[0];
-  const values = asStringArray(size?.values);
-  return values.length > 0 ? values : ["One size"];
+  const size = rows.find((item) => asString(item.name).toLowerCase() === "size");
+  return asStringArray(size?.values);
 }
 
 function rupees(amount: number): string {
@@ -53,6 +52,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   const description = asString(seo?.description) || asString(data.description);
   const brand = asString(data.brand);
   const keywords = [name, brand, ...categoryIds].filter((item) => item.length > 0);
+  const sizes = mode === "rent" ? sizesFromAttributes(data.attributes) : [];
 
   return {
     id,
@@ -67,7 +67,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
     keywords,
     destinations: [],
     available: true,
-    sizes: mode === "rent" ? sizesFromAttributes(data.attributes) : undefined,
+    sizes: sizes.length > 0 ? sizes : undefined,
     photos: photos.length > 0 ? photos : undefined,
     ogImageUrl: ogImageUrl || undefined,
     description: description || undefined,

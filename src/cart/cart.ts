@@ -40,7 +40,12 @@ function lineOk(line: CartLine, products: Product[]): boolean {
   if (product.mode === "buy") {
     return line.size === undefined && line.start === undefined && line.end === undefined;
   }
-  if (!line.size || !product.sizes?.includes(line.size)) return false;
+  const sizes = product.sizes?.filter((value) => value.trim().length > 0) ?? [];
+  if (sizes.length > 0) {
+    if (!line.size || !sizes.includes(line.size)) return false;
+  } else if (line.size !== undefined) {
+    return false;
+  }
   if (!line.start || !line.end || !isIsoDate(line.start) || !isIsoDate(line.end)) return false;
   return line.end >= line.start;
 }
@@ -66,7 +71,12 @@ export function itemCount(lines: CartLine[]): number {
 }
 
 function sameRental(line: CartLine, draft: AddDraft): boolean {
-  return line.productId === draft.productId && line.size === draft.size && line.start === draft.start && line.end === draft.end;
+  return (
+    line.productId === draft.productId &&
+    (line.size ?? "") === draft.size &&
+    line.start === draft.start &&
+    line.end === draft.end
+  );
 }
 
 export function addLine(
@@ -101,8 +111,13 @@ export function addLine(
     };
   }
 
-  if (!draft.size) return { lines, error: "Choose a size." };
-  if (!product.sizes?.includes(draft.size)) return { lines, error: "Choose a size from the list." };
+  const sizes = product.sizes?.filter((value) => value.trim().length > 0) ?? [];
+  if (sizes.length > 0) {
+    if (!draft.size) return { lines, error: "Choose a size." };
+    if (!sizes.includes(draft.size)) return { lines, error: "Choose a size from the list." };
+  } else if (draft.size) {
+    return { lines, error: "That product has no size." };
+  }
   if (!draft.start || !draft.end) return { lines, error: "Choose a start date and an end date." };
   if (!isIsoDate(draft.start) || !isIsoDate(draft.end) || draft.end < draft.start) {
     return { lines, error: "The end date is on or after the start date." };
@@ -127,7 +142,7 @@ export function addLine(
         lineId,
         productId: product.id,
         quantity: draft.quantity,
-        size: draft.size,
+        ...(draft.size ? { size: draft.size } : {}),
         start: draft.start,
         end: draft.end,
       },

@@ -47,7 +47,6 @@ export default async function ProductPage({ params }: Props) {
         <div>
           <p className={`${styles.lead} ${styles.category}`}>{category?.name}</p>
           <h1 className={styles.title}>{product.name}</h1>
-          <p className={styles.lead}>{product.priceBand}</p>
           {product.description ? <p className={styles.lead}>{product.description}</p> : null}
           <AddToCart product={product} />
         </div>

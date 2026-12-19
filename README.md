@@ -38,6 +38,7 @@ Walk-in sign-up: https://xdogtrekking.github.io/website/forms/new-customer/
 - `src/config/catalog.ts` — sample categories and gear while Firestore has no product documents
 - Storefront lists, search, cart, and product pages show `published` products only. Catalogue reads query `status == "published"` for products, categories, tags, combos, and collections. `draft`, `deleted`, and a missing status stay hidden. A failed catalogue read, or a published product query that returns no rows, keeps the sample catalogue.
 - Public catalogue paths: `/products/`, `/products/{pageSlug}/`, `/products/categories/{pageSlug}/`, `/products/tags/{pageSlug}/`, `/products/combos/{pageSlug}/`, `/products/collections/{pageSlug}/`. Old `/product/{slug}/` and `/category/{slug}/` URLs redirect to those paths. `/category/all/` and `/category/buy/` redirect to `/products/`. A slug that matches no published product, category, tag, combo, or collection shows a 404 page with type-specific text.
+- The product page does not show a price. It shows a size field only when the product has a size value. An empty or missing size list shows no size field and no size label. The storefront does not invent `One size`.
 - Published products (read-only): listing cards use `assets[].listingUrl` (400×400), the product page uses `assets[].url`, and share tags use `ogImageUrl`. If `listingUrl` or `ogImageUrl` is missing, the storefront uses `url`. Product membership reads `categoryIds`, `collectionIds`, and `tagIds`. Offer flags are `buy` and `rent`. Buy-only stays buy; rent, or buy and rent together, shows as rent. Sample catalogue rows already use `mode: "rent"` or `mode: "buy"`.
 - Categories, tags, combos, and collections show only when `status` is `published`. Combos also need `productIds` of 2 or 3 products. A failed or empty published categories, tags, or combos read keeps the sample rows.
 - Editorial collections: `/products/collections/` and `/products/collections/{pageSlug}/`. Collection documents are read from `collections` with the published query. The public segment stays `pageSlug`.
@@ -50,7 +51,7 @@ Firestore and Storage security rules and Firebase deploy config live in the priv
 
 ### Cart
 
-`/cart/` stores lines in the browser (works before login). A rental line needs a size and start and end dates; a buy line does not. Quantity and remove persist; max quantity is 20. The page keeps the account rail and the Cart title on the first paint. The result slot shimmers until the stored lines are read, then shows the lines or the empty sentence. Cart is the second profile tab, with the same icon and label as the other tabs. The Glacier Teal dot sits on Cart only after those lines are read and the cart is not empty.
+`/cart/` stores lines in the browser (works before login). A rental line needs a size and start and end dates; a buy line does not. The product page does not ask for rental dates. Quantity and remove persist; max quantity is 20. The page keeps the account rail and the Cart title on the first paint. The result slot shimmers until the stored lines are read, then shows the lines or the empty sentence. Cart is the second profile tab, with the same icon and label as the other tabs. The Glacier Teal dot sits on Cart only after those lines are read and the cart is not empty.
 
 ### Account and walk-in
 
