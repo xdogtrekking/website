@@ -77,6 +77,14 @@ export type WalkInCustomer = {
 
 const RECAPTCHA_ELEMENT_ID = "recaptcha-container";
 
+/**
+ * Same ISO-8601 UTC string already stored on catalogue and cart `updatedAt`,
+ * for example `2026-12-19T10:31:07.391Z`.
+ */
+function customerTimestamp(): string {
+  return new Date().toISOString();
+}
+
 let confirmation: ConfirmationResult | null = null;
 let recaptcha: RecaptchaVerifier | null = null;
 
@@ -437,6 +445,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
     uploaded.push(photo.path);
     const photoUrl = photo.url;
 
+    const createdAt = customerTimestamp();
     const payload: Record<string, unknown> = {
       id,
       authUid: user.uid,
@@ -448,6 +457,8 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
       photo: photoUrl,
       role: "user",
       enabled: true,
+      createdAt,
+      updatedAt: createdAt,
     };
     payload.alternatePhone = customer.alternatePhone;
     if (email) payload.email = email;
@@ -614,6 +625,7 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
       address: update.address.trim(),
       location: new GeoPoint(update.location.lat, update.location.lng),
       alternatePhone: update.alternatePhone,
+      updatedAt: customerTimestamp(),
     };
     if (emailChanged) patch.email = email ? email : deleteField();
     let nextPhoto = current.photo;
