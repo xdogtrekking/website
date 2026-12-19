@@ -74,19 +74,27 @@ export function effectiveDayPrices(
 
 /**
  * Exact tier uses that payable amount.
- * Longer than the longest tier prorates from that tier's payable per day.
- * A shorter or in-between length has no documented price.
+ * Longer than the longest tier uses that tier's payable per day for every day.
+ * A length between two stored windows uses the nearest stored window strictly below it:
+ * that window's payable divided by its days, times the requested length.
+ * A length shorter than every stored window has no price.
  */
 export function rentalAmountForDays(rows: DayPrice[], days: number): number | null {
   if (rows.length === 0 || days < 1) return null;
-  const exact = rows.find((row) => row.days === days);
+  const sorted = [...rows].sort((a, b) => a.days - b.days);
+  const exact = sorted.find((row) => row.days === days);
   if (exact) return payableAmount(exact);
-  const top = rows[rows.length - 1];
+  const top = sorted[sorted.length - 1];
   if (days > top.days) {
     const topPayable = payableAmount(top);
     return topPayable + (days - top.days) * (topPayable / top.days);
   }
-  return null;
+  let floor: DayPrice | null = null;
+  for (const row of sorted) {
+    if (row.days < days) floor = row;
+  }
+  if (!floor || floor.days < 1) return null;
+  return (payableAmount(floor) / floor.days) * days;
 }
 
 /** Collection discount on the line amount. Fixed off is taken once from the line. */
