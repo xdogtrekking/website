@@ -84,7 +84,7 @@ export function CartLines({ quote }: { quote: CartQuote }) {
             </div>
             <div className={styles.actions}>
               <button type="button" className={styles.remove} aria-label="Remove" onClick={() => cart.remove(line.id)}>
-                <Icon name="close" size={18} />
+                <Icon name="delete" size={18} />
               </button>
               <div className={styles.qty}>
                 <span id={`qty-${line.id}`} className={styles.sr}>

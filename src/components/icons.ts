@@ -2,6 +2,8 @@
 export const glyphs = {
   "menu": "<path d=\"M5 8h18M5 14h18M5 20h18\" />",
   "close": "<path d=\"M7 7l14 14M21 7L7 21\" />",
+  /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
+  "delete": "<path d=\"M6 9h16\" /><path d=\"M11 9V6.5h6V9\" /><path d=\"M8.5 9l1 13.5h9L19.5 9\" /><path d=\"M12 12.5v7M16 12.5v7\" />",
   "user": "<circle cx=\"14\" cy=\"9.5\" r=\"4\" /><path d=\"M6.5 23c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5\" />",
   "receipt": "<path d=\"M6.5 4.5h15v19l-2.5-1.8-2.5 1.8-2.5-1.8-2.5 1.8-2.5-1.8-2.5 1.8v-19Z\" /><path d=\"M10 10h8M10 14h8M10 18h5\" />",
   /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
