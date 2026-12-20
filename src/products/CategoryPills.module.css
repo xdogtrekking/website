@@ -80,6 +80,81 @@
   color: var(--color-ink-primary);
 }
 
+/* Landing stories row. Circle, accent ring, and name use existing tokens.
+   Ring size and 2px stroke match the active-pill bar already on this row.
+   UNVERIFIED, proposed, pending Avinash's confirmation. */
+.stories {
+  display: flex;
+  gap: var(--space-16);
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: var(--space-4);
+}
+
+.stories::-webkit-scrollbar {
+  display: none;
+}
+
+.story {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  width: calc(var(--space-48) + var(--space-24));
+  color: var(--text-dark);
+  text-align: center;
+  text-decoration: none;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-48) + var(--space-8));
+  height: calc(var(--space-48) + var(--space-8));
+  padding: var(--space-2);
+  border: 2px solid var(--color-brand-primary);
+  border-radius: var(--radius-circle);
+  background: var(--bg-card);
+}
+
+.circle {
+  width: var(--space-48);
+  height: var(--space-48);
+  border-radius: var(--radius-circle);
+  background: var(--color-brand-soft);
+  display: grid;
+  place-items: center;
+  color: var(--color-ink-secondary);
+}
+
+.story .label {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-ink-primary);
+}
+
+.story:hover .circle {
+  color: var(--color-ink-primary);
+}
+
+.story:hover .ring {
+  border-color: var(--color-brand-hover);
+}
+
+.story:focus-visible {
+  outline: none;
+}
+
+.story:focus-visible .ring {
+  box-shadow: var(--shadow-focus);
+}
+
 .pill[aria-current="page"] .icon {
   color: var(--color-brand-primary);
 }
