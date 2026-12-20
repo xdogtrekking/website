@@ -55,6 +55,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   const keywords = [name, brand, ...categoryIds].filter((item) => item.length > 0);
   const sizes = mode === "rent" ? sizesFromAttributes(data.attributes) : [];
   const dayPrices = dayPricesFrom(data.dayPrices);
+  const securityDeposit = securityDepositFrom(data.securityDeposit);
 
   return {
     id,
@@ -74,7 +75,13 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
     ogImageUrl: ogImageUrl || undefined,
     description: description || undefined,
     dayPrices: dayPrices.length > 0 ? dayPrices : undefined,
+    securityDeposit,
   };
+}
+
+/** A stored finite amount, including 0. Missing or non-numeric values are left unset. */
+export function securityDepositFrom(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
 }
 
 export type ProductListRead = {

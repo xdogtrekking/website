@@ -89,6 +89,8 @@ export type Product = {
   description?: string;
   /** Offered rental lengths are the keys of these stored price rows. */
   dayPrices?: DayPrice[];
+  /** Stored per-product security deposit in INR. Absent when the product record has no amount. */
+  securityDeposit?: number;
 };
 
 export const categories: Category[] = [

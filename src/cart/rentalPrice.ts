@@ -16,6 +16,8 @@ export type LineQuote = {
 export type CartQuote = {
   days: number | null;
   lines: LineQuote[];
+  /** Sum of stored product deposits. Null when no cart product stores an amount. */
+  securityDeposit: number | null;
   total: number | null;
   complete: boolean;
 };
@@ -117,12 +119,35 @@ export function quoteCartLine(line: CartLine, days: number | null, catalog: Rent
   return { lineId: line.id, amount, note: "" };
 }
 
+/**
+ * Stored deposit for each distinct product in the cart, added once.
+ * Quantity is not multiplied: docs leave that pending.
+ * A combo line adds nothing: a combo deposit is pending, and member deposits are not used.
+ * A product with no stored amount adds nothing.
+ */
+export function cartSecurityDeposit(lines: CartLine[], catalog: RentalCatalog): number | null {
+  const seen = new Set<string>();
+  let sum = 0;
+  let found = false;
+  for (const line of lines) {
+    if (!line.productId || seen.has(line.productId)) continue;
+    seen.add(line.productId);
+    const product = catalog.products.find((item) => item.id === line.productId);
+    if (typeof product?.securityDeposit !== "number") continue;
+    sum += product.securityDeposit;
+    found = true;
+  }
+  return found ? sum : null;
+}
+
 export function quoteCart(lines: CartLine[], start: string, end: string, catalog: RentalCatalog): CartQuote {
   const days = rentalDays(start, end);
   const quoted = lines.map((line) => quoteCartLine(line, days, catalog));
   const complete = quoted.length > 0 && quoted.every((line) => line.amount != null);
-  const total = complete ? quoted.reduce((sum, line) => sum + (line.amount ?? 0), 0) : null;
-  return { days, lines: quoted, total, complete };
+  const rental = complete ? quoted.reduce((sum, line) => sum + (line.amount ?? 0), 0) : null;
+  const securityDeposit = cartSecurityDeposit(lines, catalog);
+  const total = rental == null ? null : rental + (securityDeposit ?? 0);
+  return { days, lines: quoted, securityDeposit, total, complete };
 }
 
 /** Shortest rental length that every current line can price exactly. */

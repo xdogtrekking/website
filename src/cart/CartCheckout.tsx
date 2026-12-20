@@ -75,6 +75,12 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             );
           })}
         </ul>
+        {quote.securityDeposit != null ? (
+          <p className={styles.breakdownRow}>
+            <span>Security deposit</span>
+            <span>{rupees(quote.securityDeposit)}</span>
+          </p>
+        ) : null}
         <p className={styles.breakdownRow}>
           <span>Tax</span>
           <span>{rupees(0)}</span>
