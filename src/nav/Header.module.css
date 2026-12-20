@@ -101,9 +101,11 @@
 
 .login {
   display: none;
+  position: relative;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
   min-height: 48px;
+  height: 48px;
   padding: 0 16px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--text-dark);
@@ -120,52 +122,19 @@
   background: var(--color-focus-muted);
 }
 
-.account {
-  display: none;
-  position: relative;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border-radius: var(--radius-circle);
-  border: 1px solid var(--text-dark);
-  background: var(--bg-card);
-  color: var(--text-dark);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color var(--duration-emphasized) var(--ease-standard);
+.loginSizer,
+.loginLabel,
+.login .iconWrap {
+  grid-area: 1 / 1;
 }
 
-.account:hover {
-  background: var(--color-focus-muted);
+.loginSizer {
+  visibility: hidden;
+  white-space: nowrap;
 }
 
-.accountPhoto {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
-}
-
-.iconWrap img {
-  width: 18px;
-  height: 18px;
-  object-fit: cover;
-  border-radius: var(--radius-circle);
-}
-
-.account .accountHold {
-  width: 18px;
-  height: 18px;
-  border-radius: var(--radius-circle);
-}
-
-.drawerLogin .wordHold {
-  width: 4.5rem;
-  height: calc(var(--font-size-14) * var(--line-height-body));
+.loginLabel {
+  white-space: nowrap;
 }
 
 .iconWrap {
@@ -224,10 +193,12 @@
 
 /* DESIGN.md: drawer → full text nav from --bp-md (744px) */
 @media (min-width: 744px) {
-  .nav,
-  .login,
-  .account {
+  .nav {
     display: inline-flex;
+  }
+  .login {
+    display: inline-grid;
+    place-items: center;
   }
   .menu {
     display: none;

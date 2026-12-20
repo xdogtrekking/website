@@ -5,7 +5,6 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
-import { Shimmer } from "@/components/Shimmer";
 import { useCart } from "@/cart/CartProvider";
 import { NavDates } from "./NavDates";
 import styles from "./Header.module.css";
@@ -14,16 +13,10 @@ const topNav = siteConfig.nav.filter((item) => item.label !== "Rent" && item.lab
 
 export function Header() {
   const [open, setOpen] = useState(false);
-  const { ready, signedIn, completion, photo } = useAccountStatus();
+  const { ready, signedIn, completion } = useAccountStatus();
   const cart = useCart();
   const unfinished = Boolean(ready && signedIn && completion && !completion.complete);
   const showCart = Boolean(ready && signedIn && cart.ready && cart.count > 0);
-  const [photoFailed, setPhotoFailed] = useState(false);
-  const showPhoto = Boolean(photo && !photoFailed);
-
-  useEffect(() => {
-    setPhotoFailed(false);
-  }, [photo]);
   const drawerId = useId();
 
   useEffect(() => {
@@ -65,27 +58,25 @@ export function Header() {
               <span className={styles.sr}>Items in cart</span>
             </Link>
           ) : null}
-          {ready ? (
-            <Link
-              href={signedIn ? "/profile/" : "/login/"}
-              className={signedIn ? styles.account : styles.login}
-            >
-              {showPhoto ? (
-                <img src={photo ?? ""} alt="" className={styles.accountPhoto} onError={() => setPhotoFailed(true)} />
-              ) : (
-                <span className={styles.iconWrap}>
-                  <Icon name="user" size={18} />
-                </span>
-              )}
-              {signedIn ? <span className={styles.sr}>Profile</span> : "Log in"}
-              {unfinished ? <span className={styles.dot} aria-hidden /> : null}
-              {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
-            </Link>
-          ) : (
-            <span className={styles.account} aria-busy="true">
-              <Shimmer className={styles.accountHold} />
+          <Link
+            href={signedIn ? "/profile/" : "/login/"}
+            className={styles.login}
+            aria-label={signedIn ? "Profile" : undefined}
+          >
+            <span className={styles.loginSizer} aria-hidden>
+              Log in
             </span>
-          )}
+            {signedIn ? (
+              <span className={styles.iconWrap}>
+                <Icon name="user" size={18} />
+              </span>
+            ) : (
+              <span className={styles.loginLabel}>Log in</span>
+            )}
+            {signedIn ? <span className={styles.sr}>Profile</span> : null}
+            {unfinished ? <span className={styles.dot} aria-hidden /> : null}
+            {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
+          </Link>
           <button
             type="button"
             className={styles.menu}
@@ -138,13 +129,9 @@ export function Header() {
               onClick={() => setOpen(false)}
             >
               <span className={styles.iconWrap}>
-                {showPhoto ? (
-                  <img src={photo ?? ""} alt="" onError={() => setPhotoFailed(true)} />
-                ) : (
-                  <Icon name="user" size={18} />
-                )}
+                <Icon name="user" size={18} />
               </span>
-              {ready ? signedIn ? "Profile" : "Log in" : <Shimmer className={styles.wordHold} />}
+              {signedIn ? "Profile" : "Log in"}
               {unfinished ? <span className={styles.dot} aria-hidden /> : null}
               {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
             </Link>
