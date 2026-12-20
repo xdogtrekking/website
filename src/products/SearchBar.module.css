@@ -128,10 +128,7 @@
     align-self: center;
     width: auto;
     margin: 8px;
-    justify-content: flex-start;
-    padding-left: var(--space-8);
-    padding-right: var(--space-16);
-    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+    border-radius: var(--radius-pill);
     /* UNVERIFIED, proposed, pending Avinash's confirmation — CTA min-width not extracted */
     min-width: 120px;
   }
