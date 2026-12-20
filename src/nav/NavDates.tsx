@@ -89,6 +89,13 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
     setOpen(false);
   }
 
+  function clearRange() {
+    setDraftStart("");
+    setDraftEnd("");
+    setPicking("delivery");
+    dates.chooseDates({ start: "", end: "" });
+  }
+
   const hint = !draftStart
     ? "Tap your delivery date."
     : !draftEnd
@@ -139,6 +146,14 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
         <p className={styles.hint}>{hint}</p>
         <RentalCalendar start={draftStart} end={draftEnd} onPick={pickDay} />
         <div className={styles.confirmBar}>
+          <button
+            type="button"
+            className={styles.clear}
+            disabled={!draftStart && !draftEnd && !dates.start && !dates.end}
+            onClick={clearRange}
+          >
+            Clear
+          </button>
           <button type="button" className={styles.confirm} disabled={!draftDays} onClick={confirm}>
             {confirmLabel}
           </button>

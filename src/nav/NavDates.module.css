@@ -33,11 +33,9 @@
   font: inherit;
   cursor: pointer;
   text-align: left;
-  box-shadow: var(--shadow-card);
   transition:
     background-color var(--duration-emphasized) var(--ease-standard),
-    border-color var(--duration-emphasized) var(--ease-standard),
-    box-shadow var(--duration-emphasized) var(--ease-standard);
+    border-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .trigger:hover {
@@ -137,8 +135,8 @@
   overflow: auto;
   padding: var(--space-8) var(--space-16) 0;
   background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  box-shadow: var(--shadow-sheet);
   animation: sheetUp var(--duration-slow) var(--ease-standard);
 }
 
@@ -266,13 +264,50 @@
   position: sticky;
   bottom: 0;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
   margin-inline: calc(-1 * var(--space-16));
   padding: var(--space-12) var(--space-16) max(var(--space-16), env(safe-area-inset-bottom));
   background: var(--bg-card);
   border-top: 1px solid var(--border-color);
 }
 
+.clear {
+  flex: none;
+  min-height: var(--space-48);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-ink-primary);
+  background: var(--bg-card);
+  color: var(--text-dark);
+  font: inherit;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-emphasized) var(--ease-standard),
+    border-color var(--duration-emphasized) var(--ease-standard);
+}
+
+.clear:hover:not(:disabled) {
+  background: var(--color-bg-subtle);
+}
+
+.clear:disabled {
+  background: var(--color-border-default);
+  color: var(--color-ink-secondary);
+  border-color: var(--color-border-default);
+  cursor: not-allowed;
+}
+
+.clear:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
 .confirm {
+  flex: 1 1 auto;
   width: 100%;
   min-height: var(--space-48);
   border: 0;
@@ -365,6 +400,7 @@
   }
 
   .confirm {
+    flex: none;
     width: auto;
     min-width: calc(var(--space-48) * 4);
   }
