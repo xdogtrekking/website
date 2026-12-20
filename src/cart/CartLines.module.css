@@ -115,9 +115,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Smaller than the 48px icon-button size in docs design/style.md. --space-32 is an existing spacing step. */
-  width: var(--space-32);
-  height: var(--space-32);
+  /* Smaller than the 48px icon-button size in docs design/style.md so plus and minus fit the cart row. --space-24 is an existing spacing step. UNVERIFIED, proposed, pending Avinash's confirmation. */
+  width: var(--space-24);
+  height: var(--space-24);
   padding: 0;
   border: 1px solid var(--color-ink-primary);
   border-radius: var(--radius-circle);
@@ -137,8 +137,8 @@
 }
 
 .stepIcon {
-  width: var(--space-16);
-  height: var(--space-16);
+  width: var(--space-12);
+  height: var(--space-12);
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6; /* Icon stroke from docs design/style.md */
@@ -177,14 +177,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--space-48);
-  height: var(--space-48);
+  /* Smaller than the 48px icon-button size in docs design/style.md so delete fits the cart row. --space-32 is an existing spacing step. UNVERIFIED, proposed, pending Avinash's confirmation. */
+  width: var(--space-32);
+  height: var(--space-32);
   padding: 0;
   border: 1px solid var(--color-ink-primary);
   border-radius: var(--radius-circle);
   background: var(--bg-card);
   color: var(--color-ink-secondary);
   cursor: pointer;
+}
+
+.remove svg {
+  width: var(--space-16);
+  height: var(--space-16);
 }
 
 .remove:hover {
