@@ -149,7 +149,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
             <span className={styles.cardValue}>{shortDate(draftStart)}</span>
           </button>
           <span className={styles.rangeArrow} aria-hidden>
-            <Icon name="arrow-right" size={18} />
+            <Icon name="chevron-right" size={18} />
           </span>
           <button
             type="button"
@@ -199,7 +199,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
           <span className={styles.slotValue}>{dates.start ? shortDate(dates.start) : delivery}</span>
         </span>
         <span className={styles.rangeArrow} aria-hidden>
-          <Icon name="arrow-right" size={18} />
+          <Icon name="chevron-right" size={18} />
         </span>
         <span className={styles.slot}>
           <span className={styles.slotLabel}>Pickup date</span>
