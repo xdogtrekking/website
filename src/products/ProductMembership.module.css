@@ -42,11 +42,13 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  min-height: var(--space-32);
-  padding: 0 var(--space-12);
-  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-8);
+  border: 0;
+  border-radius: var(--radius-sm);
   background: var(--color-brand-soft);
   color: var(--text-dark);
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
 }
