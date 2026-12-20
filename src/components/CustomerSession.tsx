@@ -6,6 +6,7 @@ import { collection, limit, onSnapshot, query, where } from "firebase/firestore"
 import { getFirebaseAuth, getFirebaseFirestore } from "@/lib/firebase";
 import { profileCompletion } from "@/lib/profileCompletion";
 import { SIGN_OUT_REASON_KEY, sawCustomerOnServer, signOutMessage, watchSignOutReason } from "@/lib/customerAccess";
+import { writeAccountHint } from "./account/accountHint";
 import { AccountStatusProvider, type AccountStatus } from "./account/accountStatus";
 import styles from "./CustomerSession.module.css";
 
@@ -55,6 +56,7 @@ export function CustomerSession({ children }: { children: ReactNode }) {
       hadCustomer = false;
       ending = false;
       if (!user) {
+        writeAccountHint(false);
         setStatus({
           signedIn: false,
           ready: true,
@@ -65,6 +67,7 @@ export function CustomerSession({ children }: { children: ReactNode }) {
         });
         return;
       }
+      writeAccountHint(true);
       setStatus({
         signedIn: true,
         ready: false,

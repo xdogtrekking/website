@@ -3,6 +3,7 @@ import { CartProvider } from "@/cart/CartProvider";
 import { RentalDatesProvider } from "@/cart/RentalDatesProvider";
 import { CatalogProvider } from "@/products/CatalogProvider";
 import { CustomerSession } from "@/components/CustomerSession";
+import { ACCOUNT_HINT_SCRIPT } from "@/components/account/accountHint";
 import { Footer } from "@/nav/Footer";
 import { Header } from "@/nav/Header";
 import { MobileNavDates } from "@/nav/MobileNavDates";
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en">
       <body>
+        <script dangerouslySetInnerHTML={{ __html: ACCOUNT_HINT_SCRIPT }} />
         <CustomerSession>
           <CatalogProvider
             products={catalog.products}

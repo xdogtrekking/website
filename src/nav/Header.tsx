@@ -58,25 +58,22 @@ export function Header() {
               <span className={styles.sr}>Items in cart</span>
             </Link>
           ) : null}
-          <Link
-            href={signedIn ? "/profile/" : "/login/"}
-            className={styles.login}
-            aria-label={signedIn ? "Profile" : undefined}
-          >
-            <span className={styles.loginSizer} aria-hidden>
-              Log in
-            </span>
-            {signedIn ? (
+          <div className={styles.loginSlot}>
+            <Link href="/login/" className={`${styles.login} ${styles.faceOut}`}>
               <span className={styles.iconWrap}>
                 <Icon name="user" size={18} />
               </span>
-            ) : (
-              <span className={styles.loginLabel}>Log in</span>
-            )}
-            {signedIn ? <span className={styles.sr}>Profile</span> : null}
-            {unfinished ? <span className={styles.dot} aria-hidden /> : null}
-            {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
-          </Link>
+              Log in
+            </Link>
+            <Link href="/profile/" className={`${styles.login} ${styles.faceIn}`} aria-label="Profile">
+              <span className={styles.iconWrap}>
+                <Icon name="user" size={18} />
+              </span>
+              Profile
+              {unfinished ? <span className={styles.dot} aria-hidden /> : null}
+              {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
+            </Link>
+          </div>
           <button
             type="button"
             className={styles.menu}
@@ -123,15 +120,21 @@ export function Header() {
                 </Link>
               ) : null}
             </nav>
+            <Link href="/login/" className={`${styles.drawerLogin} ${styles.faceOut}`} onClick={() => setOpen(false)}>
+              <span className={styles.iconWrap}>
+                <Icon name="user" size={18} />
+              </span>
+              Log in
+            </Link>
             <Link
-              href={signedIn ? "/profile/" : "/login/"}
-              className={styles.drawerLogin}
+              href="/profile/"
+              className={`${styles.drawerLogin} ${styles.faceIn}`}
               onClick={() => setOpen(false)}
             >
               <span className={styles.iconWrap}>
                 <Icon name="user" size={18} />
               </span>
-              {signedIn ? "Profile" : "Log in"}
+              Profile
               {unfinished ? <span className={styles.dot} aria-hidden /> : null}
               {unfinished ? <span className={styles.sr}>Details still needed</span> : null}
             </Link>
