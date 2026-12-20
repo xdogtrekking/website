@@ -74,7 +74,7 @@ function ProfileFormHold() {
         </div>
       </div>
       <fieldset className={styles.docs}>
-        <legend>ID documents</legend>
+        <legend>KYC documents</legend>
         <div className={styles.docRow}>
           {idDocumentTypes.map((item) => (
             <div key={item.value} className={styles.docBox}>
@@ -127,7 +127,7 @@ function ProfileStoredIds({
   const missing = idDocumentTypes.filter((item) => !stored.includes(item.value));
   return (
     <fieldset className={styles.docs} data-invalid={formError ? "true" : "false"}>
-      <legend>ID documents</legend>
+      <legend>KYC documents</legend>
       <p className={styles.hint}>
         {stored.length
           ? missing.length
@@ -514,7 +514,7 @@ export function ProfileForm() {
         />
       ) : (
         <fieldset className={styles.docs} data-invalid={docFormError ? "true" : "false"}>
-          <legend>ID documents</legend>
+          <legend>KYC documents</legend>
           <p className={styles.hint}>Upload at least one. You can upload all of them.</p>
           <div className={styles.docRow}>
             {idDocumentTypes.map((item) => (

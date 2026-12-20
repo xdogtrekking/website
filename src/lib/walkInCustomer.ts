@@ -380,7 +380,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
     throw new CustomerServiceError("The verified number does not match this form. Start again.");
   }
   if (customer.idDocuments.length < 1) {
-    throw new CustomerServiceError("Upload at least one ID document. You can upload all of them.");
+    throw new CustomerServiceError("Upload at least one KYC document. You can upload all of them.");
   }
   if (!/^\+91\d{10}$/.test(customer.alternatePhone)) {
     throw new CustomerServiceError("Enter the 10-digit alternate number.", "alternatePhone");
@@ -412,7 +412,7 @@ export async function createWalkInCustomer(customer: WalkInCustomer): Promise<st
     const preparedDocuments: { type: IdDocumentType; file: File }[] = [];
     for (const item of customer.idDocuments) {
       if (seen.has(item.type) || preparedDocuments.length >= 4) {
-        throw new CustomerServiceError("Add each ID once.");
+        throw new CustomerServiceError("Add each KYC document once.");
       }
       seen.add(item.type);
       try {
@@ -602,7 +602,7 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
   const seen = new Set<IdDocumentType>();
   for (const item of adding) {
     if (seen.has(item.type) || current.idTypes.length + seen.size >= idDocumentTypes.length) {
-      throw new CustomerServiceError("Add each ID once.");
+      throw new CustomerServiceError("Add each KYC document once.");
     }
     seen.add(item.type);
   }
@@ -677,7 +677,7 @@ export async function updateOwnCustomer(update: ProfileUpdate): Promise<void> {
     const code = errorCode(error);
     if (code.includes("permission-denied")) {
       throw new CustomerServiceError(
-        appended.length ? "Could not save the ID. Try again." : "Could not save your profile. Try again.",
+        appended.length ? "Could not save the KYC document. Try again." : "Could not save your profile. Try again.",
       );
     }
     if (code.includes("network")) {

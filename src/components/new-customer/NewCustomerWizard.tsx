@@ -460,7 +460,7 @@ export function NewCustomerWizard() {
               <dd>{billingName.trim()}</dd>
               <dt>Delivery Address</dt>
               <dd className={styles.address}>{address.trim()}</dd>
-              <dt>Documents</dt>
+              <dt>KYC documents</dt>
               <dd>{uploadedDocs.join(", ")}</dd>
             </>
           )}
@@ -695,7 +695,7 @@ export function NewCustomerWizard() {
           }}
         />
         <fieldset className={styles.docs} data-invalid={docFormError ? "true" : "false"}>
-          <legend>ID documents</legend>
+          <legend>KYC documents</legend>
           <p className={styles.hint}>Upload at least one. You can upload all of them.</p>
           <div className={styles.docRow}>
             {idDocumentTypes.map((item) => (
@@ -970,7 +970,7 @@ export function DocumentChoice({
           <div className={styles.previewWrap}>
             <Shimmer className={styles.previewHold} />
           </div>
-          <p className={styles.sr}>Preparing the document.</p>
+          <p className={styles.sr}>Preparing the KYC document.</p>
         </div>
       ) : file ? (
         <div className={styles.docBody}>

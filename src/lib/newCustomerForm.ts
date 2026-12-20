@@ -145,7 +145,7 @@ export function validateDocuments(files: IdFiles): {
   const chosen = chosenIdDocuments(files);
   const rows: Partial<Record<IdDocumentType, string>> = {};
   if (chosen.length === 0) {
-    return { form: "Upload at least one ID document. You can upload all of them.", rows };
+    return { form: "Upload at least one KYC document. You can upload all of them.", rows };
   }
   for (const item of chosen) {
     if (!acceptedIdFile(item.file)) rows[item.type] = "Use a photo or a PDF.";
@@ -169,7 +169,7 @@ export function validateAdditionalDocuments(
     else if (item.file.size > maxIdBytes) rows[item.type] = "That file is too large.";
   }
   if (stored.length + adding.length > idDocumentTypes.length) {
-    return { form: "Add each ID once.", rows };
+    return { form: "Add each KYC document once.", rows };
   }
   return { rows };
 }

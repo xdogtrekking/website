@@ -34,7 +34,7 @@ const steps: { label: string; met: (data: Record<string, unknown>) => boolean }[
     met: (data) => typeof data.address === "string" && data.address.trim().length > 0,
   },
   { label: "Map pin", met: (data) => hasPin(data.location) },
-  { label: "ID document", met: (data) => hasId(data) },
+  { label: "KYC document", met: (data) => hasId(data) },
   {
     label: "Alternate phone",
     met: (data) => {
