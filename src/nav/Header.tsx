@@ -11,6 +11,8 @@ import { useCart } from "@/cart/CartProvider";
 import { displayRentalDate, useRentalDates } from "@/cart/RentalDatesProvider";
 import styles from "./Header.module.css";
 
+const topNav = siteConfig.nav.filter((item) => item.label !== "Rent" && item.label !== "Buy" && item.label !== "Guides");
+
 export function Header() {
   const [open, setOpen] = useState(false);
   const { ready, signedIn, completion, photo } = useAccountStatus();
@@ -52,7 +54,7 @@ export function Header() {
           {siteConfig.brand.shortName}
         </Link>
         <nav className={styles.nav} aria-label="Primary">
-          {siteConfig.nav.map((item) => (
+          {topNav.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
             </Link>
@@ -126,7 +128,7 @@ export function Header() {
               </button>
             </div>
             <nav className={styles.drawerNav} aria-label="Mobile">
-              {siteConfig.nav.map((item) => (
+              {topNav.map((item) => (
                 <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
                   {item.label}
                 </Link>
