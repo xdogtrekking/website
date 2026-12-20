@@ -55,7 +55,7 @@ export default async function CollectionPage({ params }: Props) {
       ) : null}
       <h1 className={styles.title}>{collection.name}</h1>
       <p className={styles.lead}>{discount ? `${discount} on this collection.` : "Gear in this collection."}</p>
-      <ProductGrid products={members} categories={catalog.categories} collectionId={collection.id} />
+      <ProductGrid products={members} categories={catalog.categories} tags={catalog.tags} collectionId={collection.id} />
       <CollectionCartAdds products={members} collectionId={collection.id} />
       <WhatsAppShare kind="collection" name={collection.name} path={collectionHref(collection.pageSlug)} />
     </div>

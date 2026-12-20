@@ -55,7 +55,7 @@ export default async function ComboPage({ params }: Props) {
           <p className={styles.lead}>This combo is priced as one pack.</p>
         </div>
       </div>
-      <ProductGrid products={members} categories={catalog.categories} />
+      <ProductGrid products={members} categories={catalog.categories} tags={catalog.tags} />
       <WhatsAppShare kind="combo" name={combo.name} path={comboHref(combo.pageSlug)} />
     </div>
   );

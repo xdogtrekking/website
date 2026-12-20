@@ -44,6 +44,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             categories={catalog.categories}
             combos={catalog.combos}
             collections={catalog.collections}
+            tags={catalog.tags}
           >
             <RentalDatesProvider>
               <CartProvider>

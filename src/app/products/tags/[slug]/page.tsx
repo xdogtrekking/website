@@ -44,7 +44,7 @@ export default async function TagPage({ params }: Props) {
         {tag.name}
       </h1>
       <p className={styles.lead}>Gear with this tag.</p>
-      <ProductGrid products={products} categories={catalog.categories} />
+      <ProductGrid products={products} categories={catalog.categories} tags={catalog.tags} />
       {combos.length > 0 ? (
         <ul className={styles.list}>
           {combos.map((combo) => (

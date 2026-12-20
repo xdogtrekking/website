@@ -45,13 +45,12 @@ export default async function ProductPage({ params }: Props) {
   return (
     <div className={`container ${styles.page}`}>
       <div className={`${styles.stack} ${styles.product}`}>
-        <ProductMedia product={product} />
+        <ProductMedia product={product} tags={catalog.tags} />
         <div>
           <h1 className={styles.title}>{product.name}</h1>
           <ProductMembership
             product={product}
             categories={catalog.categories}
-            tags={catalog.tags}
             collections={catalog.collections}
           />
           <ProductPageCart product={product} />

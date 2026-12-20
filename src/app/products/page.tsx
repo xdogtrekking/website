@@ -15,7 +15,7 @@ export default async function ProductsIndexPage() {
       <p className={styles.lead}>Published gear for rent and buy.</p>
       <div className={styles.stack}>
         <Filters />
-        <ProductGrid products={catalog.products} categories={catalog.categories} />
+        <ProductGrid products={catalog.products} categories={catalog.categories} tags={catalog.tags} />
       </div>
     </div>
   );

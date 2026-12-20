@@ -19,5 +19,5 @@ export function SearchResults() {
     });
   }, [catalog.products, query]);
 
-  return <ProductGrid products={matched} categories={catalog.categories} />;
+  return <ProductGrid products={matched} categories={catalog.categories} tags={catalog.tags} />;
 }

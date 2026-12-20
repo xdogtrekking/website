@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { productCategoryIds, type Category, type GearCollection, type GearTag, type Product } from "@/config/catalog";
+import { productCategoryIds, type Category, type GearCollection, type Product } from "@/config/catalog";
 import { collectionHref } from "@/collections/collections";
 import { categoryHref } from "./paths";
 import styles from "./ProductMembership.module.css";
@@ -13,35 +13,14 @@ function uniqueById<T extends { id: string }>(items: T[]): T[] {
   });
 }
 
-function TagChip({ tag }: { tag: GearTag }) {
-  const tinted = Boolean(tag.backgroundColor || tag.textColor);
-  return (
-    <span
-      className={styles.chip}
-      style={
-        tinted
-          ? {
-              background: tag.backgroundColor || undefined,
-              color: tag.textColor || undefined,
-            }
-          : undefined
-      }
-    >
-      {tag.name}
-    </span>
-  );
-}
-
-/** Stored category, tag, and collection membership. Unresolved ids are omitted. */
+/** Stored category and collection membership. Unresolved ids are omitted. Tags sit on the photo. */
 export function ProductMembership({
   product,
   categories,
-  tags,
   collections,
 }: {
   product: Product;
   categories: Category[];
-  tags: GearTag[];
   collections: GearCollection[];
 }) {
   const categoryLinks = uniqueById(
@@ -49,18 +28,13 @@ export function ProductMembership({
       .map((id) => categories.find((item) => item.id === id || item.slug === id))
       .filter((item): item is Category => Boolean(item)),
   );
-  const tagNames = uniqueById(
-    (product.tagIds ?? [])
-      .map((id) => tags.find((item) => item.id === id || item.pageSlug === id))
-      .filter((item): item is GearTag => Boolean(item)),
-  );
   const collectionLinks = uniqueById(
     (product.collectionIds ?? [])
       .map((id) => collections.find((item) => item.id === id || item.pageSlug === id))
       .filter((item): item is GearCollection => Boolean(item)),
   );
 
-  if (categoryLinks.length === 0 && tagNames.length === 0 && collectionLinks.length === 0) return null;
+  if (categoryLinks.length === 0 && collectionLinks.length === 0) return null;
 
   return (
     <div className={styles.membership}>
@@ -77,16 +51,6 @@ export function ProductMembership({
               >
                 {category.name}
               </Link>
-            ))}
-          </p>
-        </div>
-      ) : null}
-      {tagNames.length > 0 ? (
-        <div className={styles.row}>
-          <p className={styles.label}>{tagNames.length === 1 ? "Tag" : "Tags"}</p>
-          <p className={styles.values}>
-            {tagNames.map((tag) => (
-              <TagChip key={tag.id} tag={tag} />
             ))}
           </p>
         </div>

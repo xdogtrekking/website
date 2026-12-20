@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { Product } from "@/config/catalog";
+import type { GearTag, Product } from "@/config/catalog";
 import { pdpImageUrls } from "./productImages";
 import { GearPhoto } from "./GearPhoto";
+import { ProductTagMarks } from "./ProductTagMarks";
 import styles from "@/app/listing.module.css";
 
 /** PDP media. Main frame and opened file use the full-size url. The frame stays on this page. */
-export function ProductMedia({ product }: { product: Product }) {
+export function ProductMedia({ product, tags }: { product: Product; tags: GearTag[] }) {
   const photos = pdpImageUrls(product);
   const [index, setIndex] = useState(0);
   const current = photos[index] ?? photos[0];
@@ -16,6 +17,7 @@ export function ProductMedia({ product }: { product: Product }) {
     return (
       <div className={styles.frame}>
         <GearPhoto kind={product.categoryId} label={product.name} />
+        <ProductTagMarks product={product} tags={tags} />
       </div>
     );
   }
@@ -26,6 +28,7 @@ export function ProductMedia({ product }: { product: Product }) {
     <div className={styles.stack}>
       <div className={styles.frame}>
         <img src={current} alt={product.name} fetchPriority="high" decoding="async" />
+        <ProductTagMarks product={product} tags={tags} />
       </div>
       {thumbs.length > 1 ? (
         <div className={styles.thumbs}>

@@ -50,6 +50,7 @@ export default async function CategoryPage({ params }: Props) {
           <ProductGrid
             products={productsForCategory(slug, catalog.products, catalog.categories)}
             categories={catalog.categories}
+            tags={catalog.tags}
           />
         </div>
         <WhatsAppShare kind="category" name={category.name} path={categoryHref(category.slug)} />

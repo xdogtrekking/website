@@ -95,34 +95,6 @@
   width: 40%;
 }
 
-.badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  /* height UNVERIFIED in docs — working 20px */
-  height: 20px;
-  padding: 4px 8px;
-  /* radius / New·Popular colour pairing UNVERIFIED — working values */
-  border-radius: var(--radius-none);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.33;
-}
-
-.badgeNew {
-  background: var(--color-accent);
-  color: var(--text-on-accent);
-}
-
-.badgePopular {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-  border: 1px solid var(--color-warning-border);
-}
-
 .body {
   display: flex;
   flex-direction: column;
