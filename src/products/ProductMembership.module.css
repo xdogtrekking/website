@@ -1,17 +1,52 @@
 .membership {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  margin-bottom: var(--space-8);
+  gap: var(--space-12);
+  margin: 0 0 var(--space-16);
 }
 
 .row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.label {
   margin: 0;
   color: var(--text-gray);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
+}
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  color: var(--text-dark);
   font-size: var(--font-size-14);
 }
 
-.row a {
-  color: var(--color-brand-primary);
+.values a {
+  color: var(--color-ink-primary);
   text-decoration: underline;
+  text-underline-offset: var(--space-2);
+}
+
+.values a:hover {
+  color: var(--color-brand-primary);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-32);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-soft);
+  color: var(--text-dark);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
 }

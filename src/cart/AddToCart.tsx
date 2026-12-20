@@ -9,9 +9,13 @@ import { useCatalog } from "@/products/CatalogProvider";
 import { productSizes } from "./cart";
 import { useCart } from "./CartProvider";
 import { BuyPriceOption } from "./BuyPriceOption";
-import { useRentalDates } from "./RentalDatesProvider";
-import { applyCollectionDiscount, offeredDayPrices, rentalAmountForDays, rupees } from "./rentalPrice";
+import { displayRentalDate, useRentalDates } from "./RentalDatesProvider";
+import { applyCollectionDiscount, offeredDayPrices, payableAmount, rentalAmountForDays, rupees } from "./rentalPrice";
 import styles from "./AddToCart.module.css";
+
+function dayLabel(days: number): string {
+  return days === 1 ? "1 day" : `${days} days`;
+}
 
 export function AddToCart({ product, collectionId }: { product: Product; collectionId?: string }) {
   const cart = useCart();
@@ -30,6 +34,8 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
   const [pending, setPending] = useState(false);
+  const dateRange =
+    dates.start && dates.end ? `${displayRentalDate(dates.start)} – ${displayRentalDate(dates.end)}` : "";
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,29 +76,54 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   return (
     <form className={styles.form} onSubmit={(event) => void onSubmit(event)}>
       <p className={styles.mode}>{rent ? "Rent" : "Buy"}</p>
-      {rent && dates.days == null ? <p className={styles.note}>Select dates to see pricing.</p> : null}
-      {rent && dates.days != null && datedAmount != null ? (
-        <>
-          <p className={styles.deposit}>
-            <span>Total</span>
-            <span>{rupees(datedAmount)}</span>
-          </p>
-          <p className={styles.deposit}>
-            <span>Per day</span>
-            <span>{rupees(datedAmount / dates.days)}</span>
-          </p>
-        </>
+      {dayRows.length > 0 ? (
+        <dl className={styles.facts}>
+          {dayRows.map((row) => (
+            <div key={row.days} className={styles.fact}>
+              <dt>{dayLabel(row.days)}</dt>
+              <dd>{rupees(payableAmount(row))}</dd>
+            </div>
+          ))}
+        </dl>
       ) : null}
+      {rent ? (
+        <dl className={styles.facts}>
+          <div className={styles.fact}>
+            <dt>Rental dates</dt>
+            <dd>{dateRange || "Select dates above"}</dd>
+          </div>
+          {dates.days != null && datedAmount != null ? (
+            <>
+              <div className={styles.fact}>
+                <dt>Total</dt>
+                <dd>{rupees(datedAmount)}</dd>
+              </div>
+              <div className={styles.fact}>
+                <dt>Per day</dt>
+                <dd>{rupees(datedAmount / dates.days)}</dd>
+              </div>
+            </>
+          ) : null}
+          {typeof product.securityDeposit === "number" ? (
+            <div className={styles.fact}>
+              <dt>Security deposit</dt>
+              <dd>{rupees(product.securityDeposit)}</dd>
+            </div>
+          ) : null}
+        </dl>
+      ) : typeof product.securityDeposit === "number" ? (
+        <dl className={styles.facts}>
+          <div className={styles.fact}>
+            <dt>Security deposit</dt>
+            <dd>{rupees(product.securityDeposit)}</dd>
+          </div>
+        </dl>
+      ) : null}
+      {rent && dates.days == null ? <p className={styles.note}>Select dates to see pricing.</p> : null}
       {rent && dates.days != null && datedAmount == null ? (
         <p className={styles.note}>No rental price is set for these dates.</p>
       ) : null}
       {product.buyPrice ? <BuyPriceOption buyPrice={product.buyPrice} /> : null}
-      {typeof product.securityDeposit === "number" ? (
-        <p className={styles.deposit}>
-          <span>Security deposit</span>
-          <span>{rupees(product.securityDeposit)}</span>
-        </p>
-      ) : null}
       {sizes.length > 0 ? (
         <label className={styles.field}>
           Size

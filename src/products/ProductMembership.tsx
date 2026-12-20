@@ -13,6 +13,25 @@ function uniqueById<T extends { id: string }>(items: T[]): T[] {
   });
 }
 
+function TagChip({ tag }: { tag: GearTag }) {
+  const tinted = Boolean(tag.backgroundColor || tag.textColor);
+  return (
+    <span
+      className={styles.chip}
+      style={
+        tinted
+          ? {
+              background: tag.backgroundColor || undefined,
+              color: tag.textColor || undefined,
+            }
+          : undefined
+      }
+    >
+      {tag.name}
+    </span>
+  );
+}
+
 /** Stored category, tag, and collection membership. Unresolved ids are omitted. */
 export function ProductMembership({
   product,
@@ -46,29 +65,48 @@ export function ProductMembership({
   return (
     <div className={styles.membership}>
       {categoryLinks.length > 0 ? (
-        <p className={styles.row}>
-          {categoryLinks.map((category, index) => (
-            <span key={category.id}>
-              {index > 0 ? ", " : null}
-              <Link href={categoryHref(category.slug)} target="_blank" rel="noopener noreferrer">
+        <div className={styles.row}>
+          <p className={styles.label}>{categoryLinks.length === 1 ? "Category" : "Categories"}</p>
+          <p className={styles.values}>
+            {categoryLinks.map((category) => (
+              <Link
+                key={category.id}
+                href={categoryHref(category.slug)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {category.name}
               </Link>
-            </span>
-          ))}
-        </p>
+            ))}
+          </p>
+        </div>
       ) : null}
-      {tagNames.length > 0 ? <p className={styles.row}>{tagNames.map((tag) => tag.name).join(", ")}</p> : null}
+      {tagNames.length > 0 ? (
+        <div className={styles.row}>
+          <p className={styles.label}>{tagNames.length === 1 ? "Tag" : "Tags"}</p>
+          <p className={styles.values}>
+            {tagNames.map((tag) => (
+              <TagChip key={tag.id} tag={tag} />
+            ))}
+          </p>
+        </div>
+      ) : null}
       {collectionLinks.length > 0 ? (
-        <p className={styles.row}>
-          {collectionLinks.map((collection, index) => (
-            <span key={collection.id}>
-              {index > 0 ? ", " : null}
-              <Link href={collectionHref(collection.pageSlug)} target="_blank" rel="noopener noreferrer">
+        <div className={styles.row}>
+          <p className={styles.label}>{collectionLinks.length === 1 ? "Collection" : "Collections"}</p>
+          <p className={styles.values}>
+            {collectionLinks.map((collection) => (
+              <Link
+                key={collection.id}
+                href={collectionHref(collection.pageSlug)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {collection.name}
               </Link>
-            </span>
-          ))}
-        </p>
+            ))}
+          </p>
+        </div>
       ) : null}
     </div>
   );

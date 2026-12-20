@@ -111,7 +111,9 @@
 }
 
 .frame {
-  display: block;
+  display: grid;
+  place-items: center;
+  background: var(--bg-main);
   border: 1px solid var(--border-color);
   box-shadow: none;
 }
@@ -133,12 +135,19 @@
 
 .thumb[data-selected="true"] {
   border-width: 2px;
-  border-color: var(--border-focus);
+  border-color: var(--color-brand-primary);
 }
 
 .frame img,
 .thumb img {
   width: 100%;
   height: 100%;
+}
+
+.frame img {
+  object-fit: contain;
+}
+
+.thumb img {
   object-fit: cover;
 }

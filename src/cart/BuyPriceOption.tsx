@@ -1,17 +1,16 @@
 import type { BuyPrice } from "@/config/catalog";
 import { buyPayableAmount } from "@/products/buyPrice";
 import { rupees } from "./rentalPrice";
-import styles from "./DayPriceOptions.module.css";
+import styles from "./AddToCart.module.css";
 
-/** Stored buy price, shown with the same row as a rental length option. */
+/** Stored buy price, shown as a readout, not a control. */
 export function BuyPriceOption({ buyPrice }: { buyPrice: BuyPrice }) {
   return (
-    <div className={styles.group}>
-      <p className={styles.legend}>Buy</p>
-      <div className={styles.option}>
-        <span>Buy</span>
-        <span>{rupees(buyPayableAmount(buyPrice))}</span>
+    <dl className={styles.facts}>
+      <div className={styles.fact}>
+        <dt>Buy</dt>
+        <dd>{rupees(buyPayableAmount(buyPrice))}</dd>
       </div>
-    </div>
+    </dl>
   );
 }

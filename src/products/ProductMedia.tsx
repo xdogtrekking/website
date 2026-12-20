@@ -6,7 +6,7 @@ import { pdpImageUrls } from "./productImages";
 import { GearPhoto } from "./GearPhoto";
 import styles from "@/app/listing.module.css";
 
-/** PDP media. Main frame and opened file use the full-size url. */
+/** PDP media. Main frame and opened file use the full-size url. The frame stays on this page. */
 export function ProductMedia({ product }: { product: Product }) {
   const photos = pdpImageUrls(product);
   const [index, setIndex] = useState(0);
@@ -24,9 +24,9 @@ export function ProductMedia({ product }: { product: Product }) {
 
   return (
     <div className={styles.stack}>
-      <a className={styles.frame} href={current} target="_blank" rel="noreferrer">
+      <div className={styles.frame}>
         <img src={current} alt={product.name} fetchPriority="high" decoding="async" />
-      </a>
+      </div>
       {thumbs.length > 1 ? (
         <div className={styles.thumbs}>
           {thumbs.map((photo, photoIndex) => {
@@ -39,6 +39,7 @@ export function ProductMedia({ product }: { product: Product }) {
                 data-selected={photoIndex === index ? "true" : "false"}
                 onClick={() => setIndex(photoIndex)}
                 aria-label={`${product.name} photo ${photoIndex + 1}`}
+                aria-current={photoIndex === index ? "true" : undefined}
               >
                 <img src={thumbSrc} alt="" width={400} height={400} loading="lazy" decoding="async" />
               </button>
