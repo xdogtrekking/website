@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
 import { useCart } from "@/cart/CartProvider";
+import { CollectionsNav } from "@/collections/CollectionsNav";
 import { NavDates } from "./NavDates";
 import styles from "./Header.module.css";
 
@@ -44,6 +45,7 @@ export function Header() {
         </Link>
         <NavDates place="header" />
         <nav className={styles.nav} aria-label="Primary">
+          <CollectionsNav place="header" />
           {topNav.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
@@ -107,6 +109,7 @@ export function Header() {
               </button>
             </div>
             <nav className={styles.drawerNav} aria-label="Mobile">
+              <CollectionsNav place="drawer" onNavigate={() => setOpen(false)} />
               {topNav.map((item) => (
                 <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
                   {item.label}

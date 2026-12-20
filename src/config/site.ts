@@ -41,7 +41,6 @@ export const siteConfig = {
   nav: [
     { label: "Rent", href: "/#categories" },
     { label: "Buy", href: "/products/" },
-    { label: "Collections", href: "/products/collections/" },
     { label: "Guides", href: "/guides/" },
     { label: "Contact", href: "/contact/" },
   ],
