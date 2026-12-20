@@ -29,7 +29,11 @@ export const glyphs = {
   "my-location": "<circle cx=\"14\" cy=\"14\" r=\"6\" /><circle cx=\"14\" cy=\"14\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\" /><path d=\"M14 4.5V8M14 20v3.5M4.5 14H8M20 14h3.5\" />",
   "phone": "<path d=\"M8.5 5h3.2l1.4 4.2-2.1 1.6a12.2 12.2 0 0 0 6.2 6.2l1.6-2.1L23 16.3v3.2a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 6.5 7.2 2 2 0 0 1 8.5 5Z\" />",
   "email": "<rect x=\"4\" y=\"6.5\" width=\"20\" height=\"15\" rx=\"2.5\" /><path d=\"M5 8l9 6.5L23 8\" />",
-  "map-pin": "<path d=\"M14 24s-7.5-6-7.5-12a7.5 7.5 0 1 1 15 0c0 6-7.5 12-7.5 12Z\" /><circle cx=\"14\" cy=\"12\" r=\"2.6\" />"
+  "map-pin": "<path d=\"M14 24s-7.5-6-7.5-12a7.5 7.5 0 1 1 15 0c0 6-7.5 12-7.5 12Z\" /><circle cx=\"14\" cy=\"12\" r=\"2.6\" />",
+  /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
+  "chevron-left": "<path d=\"M17 7l-7 7 7 7\" />",
+  /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
+  "chevron-right": "<path d=\"M11 7l7 7-7 7\" />"
 } as const;
 
 export type IconName = keyof typeof glyphs;

@@ -11,15 +11,15 @@
 }
 
 .shift {
-  min-height: var(--space-32);
-  padding: 0 var(--space-12);
-  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  width: var(--space-48);
+  height: var(--space-48);
+  padding: 0;
+  border-radius: var(--radius-circle);
   border: 1px solid var(--color-ink-primary);
   background: var(--bg-card);
   color: var(--text-dark);
-  font: inherit;
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 
