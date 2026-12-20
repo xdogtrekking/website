@@ -46,7 +46,7 @@
   width: calc(var(--space-48) + var(--space-8));
   height: calc(var(--space-48) + var(--space-8));
   padding: var(--space-2);
-  border: 2px solid var(--color-brand-primary);
+  border: 2px solid transparent;
   border-radius: var(--radius-circle);
   background: var(--bg-card);
 }
@@ -72,16 +72,16 @@
   color: var(--color-ink-primary);
 }
 
-.story:hover .ring {
-  border-color: var(--color-brand-hover);
-}
-
 .story:focus-visible {
   outline: none;
 }
 
 .story:focus-visible .ring {
   box-shadow: var(--shadow-focus);
+}
+
+.story[aria-current="page"] .ring {
+  border-color: var(--color-brand-primary);
 }
 
 .story[aria-current="page"] .circle {
