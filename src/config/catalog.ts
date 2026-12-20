@@ -28,17 +28,20 @@ export type BuyPrice = {
   discountedPrice?: number;
 };
 
-export type CollectionDiscount = {
-  type: "percent" | "fixed";
-  value: number;
+/** PDP copy. Same keys on products, collections, and combos. */
+export type CatalogueSeo = {
+  description?: string;
+  features?: string[];
+  whyRent?: string;
+  howToRent?: string;
 };
 
-/** Editorial collection. Public path uses pageSlug, not the document id. */
+/** Editorial collection. Public path uses pageSlug, not the document id. Merchandising group only — no discount. */
 export type GearCollection = {
   id: string;
   pageSlug: string;
   name: string;
-  discount?: CollectionDiscount;
+  seo?: CatalogueSeo;
   /** Present only when the collection document already stores a share image. */
   ogImageUrl?: string;
   /** Present only when the collection document already stores photo assets. */
@@ -64,6 +67,7 @@ export type Combo = {
   photos?: ProductPhoto[];
   /** Read only when a combo document already stores a share image. Combos have no required ogImageUrl. */
   ogImageUrl?: string;
+  seo?: CatalogueSeo;
   priceBand?: string;
   /** Combo day map. Cart prices a combo from this map only. */
   dayPrices?: DayPrice[];

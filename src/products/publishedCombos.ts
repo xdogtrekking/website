@@ -1,5 +1,6 @@
 import { combos as sampleCombos, type Combo } from "@/config/catalog";
 import { asNumber, asString, asStringArray, queryPublishedFirestoreDocuments } from "@/lib/firestoreRest";
+import { seoFrom } from "./catalogueSeo";
 import { dayPricesFrom } from "./dayPrices";
 import { photosFromAssets } from "./photosFromAssets";
 import { isShownOnStorefront } from "./publishedProducts";
@@ -18,6 +19,7 @@ export function comboFromPublishedDoc(id: string, data: Record<string, unknown>)
   const tagIds = asStringArray(data.tagIds);
   const photos = photosFromAssets(data.assets);
   const ogImageUrl = asString(data.ogImageUrl);
+  const seo = seoFrom(data.seo);
   const sortPrice = asNumber(data.sortPrice);
   const dayPrices = dayPricesFrom(data.dayPrices);
   return {
@@ -28,6 +30,7 @@ export function comboFromPublishedDoc(id: string, data: Record<string, unknown>)
     tagIds: tagIds.length > 0 ? tagIds : undefined,
     photos: photos.length > 0 ? photos : undefined,
     ogImageUrl: ogImageUrl || undefined,
+    seo,
     priceBand: sortPrice > 0 ? rupees(sortPrice) : undefined,
     dayPrices: dayPrices.length > 0 ? dayPrices : undefined,
   };

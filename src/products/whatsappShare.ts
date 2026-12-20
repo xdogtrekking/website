@@ -4,17 +4,17 @@ export type WhatsAppShareKind = "product" | "category" | "tag" | "combo" | "coll
 export function whatsappShareText(kind: WhatsAppShareKind, name: string, pageUrl: string): string {
   switch (kind) {
     case "product":
-      return `Hey, I found this great product *${name}* — check it out: ${pageUrl}`;
+      return `Hey, I found *${name}* to rent — book it here: ${pageUrl}`;
     case "category":
-      return `Hey, I found this good *${name}* category with great products — check it out: ${pageUrl}`;
+      return `Hey, I found *${name}* rentals — book here: ${pageUrl}`;
     case "tag":
-      return `Hey, I found this *${name}* tag with interesting finds — check it out: ${pageUrl}`;
+      return `Hey, I found *${name}* rental gear — book here: ${pageUrl}`;
     case "combo":
-      return `Hey, I found this *${name}* combo — check it out: ${pageUrl}`;
+      return `Hey, I found this *${name}* rental combo — book the pack here: ${pageUrl}`;
     case "collection":
-      return `Hey, I found this *${name}* collection — check it out: ${pageUrl}`;
+      return `Hey, I found this *${name}* rental collection — book here: ${pageUrl}`;
     case "store":
-      return `Hey, I found *${name}* — check it out: ${pageUrl}`;
+      return `Hey, I found *${name}* — outdoor gear for rent. Book here: ${pageUrl}`;
   }
 }
 

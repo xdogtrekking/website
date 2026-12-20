@@ -5,12 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Product } from "@/config/catalog";
 import { useAccountStatus } from "@/components/account/accountStatus";
-import { useCatalog } from "@/products/CatalogProvider";
 import { productSizes } from "./cart";
 import { useCart } from "./CartProvider";
 import { BuyPriceOption } from "./BuyPriceOption";
 import { displayRentalDate, useRentalDates } from "./RentalDatesProvider";
-import { applyCollectionDiscount, offeredDayPrices, rentalAmountForDays, rupees } from "./rentalPrice";
+import { offeredDayPrices, rentalAmountForDays, rupees } from "./rentalPrice";
 import styles from "./AddToCart.module.css";
 
 function dayLabel(days: number): string {
@@ -21,15 +20,12 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   const cart = useCart();
   const account = useAccountStatus();
   const dates = useRentalDates();
-  const catalog = useCatalog();
   const router = useRouter();
   const rent = product.mode === "rent";
   const sizes = productSizes(product);
   const dayRows = rent ? offeredDayPrices(product.dayPrices) : [];
   const billedDays = dates.days ?? 1;
-  const datedBase = rent ? rentalAmountForDays(dayRows, billedDays) : null;
-  const collection = collectionId ? catalog.collections.find((item) => item.id === collectionId) : undefined;
-  const datedAmount = datedBase == null ? null : applyCollectionDiscount(datedBase, collection?.discount);
+  const datedAmount = rent ? rentalAmountForDays(dayRows, billedDays) : null;
   const [size, setSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");

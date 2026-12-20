@@ -1,4 +1,4 @@
-import type { CollectionDiscount, Combo, DayPrice, GearCollection, Product } from "@/config/catalog";
+import type { Combo, DayPrice, GearCollection, Product } from "@/config/catalog";
 import type { CartLine } from "./cart";
 
 export type RentalCatalog = {
@@ -103,13 +103,6 @@ export function rentalAmountForDays(rows: DayPrice[], days: number): number | nu
   return (payableAmount(floor) / floor.days) * days;
 }
 
-/** Collection discount on the line amount. Fixed off is taken once from the line. */
-export function applyCollectionDiscount(amount: number, discount: CollectionDiscount | undefined): number {
-  if (!discount || discount.value <= 0) return amount;
-  if (discount.type === "percent") return Math.max(0, amount * (1 - discount.value / 100));
-  return Math.max(0, amount - discount.value);
-}
-
 function lineRows(line: CartLine, catalog: RentalCatalog): DayPrice[] {
   if (line.comboId) {
     const combo = catalog.combos.find((item) => item.id === line.comboId);
@@ -128,11 +121,7 @@ export function quoteCartLine(line: CartLine, days: number | null, catalog: Rent
   if (unit == null) {
     return { lineId: line.id, amount: null, note: `No rental price is set for ${days} days.` };
   }
-  const collection = line.collectionId
-    ? catalog.collections.find((item) => item.id === line.collectionId)
-    : undefined;
-  const amount = applyCollectionDiscount(unit * line.quantity, collection?.discount);
-  return { lineId: line.id, amount, note: "" };
+  return { lineId: line.id, amount: unit * line.quantity, note: "" };
 }
 
 /**

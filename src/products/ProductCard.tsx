@@ -85,7 +85,7 @@ function ProductCard({
         <span className={styles.title}>{product.name}</span>
         {product.mode === "rent" ? (
           <span className={styles.price}>
-            <ProductRentPrice product={product} collectionId={collectionId} />
+            <ProductRentPrice product={product} />
           </span>
         ) : null}
         {product.buyPrice ? <span className={styles.price}>{buyPriceBand(product.buyPrice)}</span> : null}
