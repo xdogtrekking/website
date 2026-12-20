@@ -23,33 +23,6 @@
   gap: 24px;
 }
 
-.kicker {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-gray);
-}
-
-.title {
-  /* page title phone 20–22 → desktop 28 (DESIGN.md). 22ch keeps the tagline to two lines. */
-  font-size: 22px;
-  font-weight: 600;
-  line-height: var(--line-height-tight);
-  max-width: 22ch;
-}
-
-@media (min-width: 744px) {
-  .title {
-    font-size: 28px;
-    max-width: 36ch;
-  }
-}
-
-.support {
-  color: var(--text-gray);
-  font-size: 16px;
-  max-width: 42ch;
-}
-
 .section {
   padding: 32px 0 16px;
 }

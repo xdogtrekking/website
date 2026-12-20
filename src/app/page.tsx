@@ -17,15 +17,8 @@ export default async function HomePage() {
   const catalog = await loadStoreCatalog();
   return (
     <>
-      <section className={styles.hero} aria-labelledby="hero-title">
+      <section className={styles.hero} aria-label="Search">
         <div className={`container ${styles.heroInner}`}>
-          <p className={styles.kicker}>{siteConfig.brand.name}</p>
-          <h1 id="hero-title" className={styles.title}>
-            {siteConfig.brand.tagline}
-          </h1>
-          <p className={styles.support}>
-            Find packs, tents, and boots for the dates you are walking. Reserve online and collect before you leave.
-          </p>
           <SearchBar />
         </div>
       </section>
