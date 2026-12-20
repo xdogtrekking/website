@@ -113,10 +113,7 @@
   .bar {
     flex-direction: row;
     align-items: stretch;
-    /* Left stays a pill. A 9999px left radius beside a smaller right radius
-       is scaled down by the corner-overlap rule and squares the right edge.
-       Bar height is the 48px button, 8px margins, and 1px borders. */
-    border-radius: calc((48px + 8px + 8px + 1px + 1px) / 2) calc(48px / 2) calc(48px / 2) calc((48px + 8px + 8px + 1px + 1px) / 2);
+    border-radius: var(--radius-pill);
     padding-right: 8px;
   }
 
