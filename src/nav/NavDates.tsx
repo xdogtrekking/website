@@ -169,7 +169,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
         <span className={styles.edit}>
           {dates.start && dates.end ? (
             <>
-              <Icon name="search" size={18} />
+              <Icon name="edit" size={18} />
               <span className={styles.sr}>Edit</span>
             </>
           ) : (

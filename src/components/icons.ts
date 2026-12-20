@@ -33,7 +33,9 @@ export const glyphs = {
   /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
   "chevron-left": "<path d=\"M17 7l-7 7 7 7\" />",
   /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
-  "chevron-right": "<path d=\"M11 7l7 7-7 7\" />"
+  "chevron-right": "<path d=\"M11 7l7 7-7 7\" />",
+  /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
+  "edit": "<path d=\"M5 23h4.8L21.2 11.8 16.2 6.8 5 18V23Z\" /><path d=\"M14.4 8.6l5 5\" />"
 } as const;
 
 export type IconName = keyof typeof glyphs;
