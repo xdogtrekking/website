@@ -49,6 +49,7 @@ export function Header() {
           </span>
           {siteConfig.brand.shortName}
         </Link>
+        <NavDates place="header" />
         <nav className={styles.nav} aria-label="Primary">
           {topNav.map((item) => (
             <Link key={item.href} href={item.href}>
@@ -56,7 +57,6 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <NavDates place="header" />
         <div className={styles.actions}>
           {showCart ? (
             <Link href="/cart/" className={styles.cart} aria-label="Cart">
