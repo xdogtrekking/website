@@ -1,0 +1,5 @@
+.wrap {
+  width: min(100%, 820px);
+  margin-inline: auto;
+  text-align: left;
+}

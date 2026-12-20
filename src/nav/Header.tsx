@@ -2,17 +2,23 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
 import { useCart } from "@/cart/CartProvider";
+import { displayRentalDate, useRentalDates } from "@/cart/RentalDatesProvider";
 import styles from "./Header.module.css";
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const { ready, signedIn, completion, photo } = useAccountStatus();
   const cart = useCart();
+  const dates = useRentalDates();
+  const pathname = usePathname();
+  const onLanding = pathname === "/";
+  const showDates = Boolean(!onLanding && dates.start && dates.end);
   const unfinished = Boolean(ready && signedIn && completion && !completion.complete);
   const [photoFailed, setPhotoFailed] = useState(false);
   const showPhoto = Boolean(photo && !photoFailed);
@@ -52,6 +58,11 @@ export function Header() {
             </Link>
           ))}
         </nav>
+        {showDates ? (
+          <p className={styles.dates}>
+            Delivery {displayRentalDate(dates.start)}. Pickup {displayRentalDate(dates.end)}.
+          </p>
+        ) : null}
         <div className={styles.actions}>
           <Link href="/cart/" className={styles.cart}>
             Cart

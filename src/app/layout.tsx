@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CartProvider } from "@/cart/CartProvider";
+import { RentalDatesProvider } from "@/cart/RentalDatesProvider";
 import { CatalogProvider } from "@/products/CatalogProvider";
 import { CustomerSession } from "@/components/CustomerSession";
 import { Footer } from "@/nav/Footer";
@@ -41,11 +42,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             combos={catalog.combos}
             collections={catalog.collections}
           >
-            <CartProvider>
-              <Header />
-              <main>{children}</main>
-              <Footer />
-            </CartProvider>
+            <RentalDatesProvider>
+              <CartProvider>
+                <Header />
+                <main>{children}</main>
+                <Footer />
+              </CartProvider>
+            </RentalDatesProvider>
           </CatalogProvider>
         </CustomerSession>
       </body>

@@ -5,6 +5,7 @@ import { Shimmer } from "@/components/Shimmer";
 import { ProductPhoto } from "./ProductPhoto";
 import { buyPriceBand } from "./buyPrice";
 import { productHref } from "./paths";
+import { ProductRentPrice } from "./ProductRentPrice";
 import styles from "./ProductCard.module.css";
 
 /** Four cards is a stand-in until the results render. UNVERIFIED, not the catalog size. */
@@ -81,8 +82,10 @@ function ProductCard({
       </div>
       <div className={styles.body}>
         <span className={styles.title}>{product.name}</span>
-        {product.mode === "rent" && product.priceBand ? (
-          <span className={styles.price}>{product.priceBand}</span>
+        {product.mode === "rent" ? (
+          <span className={styles.price}>
+            <ProductRentPrice product={product} />
+          </span>
         ) : null}
         {product.buyPrice ? <span className={styles.price}>{buyPriceBand(product.buyPrice)}</span> : null}
         {product.mode === "buy" && !product.buyPrice && product.priceBand ? (

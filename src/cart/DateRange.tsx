@@ -7,6 +7,9 @@ type Props = {
   start: string;
   end: string;
   onChange: (next: { start: string; end: string }) => void;
+  legend?: string;
+  startLabel?: string;
+  endLabel?: string;
 };
 
 const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -46,7 +49,14 @@ function weeks(year: number, month: number): (string | null)[][] {
   return rows;
 }
 
-export function DateRange({ start, end, onChange }: Props) {
+export function DateRange({
+  start,
+  end,
+  onChange,
+  legend = "Rental dates",
+  startLabel = "Start",
+  endLabel = "End",
+}: Props) {
   const today = todayIso();
   const initial = start ? start.split("-").map(Number) : today.split("-").map(Number);
   const [cursor, setCursor] = useState({ year: initial[0], month: initial[1] - 1 });
@@ -78,7 +88,7 @@ export function DateRange({ start, end, onChange }: Props) {
 
   return (
     <fieldset className={styles.range}>
-      <legend className={styles.legend}>Rental dates</legend>
+      <legend className={styles.legend}>{legend}</legend>
       <div className={styles.monthBar}>
         <button type="button" className={styles.shift} onClick={() => shift(-1)} disabled={atStart}>
           Previous
@@ -121,7 +131,7 @@ export function DateRange({ start, end, onChange }: Props) {
         )}
       </div>
       <p className={styles.summary}>
-        Start {displayDate(start)}. End {displayDate(end)}.
+        {startLabel} {displayDate(start)}. {endLabel} {displayDate(end)}.
       </p>
     </fieldset>
   );
