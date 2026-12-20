@@ -102,7 +102,7 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
           {typeof product.securityDeposit === "number" ? (
             <div className={styles.fact}>
               <dt>Security deposit</dt>
-              <dd>{rupees(product.securityDeposit)}</dd>
+              <dd className={styles.depositNote}>security deposit applies for this product.</dd>
             </div>
           ) : null}
         </dl>
@@ -110,7 +110,7 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
         <dl className={styles.facts}>
           <div className={styles.fact}>
             <dt>Security deposit</dt>
-            <dd>{rupees(product.securityDeposit)}</dd>
+            <dd className={styles.depositNote}>security deposit applies for this product.</dd>
           </div>
         </dl>
       ) : null}
