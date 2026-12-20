@@ -68,8 +68,9 @@
   min-height: var(--space-48);
   padding: 0 var(--space-12);
   border-radius: var(--radius-pill);
-  border: 1px solid var(--color-ink-primary);
-  background: var(--bg-card);
+  /* Same 2px ring as homepage category items, on the full tab, not the icon. */
+  border: 2px solid transparent;
+  background: var(--color-brand-soft);
   font-size: var(--font-size-14);
   font-weight: 600;
   color: var(--text-dark);
@@ -81,21 +82,19 @@
     border-color var(--duration-base) var(--ease-standard);
 }
 
-.tab:hover,
-.tab[href="/cart/"][aria-current="page"] {
+.tab:hover {
   color: var(--text-dark);
-  background: var(--color-bg-subtle);
+  background: var(--color-brand-soft);
 }
 
-/* Same 2px width as the selected category border, in the original ink colour, so selection does not resize the pill. */
-.tab:not([href="/cart/"]) {
-  border-width: 2px;
-  border-color: var(--color-ink-primary);
+.tab:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
-/* Selected Profile, Bookings, and Settings use the homepage category circle fill and ring colour. */
-.tab[aria-current="page"]:not([href="/cart/"]),
-.tab[aria-current="page"]:not([href="/cart/"]):hover {
+/* Selected tab uses the homepage category ring colour on the full container. */
+.tab[aria-current="page"],
+.tab[aria-current="page"]:hover {
   color: var(--text-dark);
   background: var(--color-brand-soft);
   border-color: var(--color-brand-primary);
