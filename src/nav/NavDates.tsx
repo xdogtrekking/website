@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { displayRentalDate, useRentalDates } from "@/cart/RentalDatesProvider";
-import { rentalDays } from "@/cart/rentalPrice";
+import { rentalDayAllowed, rentalDays, rentalWithinLimit } from "@/cart/rentalPrice";
 import { Icon } from "@/components/Icon";
 import { RentalCalendar } from "./RentalCalendar";
 import styles from "./NavDates.module.css";
@@ -92,6 +92,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
       setSameDayArmed(false);
       return;
     }
+    if (!rentalDayAllowed(draftStart, day)) return;
     const next = orderedRange(draftStart, day);
     setDraftStart(next.start);
     setDraftEnd(next.end);
@@ -100,7 +101,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
   }
 
   function confirm() {
-    if (!draftStart || !draftEnd || !draftDays) return;
+    if (!draftStart || !draftEnd || !draftDays || !rentalWithinLimit(draftStart, draftEnd)) return;
     dates.chooseDates({ start: draftStart, end: draftEnd });
     setOpen(false);
   }
@@ -166,7 +167,12 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
           </button>
         </div>
         <p className={styles.hint}>{hint}</p>
-        <RentalCalendar start={draftStart} end={draftEnd} onPick={pickDay} />
+        <RentalCalendar
+          start={draftStart}
+          end={draftEnd}
+          limitFrom={draftStart && !draftEnd ? draftStart : ""}
+          onPick={pickDay}
+        />
         <div className={styles.confirmBar}>
           <button
             type="button"

@@ -59,6 +59,20 @@ export function rentalDays(start: string, end: string): number | null {
   return days >= 1 ? days : null;
 }
 
+/** Longest rental the date picker accepts. Pickup on start + 90 days is a 90-day rental. */
+export const MAX_RENTAL_DAYS = 90;
+
+export function rentalWithinLimit(start: string, end: string): boolean {
+  const days = rentalDays(start, end);
+  return days != null && days <= MAX_RENTAL_DAYS;
+}
+
+/** After a delivery day is chosen, a pickup day must stay inside the 90-day window in either direction. */
+export function rentalDayAllowed(anchor: string, day: string): boolean {
+  if (!anchor || !day || day === anchor) return true;
+  return day < anchor ? rentalWithinLimit(day, anchor) : rentalWithinLimit(anchor, day);
+}
+
 /** Every stored day-price row is offered. The row key is the rental length. */
 export function offeredDayPrices(dayPrices: DayPrice[] | undefined): DayPrice[] {
   return [...(dayPrices ?? [])].sort((a, b) => a.days - b.days);

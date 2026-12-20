@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { rentalDayAllowed } from "@/cart/rentalPrice";
 import { Icon } from "@/components/Icon";
 import styles from "./RentalCalendar.module.css";
 
 type Props = {
   start: string;
   end: string;
+  /** When set, days outside the 90-day window around this delivery day stay disabled. */
+  limitFrom?: string;
   onPick: (day: string) => void;
 };
 
@@ -57,6 +60,7 @@ function MonthGrid({
   start,
   end,
   today,
+  limitFrom,
   onPick,
 }: {
   year: number;
@@ -64,6 +68,7 @@ function MonthGrid({
   start: string;
   end: string;
   today: string;
+  limitFrom: string;
   onPick: (day: string) => void;
 }) {
   return (
@@ -79,6 +84,7 @@ function MonthGrid({
           row.map((day, index) => {
             if (!day) return <span key={`empty-${year}-${month}-${index}`} />;
             const past = day < today;
+            const beyond = Boolean(limitFrom && !rentalDayAllowed(limitFrom, day));
             const sameDay = Boolean(start && end && start === end && day === start);
             const edge = day === start || day === end;
             const between = Boolean(start && end && day > start && day < end);
@@ -96,7 +102,7 @@ function MonthGrid({
                 key={day}
                 type="button"
                 className={styles.day}
-                disabled={past}
+                disabled={past || beyond}
                 data-edge={edge ? "true" : "false"}
                 data-between={between ? "true" : "false"}
                 data-range={range}
@@ -115,7 +121,7 @@ function MonthGrid({
 }
 
 /** Two months on a wide panel, stacked on a phone. Delivery and pickup stay highlighted with the days between them. */
-export function RentalCalendar({ start, end, onPick }: Props) {
+export function RentalCalendar({ start, end, limitFrom = "", onPick }: Props) {
   const today = todayIso();
   const anchor = start || today;
   const initial = anchor.split("-").map(Number);
@@ -144,8 +150,24 @@ export function RentalCalendar({ start, end, onPick }: Props) {
         </button>
       </div>
       <div className={styles.months}>
-        <MonthGrid year={cursor.year} month={cursor.month} start={start} end={end} today={today} onPick={onPick} />
-        <MonthGrid year={second.year} month={second.month} start={start} end={end} today={today} onPick={onPick} />
+        <MonthGrid
+          year={cursor.year}
+          month={cursor.month}
+          start={start}
+          end={end}
+          today={today}
+          limitFrom={limitFrom}
+          onPick={onPick}
+        />
+        <MonthGrid
+          year={second.year}
+          month={second.month}
+          start={start}
+          end={end}
+          today={today}
+          limitFrom={limitFrom}
+          onPick={onPick}
+        />
       </div>
     </div>
   );

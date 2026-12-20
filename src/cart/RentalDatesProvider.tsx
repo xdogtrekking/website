@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { rentalDays, todayIso } from "./rentalPrice";
+import { rentalDays, rentalWithinLimit, todayIso } from "./rentalPrice";
 
 const STORAGE_KEY = "xdog.rentalDates";
 
@@ -38,6 +38,10 @@ function readStoredDates(): RentalDates {
       clearStoredDates();
       return { start: "", end: "" };
     }
+    if (start && end && !rentalWithinLimit(start, end)) {
+      clearStoredDates();
+      return { start: "", end: "" };
+    }
     return { start, end };
   } catch {
     clearStoredDates();
@@ -59,6 +63,7 @@ export function RentalDatesProvider({ children }: { children: ReactNode }) {
 
   function chooseDates(next: RentalDates) {
     const chosen = { start: isoDate(next.start), end: isoDate(next.end) };
+    if (chosen.start && chosen.end && !rentalWithinLimit(chosen.start, chosen.end)) return;
     setDates(chosen);
     writeStoredDates(chosen);
   }
