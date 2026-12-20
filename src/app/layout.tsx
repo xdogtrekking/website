@@ -5,6 +5,7 @@ import { CatalogProvider } from "@/products/CatalogProvider";
 import { CustomerSession } from "@/components/CustomerSession";
 import { Footer } from "@/nav/Footer";
 import { Header } from "@/nav/Header";
+import { MobileNavDates } from "@/nav/MobileNavDates";
 import { absoluteUrl, siteConfig, withBasePath } from "@/config/site";
 import { loadStoreCatalog } from "@/products/storeCatalog";
 import "./globals.css";
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <RentalDatesProvider>
               <CartProvider>
                 <Header />
+                <MobileNavDates />
                 <main>{children}</main>
                 <Footer />
               </CartProvider>

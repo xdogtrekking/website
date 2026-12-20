@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { NavDates } from "@/nav/NavDates";
 import { CategoryPills } from "@/products/CategoryPills";
 import { ProductGrid } from "@/products/ProductCard";
-import { LandingDates } from "@/cart/LandingDates";
 import { SearchBar } from "@/products/SearchBar";
 import { featuredProducts } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
@@ -28,11 +28,11 @@ export default async function HomePage() {
             Find packs, tents, and boots for the dates you are walking. Reserve online and collect before you leave.
           </p>
           <SearchBar />
-          <LandingDates />
         </div>
       </section>
       <div className="container">
         <CategoryPills categories={catalog.categories} />
+        <NavDates place="categories" />
         <section className={styles.section} aria-labelledby="featured-title">
           <h2 id="featured-title" className={styles.sectionTitle}>
             Featured for the trail

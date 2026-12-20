@@ -72,24 +72,6 @@
   color: var(--text-dark);
 }
 
-.dates {
-  order: 3;
-  flex: 1 0 100%;
-  margin: 0;
-  font-size: var(--font-size-12);
-  font-weight: 500;
-  color: var(--text-gray);
-  text-align: left;
-}
-
-@media (min-width: 744px) {
-  .dates {
-    order: 0;
-    flex: 0 1 auto;
-    text-align: right;
-  }
-}
-
 .actions {
   display: flex;
   align-items: center;
