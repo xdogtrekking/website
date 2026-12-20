@@ -1,15 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { NavDates } from "./NavDates";
 
-function hasCategoryRow(path: string): boolean {
-  return path === "/" || path === "/products/" || path.startsWith("/products/categories/");
-}
-
-/** Phone date bar for pages that do not already place the control under the category row. */
+/** Phone date bar at the top of every page, under the header. */
 export function MobileNavDates() {
-  const path = usePathname() || "/";
-  if (hasCategoryRow(path)) return null;
   return <NavDates place="page" />;
 }

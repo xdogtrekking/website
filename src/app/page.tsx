@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NavDates } from "@/nav/NavDates";
 import { CategoryPills } from "@/products/CategoryPills";
 import { ProductGrid } from "@/products/ProductCard";
 import { SearchBar } from "@/products/SearchBar";
@@ -32,7 +31,6 @@ export default async function HomePage() {
       </section>
       <div className="container">
         <CategoryPills categories={catalog.categories} />
-        <NavDates place="categories" />
         <section className={styles.section} aria-labelledby="featured-title">
           <h2 id="featured-title" className={styles.sectionTitle}>
             Featured for the trail

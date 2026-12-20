@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NavDates } from "@/nav/NavDates";
 import { CategoryPills } from "@/products/CategoryPills";
 import { Filters } from "@/products/Filters";
 import { ProductGrid } from "@/products/ProductCard";
@@ -41,7 +40,6 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <div className={`container ${styles.page}`}>
       <CategoryPills categories={catalog.categories} active={category.slug} embedded />
-      <NavDates place="categories" />
       <h1 className={styles.title}>{category.name}</h1>
       <p className={styles.lead}>{category.blurb ?? "Gear in this category."}</p>
       <div className={styles.stack}>

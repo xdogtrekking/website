@@ -22,7 +22,7 @@ function dayCountLabel(days: number | null): string {
 }
 
 /** The only date control. Draft taps stay in the panel until confirm writes the shared dates. */
-export function NavDates({ place = "header" }: { place?: "header" | "categories" | "page" }) {
+export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
   const dates = useRentalDates();
   const [open, setOpen] = useState(false);
   const [draftStart, setDraftStart] = useState("");
