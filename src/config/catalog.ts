@@ -22,6 +22,12 @@ export type DayPrice = {
   discountedPrice?: number;
 };
 
+/** Buy price. Same payable rule as a dayPrices row: discountedPrice when present, otherwise price. */
+export type BuyPrice = {
+  price: number;
+  discountedPrice?: number;
+};
+
 export type CollectionDiscount = {
   type: "percent" | "fixed";
   value: number;
@@ -89,6 +95,8 @@ export type Product = {
   description?: string;
   /** Offered rental lengths are the keys of these stored price rows. */
   dayPrices?: DayPrice[];
+  /** Buy amount from `buyPrice`. Absent when the product record has no buy price. */
+  buyPrice?: BuyPrice;
   /** Stored per-product security deposit in INR. Absent when the product record has no amount. */
   securityDeposit?: number;
 };
@@ -218,6 +226,7 @@ export const products: Product[] = [
     categoryId: "backpacks",
     mode: "buy",
     priceBand: "₹450",
+    buyPrice: { price: 450 },
     keywords: ["dry bag", "tripole", "retail"],
     destinations: [],
     available: true,

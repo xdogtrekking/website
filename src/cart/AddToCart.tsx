@@ -7,6 +7,7 @@ import type { Product } from "@/config/catalog";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { productSizes } from "./cart";
 import { useCart } from "./CartProvider";
+import { BuyPriceOption } from "./BuyPriceOption";
 import { DayPriceOptions } from "./DayPriceOptions";
 import { offeredDayPrices, rupees } from "./rentalPrice";
 import styles from "./AddToCart.module.css";
@@ -67,6 +68,7 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
       {rent ? (
         <DayPriceOptions dayPrices={product.dayPrices} selectedDays={selectedDays} onSelect={setSelectedDays} />
       ) : null}
+      {product.buyPrice ? <BuyPriceOption buyPrice={product.buyPrice} /> : null}
       {typeof product.securityDeposit === "number" ? (
         <p className={styles.deposit}>
           <span>Security deposit</span>

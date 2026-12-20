@@ -6,6 +6,7 @@ import {
   isPublishedStatus,
   queryPublishedFirestoreDocuments,
 } from "@/lib/firestoreRest";
+import { buyPriceBand, buyPriceFrom } from "./buyPrice";
 import { dayPricesFrom } from "./dayPrices";
 import { photosFromAssets } from "./photosFromAssets";
 
@@ -20,7 +21,8 @@ function rupees(amount: number): string {
   return `₹${amount.toLocaleString("en-IN")}`;
 }
 
-function priceBand(mode: GearMode, sortPrice: unknown): string {
+function priceBand(mode: GearMode, sortPrice: unknown, buyPrice: ReturnType<typeof buyPriceFrom>): string {
+  if (mode === "buy" && buyPrice) return buyPriceBand(buyPrice);
   if (typeof sortPrice !== "number" || !Number.isFinite(sortPrice)) return "";
   return mode === "buy" ? rupees(sortPrice) : `From ${rupees(sortPrice)} / day`;
 }
@@ -55,6 +57,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   const keywords = [name, brand, ...categoryIds].filter((item) => item.length > 0);
   const sizes = mode === "rent" ? sizesFromAttributes(data.attributes) : [];
   const dayPrices = dayPricesFrom(data.dayPrices);
+  const buyPrice = buyPriceFrom(data.buyPrice);
   const securityDeposit = securityDepositFrom(data.securityDeposit);
 
   return {
@@ -66,7 +69,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
     collectionIds: collectionIds.length > 0 ? collectionIds : undefined,
     tagIds: tagIds.length > 0 ? tagIds : undefined,
     mode,
-    priceBand: priceBand(mode, data.sortPrice),
+    priceBand: priceBand(mode, data.sortPrice, buyPrice),
     keywords,
     destinations: [],
     available: true,
@@ -75,6 +78,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
     ogImageUrl: ogImageUrl || undefined,
     description: description || undefined,
     dayPrices: dayPrices.length > 0 ? dayPrices : undefined,
+    buyPrice,
     securityDeposit,
   };
 }

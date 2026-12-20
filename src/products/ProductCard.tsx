@@ -3,6 +3,7 @@ import type { Category, Product } from "@/config/catalog";
 import { categories as sampleCategories } from "@/config/catalog";
 import { Shimmer } from "@/components/Shimmer";
 import { ProductPhoto } from "./ProductPhoto";
+import { buyPriceBand } from "./buyPrice";
 import { productHref } from "./paths";
 import styles from "./ProductCard.module.css";
 
@@ -80,7 +81,13 @@ function ProductCard({
       </div>
       <div className={styles.body}>
         <span className={styles.title}>{product.name}</span>
-        <span className={styles.price}>{product.priceBand}</span>
+        {product.mode === "rent" && product.priceBand ? (
+          <span className={styles.price}>{product.priceBand}</span>
+        ) : null}
+        {product.buyPrice ? <span className={styles.price}>{buyPriceBand(product.buyPrice)}</span> : null}
+        {product.mode === "buy" && !product.buyPrice && product.priceBand ? (
+          <span className={styles.price}>{product.priceBand}</span>
+        ) : null}
         {category ? <span className={styles.meta}>{category.name}</span> : null}
       </div>
     </Link>
