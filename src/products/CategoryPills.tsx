@@ -8,49 +8,34 @@ export function CategoryPills({
   categories = sampleCategories,
   active,
   embedded = false,
-  title = "Browse gear",
-  layout = "pills",
 }: {
   categories?: Category[];
   active?: string;
   embedded?: boolean;
-  title?: string;
-  layout?: "pills" | "stories";
 }) {
-  const stories = layout === "stories";
   return (
     <section
       className={styles.section}
       id="categories"
-      aria-labelledby="categories-title"
+      aria-label="Categories"
       data-embedded={embedded ? "true" : undefined}
-      data-layout={stories ? "stories" : undefined}
+      data-layout="stories"
     >
-      <h2 id="categories-title" className={styles.title}>
-        {title}
-      </h2>
-      <div className={stories ? styles.stories : styles.row}>
+      <div className={styles.stories}>
         {categories.map((category) => {
           const current = active === category.slug;
-          const hex = !stories && category.icon?.startsWith("#") ? category.icon : undefined;
           return (
             <Link
               key={category.id}
               href={categoryHref(category.slug)}
-              className={stories ? styles.story : styles.pill}
+              className={styles.story}
               aria-current={current ? "page" : undefined}
             >
-              {stories ? (
-                <span className={styles.ring} aria-hidden>
-                  <span className={styles.circle}>
-                    <CategoryIcon name={categoryIconName(category.icon)} />
-                  </span>
-                </span>
-              ) : (
-                <span className={styles.icon} aria-hidden style={hex ? { background: hex } : undefined}>
+              <span className={styles.ring} aria-hidden>
+                <span className={styles.circle}>
                   <CategoryIcon name={categoryIconName(category.icon)} />
                 </span>
-              )}
+              </span>
               <span className={styles.label}>{category.name}</span>
             </Link>
           );

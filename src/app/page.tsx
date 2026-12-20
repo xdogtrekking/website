@@ -30,7 +30,7 @@ export default async function HomePage() {
         </div>
       </section>
       <div className="container">
-        <CategoryPills categories={catalog.categories} title="Categories" layout="stories" />
+        <CategoryPills categories={catalog.categories} />
         <section className={styles.section} aria-labelledby="featured-title">
           <h2 id="featured-title" className={styles.sectionTitle}>
             Featured for the trail

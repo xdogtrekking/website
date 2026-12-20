@@ -1,91 +1,20 @@
 .section {
-  padding: 32px 0 8px;
+  padding: var(--space-32) 0 var(--space-8);
 }
 
 .section[data-embedded="true"] {
   padding-top: 0;
 }
 
-.title {
-  font-size: 20px;
-  font-weight: 600;
-  margin-bottom: 16px;
-}
-
-@media (min-width: 744px) {
-  .title {
-    font-size: 22px;
-    margin-bottom: 24px;
-  }
-}
-
-.row {
-  display: flex;
-  gap: 12px;
-  min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  /* Fade a cut pill across one touch step so the edge reads as a scroll. */
-  mask-image: linear-gradient(to right, var(--text-on-accent) calc(100% - var(--space-48)), transparent);
-  -webkit-mask-image: linear-gradient(to right, var(--text-on-accent) calc(100% - var(--space-48)), transparent);
-}
-
-.row::-webkit-scrollbar {
-  display: none;
-}
-
-.pill {
-  flex: 0 0 auto;
-  scroll-snap-align: start;
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 4px 16px 4px 4px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-pill);
-  background: var(--bg-card);
-  color: var(--text-dark);
-  font-size: 14px;
-  font-weight: 500;
-  transition:
-    border-color var(--duration-emphasized) var(--ease-standard),
-    background-color var(--duration-emphasized) var(--ease-standard);
-}
-
-.pill:hover {
-  color: var(--text-dark);
-  border-color: var(--border-hover);
-}
-
-.icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-circle);
-  background: var(--bg-main);
-  display: grid;
-  place-items: center;
-  color: var(--color-ink-secondary);
-  transition: color var(--duration-emphasized) var(--ease-standard);
-}
-
-.pill:hover .icon {
-  color: var(--color-ink-primary);
-}
-
-.label {
-  color: var(--color-ink-primary);
-}
-
-/* Landing stories row. Circle, accent ring, and name use existing tokens.
-   Ring size and 2px stroke match the active-pill bar already on this row.
+/* Circle, accent ring, and name use existing tokens.
+   Ring size and 2px stroke match the earlier active-pill bar.
    UNVERIFIED, proposed, pending Avinash's confirmation. */
 .stories {
   display: flex;
   gap: var(--space-16);
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -155,11 +84,10 @@
   box-shadow: var(--shadow-focus);
 }
 
-.pill[aria-current="page"] .icon {
+.story[aria-current="page"] .circle {
   color: var(--color-brand-primary);
 }
 
-.pill[aria-current="page"] .label {
-  font-weight: 700;
-  box-shadow: inset 0 -2px 0 var(--color-brand-primary);
+.story[aria-current="page"] .label {
+  font-weight: var(--font-weight-bold);
 }
