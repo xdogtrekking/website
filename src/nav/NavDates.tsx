@@ -211,12 +211,10 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
           <span className={styles.slotLabel}>Pickup date</span>
           <span className={styles.slotValue}>{dates.end ? shortDate(dates.end) : pickup}</span>
         </span>
-        {days ? (
-          <span className={styles.badge}>
-            <span aria-hidden>{days}</span>
-            <span className={styles.sr}>{dayCountLabel(days)}</span>
-          </span>
-        ) : null}
+        <span className={styles.badge}>
+          {days ? <span aria-hidden>{days}</span> : <Icon name="edit" size={18} />}
+          <span className={styles.sr}>{days ? dayCountLabel(days) : "Edit"}</span>
+        </span>
       </button>
       {mounted && panel ? createPortal(panel, document.body) : null}
     </div>
