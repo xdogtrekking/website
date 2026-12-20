@@ -98,11 +98,10 @@ function MonthGrid({
                 data-between={between ? "true" : "false"}
                 data-range={range}
                 aria-pressed={edge}
-                aria-label={day === today ? `${displayDate(day)}, Today` : displayDate(day)}
+                aria-label={displayDate(day)}
                 onClick={() => onPick(day)}
               >
                 <span className={styles.mark}>{Number(day.slice(8))}</span>
-                {day === today ? <span className={styles.today}>Today</span> : null}
               </button>
             );
           }),
