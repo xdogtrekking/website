@@ -35,7 +35,7 @@ export default async function HomePage() {
           <h2 id="featured-title" className={styles.sectionTitle}>
             Featured for the trail
           </h2>
-          <ProductGrid products={featuredProducts(catalog.products)} categories={catalog.categories} />
+          <ProductGrid products={featuredProducts(catalog.products)} categories={catalog.categories} flat />
         </section>
       </div>
     </>

@@ -44,6 +44,23 @@
   box-shadow: var(--shadow-card), var(--shadow-focus);
 }
 
+/* Landing featured trail only. Flat like the category row and date picker: no resting or hover elevation. */
+.flat {
+  border: 1px solid var(--border-color);
+  box-shadow: none;
+  transition: border-color var(--duration-emphasized) var(--ease-standard);
+}
+
+.flat:hover {
+  border-color: var(--border-hover);
+  box-shadow: none;
+}
+
+.flat:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
 .photo {
   position: relative;
   aspect-ratio: 1 / 1;
