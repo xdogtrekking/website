@@ -54,10 +54,14 @@ export default async function ProductPage({ params }: Props) {
             collections={catalog.collections}
           />
           <h1 className={styles.title}>{product.name}</h1>
-          {product.description ? <ProductDescription description={product.description} /> : null}
           <ProductPageCart product={product} />
         </div>
       </div>
+      {product.description ? (
+        <div className={styles.productDescription}>
+          <ProductDescription description={product.description} />
+        </div>
+      ) : null}
       <WhatsAppShare kind="product" name={product.name} path={productHref(product.slug)} />
     </div>
   );

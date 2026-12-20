@@ -93,6 +93,11 @@
   max-width: var(--content-max);
 }
 
+.productDescription {
+  max-width: var(--content-max);
+  margin-top: 24px;
+}
+
 .category {
   margin-bottom: 4px;
 }
