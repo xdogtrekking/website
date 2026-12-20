@@ -6,12 +6,13 @@ import { siteConfig } from "@/config/site";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
-import { CategoriesMenu } from "./CategoriesMenu";
+import { useCart } from "@/cart/CartProvider";
 import styles from "./Header.module.css";
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const { ready, signedIn, completion, photo } = useAccountStatus();
+  const cart = useCart();
   const unfinished = Boolean(ready && signedIn && completion && !completion.complete);
   const [photoFailed, setPhotoFailed] = useState(false);
   const showPhoto = Boolean(photo && !photoFailed);
@@ -45,7 +46,6 @@ export function Header() {
           {siteConfig.brand.shortName}
         </Link>
         <nav className={styles.nav} aria-label="Primary">
-          <CategoriesMenu />
           {siteConfig.nav.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
@@ -53,6 +53,14 @@ export function Header() {
           ))}
         </nav>
         <div className={styles.actions}>
+          <Link href="/cart/" className={styles.cart}>
+            Cart
+            {cart.ready ? (
+              <span className={styles.cartCount}>{cart.count}</span>
+            ) : (
+              <Shimmer className={styles.cartHold} />
+            )}
+          </Link>
           {ready ? (
             <Link
               href={signedIn ? "/profile/" : "/login/"}
@@ -112,6 +120,10 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
+              <Link href="/cart/" onClick={() => setOpen(false)}>
+                Cart
+                {cart.ready ? ` ${cart.count}` : <Shimmer className={styles.cartHold} />}
+              </Link>
             </nav>
             <Link
               href={signedIn ? "/profile/" : "/login/"}
