@@ -198,18 +198,19 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
           <span className={styles.slotLabel}>Delivery date</span>
           <span className={styles.slotValue}>{dates.start ? shortDate(dates.start) : delivery}</span>
         </span>
+        <span className={styles.rangeArrow} aria-hidden>
+          <Icon name="chevron-right" size={18} />
+        </span>
         <span className={styles.slot}>
           <span className={styles.slotLabel}>Pickup date</span>
           <span className={styles.slotValue}>{dates.end ? shortDate(dates.end) : pickup}</span>
         </span>
-        <span className={styles.badge}>
-          {days ? (
+        {days ? (
+          <span className={styles.badge}>
             <span aria-hidden>{days}</span>
-          ) : (
-            <Icon name="edit" size={18} />
-          )}
-          <span className={styles.sr}>{days ? dayCountLabel(days) : "Edit"}</span>
-        </span>
+            <span className={styles.sr}>{dayCountLabel(days)}</span>
+          </span>
+        ) : null}
       </button>
       {mounted && panel ? createPortal(panel, document.body) : null}
     </div>
