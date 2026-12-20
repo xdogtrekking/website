@@ -169,8 +169,14 @@
   text-decoration: none;
 }
 
-.primary:hover {
+.primary:hover:not(:disabled) {
   background: var(--color-brand-hover);
+}
+
+.primary:disabled {
+  background: var(--color-border-default);
+  color: var(--color-ink-secondary);
+  cursor: not-allowed;
 }
 
 .remove {

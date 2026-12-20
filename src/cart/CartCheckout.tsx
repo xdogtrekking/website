@@ -8,6 +8,7 @@ import { Shimmer } from "@/components/Shimmer";
 import { useCatalog } from "@/products/CatalogProvider";
 import frame from "@/components/account/AccountTabs.module.css";
 import { useCart } from "./CartProvider";
+import { useRentalDates } from "./RentalDatesProvider";
 import { rupees, type CartQuote } from "./rentalPrice";
 import styles from "./CartLines.module.css";
 
@@ -18,9 +19,11 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const account = useAccountStatus();
   const cart = useCart();
   const catalog = useCatalog();
+  const dates = useRentalDates();
   const [error, setError] = useState("");
 
   const blocked = Boolean(account.ready && account.signedIn && (!account.completion || !account.completion.complete));
+  const datesReady = Boolean(dates.start && dates.end);
 
   if (!account.ready || !cart.ready) {
     return (
@@ -33,6 +36,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   if (!account.signedIn || cart.lines.length === 0) return null;
 
   function onCheckout() {
+    if (!datesReady) return;
     if (!account.completion?.complete) {
       setError(PROFILE_CHECKOUT_ERROR);
       router.replace("/profile/");
@@ -96,12 +100,12 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
           <p className={styles.error} role="alert">
             {PROFILE_CHECKOUT_ERROR}
           </p>
-          <button type="button" className={styles.primary} onClick={onCheckout}>
+          <button type="button" className={styles.primary} disabled={!datesReady} onClick={onCheckout}>
             Checkout
           </button>
         </>
       ) : (
-        <button type="button" className={styles.primary} onClick={onCheckout}>
+        <button type="button" className={styles.primary} disabled={!datesReady} onClick={onCheckout}>
           Checkout
         </button>
       )}
