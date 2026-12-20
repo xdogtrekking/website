@@ -87,10 +87,10 @@
   background: var(--color-bg-subtle);
 }
 
-/* Same 2px border as the homepage category ring, kept on every Profile, Bookings, and Settings tab so selection does not resize the pill. */
+/* Same 2px width as the selected category border, in the original ink colour, so selection does not resize the pill. */
 .tab:not([href="/cart/"]) {
   border-width: 2px;
-  border-color: transparent;
+  border-color: var(--color-ink-primary);
 }
 
 /* Selected Profile, Bookings, and Settings use the homepage category circle fill and ring colour. */
