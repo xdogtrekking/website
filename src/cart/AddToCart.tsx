@@ -9,7 +9,6 @@ import { useCatalog } from "@/products/CatalogProvider";
 import { productSizes } from "./cart";
 import { useCart } from "./CartProvider";
 import { BuyPriceOption } from "./BuyPriceOption";
-import { DayPriceOptions } from "./DayPriceOptions";
 import { useRentalDates } from "./RentalDatesProvider";
 import { applyCollectionDiscount, offeredDayPrices, rentalAmountForDays, rupees } from "./rentalPrice";
 import styles from "./AddToCart.module.css";
@@ -27,8 +26,6 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   const collection = collectionId ? catalog.collections.find((item) => item.id === collectionId) : undefined;
   const datedAmount = datedBase == null ? null : applyCollectionDiscount(datedBase, collection?.discount);
   const [size, setSize] = useState("");
-  const [selectedDays, setSelectedDays] = useState<number | null>(null);
-  const rentalDaysChosen = dates.days ?? selectedDays;
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
@@ -47,8 +44,8 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
       router.push("/login/");
       return;
     }
-    if (dayRows.length > 0 && rentalDaysChosen == null) {
-      setError("Choose a rental length.");
+    if (rent && dates.days == null) {
+      setError("Select dates to see pricing.");
       setAdded(false);
       return;
     }
@@ -73,13 +70,21 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   return (
     <form className={styles.form} onSubmit={(event) => void onSubmit(event)}>
       <p className={styles.mode}>{rent ? "Rent" : "Buy"}</p>
+      {rent && dates.days == null ? <p className={styles.note}>Select dates to see pricing.</p> : null}
       {rent && dates.days != null && datedAmount != null ? (
-        <p className={styles.deposit}>
-          <span>{dates.days === 1 ? "1 day" : `${dates.days} days`}</span>
-          <span>{rupees(datedAmount)}</span>
-        </p>
-      ) : rent ? (
-        <DayPriceOptions dayPrices={product.dayPrices} selectedDays={selectedDays} onSelect={setSelectedDays} />
+        <>
+          <p className={styles.deposit}>
+            <span>Total</span>
+            <span>{rupees(datedAmount)}</span>
+          </p>
+          <p className={styles.deposit}>
+            <span>Per day</span>
+            <span>{rupees(datedAmount / dates.days)}</span>
+          </p>
+        </>
+      ) : null}
+      {rent && dates.days != null && datedAmount == null ? (
+        <p className={styles.note}>No rental price is set for these dates.</p>
       ) : null}
       {product.buyPrice ? <BuyPriceOption buyPrice={product.buyPrice} /> : null}
       {typeof product.securityDeposit === "number" ? (

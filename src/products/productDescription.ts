@@ -70,6 +70,27 @@ export function sanitizeDescriptionHtml(html: string): string {
   return out;
 }
 
+/**
+ * Drop the stored rental-price ladder from the product page description.
+ * The section runs from a Rental Prices heading to the next heading.
+ */
+export function withoutRentalPriceList(value: string): string {
+  const withoutSection = descriptionHasHtml(value)
+    ? value.replace(/<h2>\s*Rental Prices\s*<\/h2>[\s\S]*?(?=<h[1-3]>|$)/gi, "")
+    : value.replace(/(?:^|\n)Rental Prices\n[\s\S]*?(?=\n[^\n]+\n|$)/, "\n");
+  if (descriptionHasHtml(withoutSection)) {
+    return withoutSection
+      .replace(/<li>(?:(?!<\/li>)[\s\S])*?\b\d+-day\b(?:(?!<\/li>)[\s\S])*?<\/li>/gi, "")
+      .replace(/<p>(?:(?!<\/p>)[\s\S])*?\b\d+-day\b(?:(?!<\/p>)[\s\S])*?<\/p>/gi, "")
+      .trim();
+  }
+  return withoutSection
+    .split("\n")
+    .filter((line) => !/\b\d+-day\b/.test(line))
+    .join("\n")
+    .trim();
+}
+
 /** Plain text for metadata and for descriptions that have no HTML tags. */
 export function descriptionPlainText(value: string): string {
   const source = descriptionHasHtml(value) ? sanitizeDescriptionHtml(value) : value;

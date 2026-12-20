@@ -17,7 +17,7 @@
   border: 1px solid var(--color-ink-primary);
   border-radius: var(--radius-circle);
   background: var(--bg-card);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   text-decoration: none;
 }
 
