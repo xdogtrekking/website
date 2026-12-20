@@ -2,6 +2,7 @@ import Link from "next/link";
 import { categories as sampleCategories, type Category } from "@/config/catalog";
 import { categoryHref } from "./paths";
 import { CategoryIcon, categoryIconName } from "./CategoryIcon";
+import { ScrollActiveCategory } from "./ScrollActiveCategory";
 import styles from "./CategoryPills.module.css";
 
 export function CategoryPills({
@@ -21,7 +22,8 @@ export function CategoryPills({
       data-embedded={embedded ? "true" : undefined}
       data-layout="stories"
     >
-      <div className={styles.stories}>
+      <ScrollActiveCategory />
+      <div className={styles.stories} data-category-row>
         {categories.map((category) => {
           const current = active === category.slug;
           return (
