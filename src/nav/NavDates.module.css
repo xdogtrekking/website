@@ -73,6 +73,13 @@
   text-overflow: ellipsis;
 }
 
+.rangeArrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--text-dark);
+}
+
 .days {
   flex: none;
   font-size: var(--font-size-12);
@@ -88,13 +95,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--space-32);
-  padding: 0 var(--space-12);
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-primary);
-  color: var(--text-on-accent);
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-bold);
+  width: var(--space-32);
+  height: var(--space-32);
+  padding: 0;
+  border-radius: var(--radius-circle);
+  border: 1px solid var(--text-dark);
+  background: var(--bg-card);
+  color: var(--text-dark);
+}
+
+.trigger:hover .edit {
+  background: var(--color-focus-muted);
 }
 
 .layer {
@@ -195,7 +206,8 @@
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
   gap: var(--space-8);
 }
 

@@ -25,13 +25,14 @@ function orderedRange(first: string, second: string): { start: string; end: stri
   return first <= second ? { start: first, end: second } : { start: second, end: first };
 }
 
-/** The only date control. Draft taps stay in the panel until confirm writes the shared dates. Range taps follow start, end, swap, and same-day selection. */
+/** The only date control. Draft taps stay in the panel until confirm writes the shared dates. A second tap on the selected start clears the draft. Same-day pickup needs the Pickup field, then that same date. */
 export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
   const dates = useRentalDates();
   const [open, setOpen] = useState(false);
   const [draftStart, setDraftStart] = useState("");
   const [draftEnd, setDraftEnd] = useState("");
   const [picking, setPicking] = useState<"delivery" | "pickup">("delivery");
+  const [sameDayArmed, setSameDayArmed] = useState(false);
   const [mounted, setMounted] = useState(false);
   const panelId = useId();
   const titleId = useId();
@@ -62,25 +63,40 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
     setDraftStart(dates.start);
     setDraftEnd(dates.end);
     setPicking(dates.start && !dates.end ? "pickup" : "delivery");
+    setSameDayArmed(false);
     setOpen(true);
   }
 
+  function clearDraft() {
+    setDraftStart("");
+    setDraftEnd("");
+    setPicking("delivery");
+    setSameDayArmed(false);
+  }
+
   function pickDay(day: string) {
-    if (!draftStart || (picking === "delivery" && !draftEnd)) {
+    // A second tap on the selected start clears the draft, unless Pickup is armed for a same-day rental.
+    if (draftStart && day === draftStart && !sameDayArmed) {
+      clearDraft();
+      return;
+    }
+    if (!draftStart || picking === "delivery" || (draftEnd && !sameDayArmed)) {
       setDraftStart(day);
       setDraftEnd("");
       setPicking("pickup");
+      setSameDayArmed(false);
       return;
     }
-    if (picking === "delivery" && draftEnd) {
-      const next = orderedRange(day, draftEnd);
-      setDraftStart(next.start);
-      setDraftEnd(next.end);
+    if (day === draftStart) {
+      setDraftEnd(day);
+      setSameDayArmed(false);
       return;
     }
     const next = orderedRange(draftStart, day);
     setDraftStart(next.start);
     setDraftEnd(next.end);
+    setPicking("pickup");
+    setSameDayArmed(false);
   }
 
   function confirm() {
@@ -90,9 +106,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
   }
 
   function clearRange() {
-    setDraftStart("");
-    setDraftEnd("");
-    setPicking("delivery");
+    clearDraft();
     dates.chooseDates({ start: "", end: "" });
   }
 
@@ -126,17 +140,25 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
             type="button"
             className={styles.card}
             data-active={picking === "delivery" ? "true" : "false"}
-            onClick={() => setPicking("delivery")}
+            onClick={() => {
+              setPicking("delivery");
+              setSameDayArmed(false);
+            }}
           >
             <span className={styles.cardLabel}>Delivery date</span>
             <span className={styles.cardValue}>{shortDate(draftStart)}</span>
           </button>
+          <span className={styles.rangeArrow} aria-hidden>
+            <Icon name="arrow-right" size={18} />
+          </span>
           <button
             type="button"
             className={styles.card}
             data-active={picking === "pickup" ? "true" : "false"}
             onClick={() => {
-              if (draftStart) setPicking("pickup");
+              if (!draftStart) return;
+              setPicking("pickup");
+              setSameDayArmed(true);
             }}
           >
             <span className={styles.cardLabel}>Pickup date</span>
@@ -176,20 +198,17 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
           <span className={styles.slotLabel}>Delivery date</span>
           <span className={styles.slotValue}>{dates.start ? shortDate(dates.start) : delivery}</span>
         </span>
+        <span className={styles.rangeArrow} aria-hidden>
+          <Icon name="arrow-right" size={18} />
+        </span>
         <span className={styles.slot}>
           <span className={styles.slotLabel}>Pickup date</span>
           <span className={styles.slotValue}>{dates.end ? shortDate(dates.end) : pickup}</span>
         </span>
         {days ? <span className={styles.days}>{dayCountLabel(days)}</span> : null}
         <span className={styles.edit}>
-          {dates.start && dates.end ? (
-            <>
-              <Icon name="edit" size={18} />
-              <span className={styles.sr}>Edit</span>
-            </>
-          ) : (
-            "Select"
-          )}
+          <Icon name={dates.start && dates.end ? "edit" : "calendar"} size={18} />
+          <span className={styles.sr}>{dates.start && dates.end ? "Edit" : "Select"}</span>
         </span>
       </button>
       {mounted && panel ? createPortal(panel, document.body) : null}
