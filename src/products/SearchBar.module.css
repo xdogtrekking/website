@@ -10,13 +10,12 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
 .bar:focus-within {
   border-color: var(--border-focus);
-  box-shadow: var(--shadow-card), var(--shadow-focus);
+  box-shadow: var(--shadow-focus);
 }
 
 .field {
