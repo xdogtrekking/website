@@ -80,16 +80,7 @@
   color: var(--text-dark);
 }
 
-.days {
-  flex: none;
-  font-size: var(--font-size-12);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
-  color: var(--text-dark);
-  white-space: nowrap;
-}
-
-.edit {
+.badge {
   position: relative;
   flex: none;
   display: inline-flex;
@@ -102,9 +93,12 @@
   border: 1px solid var(--text-dark);
   background: var(--bg-card);
   color: var(--text-dark);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
 }
 
-.trigger:hover .edit {
+.trigger:hover .badge {
   background: var(--color-focus-muted);
 }
 

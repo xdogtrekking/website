@@ -120,7 +120,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
     ? "Select delivery date"
     : !draftEnd
       ? "Select pickup date"
-      : `Show prices for ${dayCountLabel(draftDays)}`;
+      : dayCountLabel(draftDays);
 
   const panel = open ? (
     <div className={styles.layer}>
@@ -198,17 +198,17 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
           <span className={styles.slotLabel}>Delivery date</span>
           <span className={styles.slotValue}>{dates.start ? shortDate(dates.start) : delivery}</span>
         </span>
-        <span className={styles.rangeArrow} aria-hidden>
-          <Icon name="chevron-right" size={18} />
-        </span>
         <span className={styles.slot}>
           <span className={styles.slotLabel}>Pickup date</span>
           <span className={styles.slotValue}>{dates.end ? shortDate(dates.end) : pickup}</span>
         </span>
-        {days ? <span className={styles.days}>{dayCountLabel(days)}</span> : null}
-        <span className={styles.edit}>
-          <Icon name={dates.start && dates.end ? "edit" : "calendar"} size={18} />
-          <span className={styles.sr}>{dates.start && dates.end ? "Edit" : "Select"}</span>
+        <span className={styles.badge}>
+          {days ? (
+            <span aria-hidden>{days}</span>
+          ) : (
+            <Icon name="edit" size={18} />
+          )}
+          <span className={styles.sr}>{days ? dayCountLabel(days) : "Edit"}</span>
         </span>
       </button>
       {mounted && panel ? createPortal(panel, document.body) : null}
