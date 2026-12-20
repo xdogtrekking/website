@@ -10,7 +10,7 @@ import { productSizes } from "./cart";
 import { useCart } from "./CartProvider";
 import { BuyPriceOption } from "./BuyPriceOption";
 import { displayRentalDate, useRentalDates } from "./RentalDatesProvider";
-import { applyCollectionDiscount, offeredDayPrices, payableAmount, rentalAmountForDays, rupees } from "./rentalPrice";
+import { applyCollectionDiscount, offeredDayPrices, rentalAmountForDays, rupees } from "./rentalPrice";
 import styles from "./AddToCart.module.css";
 
 function dayLabel(days: number): string {
@@ -26,7 +26,8 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   const rent = product.mode === "rent";
   const sizes = productSizes(product);
   const dayRows = rent ? offeredDayPrices(product.dayPrices) : [];
-  const datedBase = rent && dates.days != null ? rentalAmountForDays(dayRows, dates.days) : null;
+  const billedDays = dates.days ?? 1;
+  const datedBase = rent ? rentalAmountForDays(dayRows, billedDays) : null;
   const collection = collectionId ? catalog.collections.find((item) => item.id === collectionId) : undefined;
   const datedAmount = datedBase == null ? null : applyCollectionDiscount(datedBase, collection?.discount);
   const [size, setSize] = useState("");
@@ -76,31 +77,25 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   return (
     <form className={styles.form} onSubmit={(event) => void onSubmit(event)}>
       <p className={styles.mode}>{rent ? "Rent" : "Buy"}</p>
-      {dayRows.length > 0 ? (
-        <dl className={styles.facts}>
-          {dayRows.map((row) => (
-            <div key={row.days} className={styles.fact}>
-              <dt>{dayLabel(row.days)}</dt>
-              <dd>{rupees(payableAmount(row))}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
       {rent ? (
         <dl className={styles.facts}>
           <div className={styles.fact}>
-            <dt>Rental dates</dt>
-            <dd>{dateRange || "Select dates above"}</dd>
+            <dt>Rental days</dt>
+            <dd>{dateRange || "select the dates above"}</dd>
           </div>
-          {dates.days != null && datedAmount != null ? (
+          <div className={styles.fact}>
+            <dt>Number of days</dt>
+            <dd>{dayLabel(billedDays)}</dd>
+          </div>
+          {datedAmount != null ? (
             <>
+              <div className={styles.fact}>
+                <dt>Per day</dt>
+                <dd>{rupees(datedAmount / billedDays)}</dd>
+              </div>
               <div className={styles.fact}>
                 <dt>Total</dt>
                 <dd>{rupees(datedAmount)}</dd>
-              </div>
-              <div className={styles.fact}>
-                <dt>Per day</dt>
-                <dd>{rupees(datedAmount / dates.days)}</dd>
               </div>
             </>
           ) : null}
@@ -119,10 +114,7 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
           </div>
         </dl>
       ) : null}
-      {rent && dates.days == null ? <p className={styles.note}>Select dates to see pricing.</p> : null}
-      {rent && dates.days != null && datedAmount == null ? (
-        <p className={styles.note}>No rental price is set for these dates.</p>
-      ) : null}
+      {rent && datedAmount == null ? <p className={styles.note}>No rental price is set for these dates.</p> : null}
       {product.buyPrice ? <BuyPriceOption buyPrice={product.buyPrice} /> : null}
       {sizes.length > 0 ? (
         <label className={styles.field}>
