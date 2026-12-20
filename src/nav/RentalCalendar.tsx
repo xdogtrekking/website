@@ -135,6 +135,8 @@ export function RentalCalendar({ start, end, picking, onPick }: Props) {
         <button type="button" className={styles.shift} onClick={() => shift(-1)} disabled={atStart} aria-label="Previous">
           <Icon name="chevron-left" size={18} />
         </button>
+        <p className={styles.barMonth}>{monthLabel(cursor.year, cursor.month)}</p>
+        <p className={`${styles.barMonth} ${styles.barMonthSecond}`}>{monthLabel(second.year, second.month)}</p>
         <button type="button" className={styles.shift} onClick={() => shift(1)} disabled={atEnd} aria-label="Next">
           <Icon name="chevron-right" size={18} />
         </button>

@@ -7,24 +7,41 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-12);
+}
+
+.barMonth {
+  display: none;
+  min-width: 0;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--text-dark);
+  text-align: center;
 }
 
 .shift {
   display: grid;
   place-items: center;
+  flex: none;
   width: var(--space-48);
   height: var(--space-48);
   padding: 0;
   border-radius: var(--radius-circle);
-  border: 1px solid var(--color-ink-primary);
+  border: 1px solid var(--border-color);
   background: var(--bg-card);
-  color: var(--text-dark);
+  color: var(--color-ink-secondary);
   cursor: pointer;
+  transition:
+    background-color var(--duration-emphasized) var(--ease-standard),
+    border-color var(--duration-emphasized) var(--ease-standard),
+    color var(--duration-emphasized) var(--ease-standard);
 }
 
 .shift:hover:not(:disabled) {
   background: var(--color-bg-subtle);
+  border-color: var(--border-hover);
+  color: var(--color-ink-primary);
 }
 
 .shift:disabled {
@@ -40,8 +57,9 @@
 }
 
 .month {
-  font-size: var(--font-size-14);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
   color: var(--text-dark);
   margin-bottom: var(--space-8);
 }
@@ -56,6 +74,8 @@
   margin-bottom: var(--space-4);
   color: var(--text-gray);
   font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
   text-align: center;
 }
 
@@ -72,6 +92,8 @@
   color: var(--color-ink-primary);
   font: inherit;
   font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
   cursor: pointer;
 }
 
@@ -101,6 +123,10 @@
   left: 0;
   right: 50%;
   background: var(--color-brand-soft);
+}
+
+.day[data-range="between"] {
+  color: var(--color-ink-primary);
 }
 
 .mark {
@@ -136,6 +162,20 @@
 }
 
 @media (min-width: 744px) {
+  .monthBar {
+    display: grid;
+    grid-template-columns: var(--space-48) minmax(0, 1fr) minmax(0, 1fr) var(--space-48);
+    margin-bottom: var(--space-8);
+  }
+
+  .barMonth {
+    display: block;
+  }
+
+  .month {
+    display: none;
+  }
+
   .months {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-16);
