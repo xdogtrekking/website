@@ -6,6 +6,7 @@ import { featuredProducts } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
 import { logoShareMetadata } from "@/products/shareMetadata";
 import { loadStoreCatalog } from "@/products/storeCatalog";
+import { WhatsAppShare } from "@/products/WhatsAppShare";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -32,6 +33,7 @@ export default async function HomePage() {
           />
         </section>
       </div>
+      <WhatsAppShare kind="store" name={siteConfig.brand.name} path="/" />
     </>
   );
 }

@@ -1,4 +1,4 @@
-export type WhatsAppShareKind = "product" | "category" | "tag" | "combo" | "collection";
+export type WhatsAppShareKind = "product" | "category" | "tag" | "combo" | "collection" | "store";
 
 /** Share copy. A single * is WhatsApp bold. The page URL is appended after the sentence. */
 export function whatsappShareText(kind: WhatsAppShareKind, name: string, pageUrl: string): string {
@@ -13,6 +13,8 @@ export function whatsappShareText(kind: WhatsAppShareKind, name: string, pageUrl
       return `Hey, I found this *${name}* combo — check it out: ${pageUrl}`;
     case "collection":
       return `Hey, I found this *${name}* collection — check it out: ${pageUrl}`;
+    case "store":
+      return `Hey, I found *${name}* — check it out: ${pageUrl}`;
   }
 }
 
