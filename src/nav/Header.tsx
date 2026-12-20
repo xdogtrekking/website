@@ -17,6 +17,7 @@ export function Header() {
   const { ready, signedIn, completion, photo } = useAccountStatus();
   const cart = useCart();
   const unfinished = Boolean(ready && signedIn && completion && !completion.complete);
+  const showCart = Boolean(ready && signedIn && cart.ready && cart.count > 0);
   const [photoFailed, setPhotoFailed] = useState(false);
   const showPhoto = Boolean(photo && !photoFailed);
 
@@ -57,14 +58,13 @@ export function Header() {
         </nav>
         <NavDates place="header" />
         <div className={styles.actions}>
-          <Link href="/cart/" className={styles.cart}>
-            Cart
-            {cart.ready ? (
-              <span className={styles.cartCount}>{cart.count}</span>
-            ) : (
-              <Shimmer className={styles.cartHold} />
-            )}
-          </Link>
+          {showCart ? (
+            <Link href="/cart/" className={styles.cart} aria-label="Cart">
+              <Icon name="cart" size={18} />
+              <span className={styles.dot} aria-hidden />
+              <span className={styles.sr}>Items in cart</span>
+            </Link>
+          ) : null}
           {ready ? (
             <Link
               href={signedIn ? "/profile/" : "/login/"}
@@ -124,10 +124,13 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
-              <Link href="/cart/" onClick={() => setOpen(false)}>
-                Cart
-                {cart.ready ? ` ${cart.count}` : <Shimmer className={styles.cartHold} />}
-              </Link>
+              {showCart ? (
+                <Link href="/cart/" className={styles.drawerCart} onClick={() => setOpen(false)}>
+                  Cart
+                  <span className={styles.dot} aria-hidden />
+                  <span className={styles.sr}>Items in cart</span>
+                </Link>
+              ) : null}
             </nav>
             <Link
               href={signedIn ? "/profile/" : "/login/"}
