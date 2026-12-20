@@ -7,8 +7,6 @@ import styles from "./RentalCalendar.module.css";
 type Props = {
   start: string;
   end: string;
-  /** Which date the next calendar tap writes. */
-  picking: "delivery" | "pickup";
   onPick: (day: string) => void;
 };
 
@@ -59,7 +57,6 @@ function MonthGrid({
   start,
   end,
   today,
-  picking,
   onPick,
 }: {
   year: number;
@@ -67,7 +64,6 @@ function MonthGrid({
   start: string;
   end: string;
   today: string;
-  picking: "delivery" | "pickup";
   onPick: (day: string) => void;
 }) {
   return (
@@ -83,18 +79,24 @@ function MonthGrid({
           row.map((day, index) => {
             if (!day) return <span key={`empty-${year}-${month}-${index}`} />;
             const past = day < today;
-            const beforePickup = picking === "pickup" && Boolean(start) && day <= start;
-            const disabled = past || beforePickup;
+            const sameDay = Boolean(start && end && start === end && day === start);
             const edge = day === start || day === end;
             const between = Boolean(start && end && day > start && day < end);
-            const range =
-              start && end && day === start ? "start" : start && end && day === end ? "end" : between ? "between" : "none";
+            const range = sameDay
+              ? "start"
+              : start && end && day === start
+                ? "start"
+                : start && end && day === end
+                  ? "end"
+                  : between
+                    ? "between"
+                    : "none";
             return (
               <button
                 key={day}
                 type="button"
                 className={styles.day}
-                disabled={disabled}
+                disabled={past}
                 data-edge={edge ? "true" : "false"}
                 data-between={between ? "true" : "false"}
                 data-range={range}
@@ -113,7 +115,7 @@ function MonthGrid({
 }
 
 /** Two months on a wide panel, stacked on a phone. Delivery and pickup stay highlighted with the days between them. */
-export function RentalCalendar({ start, end, picking, onPick }: Props) {
+export function RentalCalendar({ start, end, onPick }: Props) {
   const today = todayIso();
   const anchor = start || today;
   const initial = anchor.split("-").map(Number);
@@ -142,8 +144,8 @@ export function RentalCalendar({ start, end, picking, onPick }: Props) {
         </button>
       </div>
       <div className={styles.months}>
-        <MonthGrid year={cursor.year} month={cursor.month} start={start} end={end} today={today} picking={picking} onPick={onPick} />
-        <MonthGrid year={second.year} month={second.month} start={start} end={end} today={today} picking={picking} onPick={onPick} />
+        <MonthGrid year={cursor.year} month={cursor.month} start={start} end={end} today={today} onPick={onPick} />
+        <MonthGrid year={second.year} month={second.month} start={start} end={end} today={today} onPick={onPick} />
       </div>
     </div>
   );

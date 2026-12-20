@@ -21,7 +21,11 @@ function dayCountLabel(days: number | null): string {
   return days === 1 ? "1 day" : `${days} days`;
 }
 
-/** The only date control. Draft taps stay in the panel until confirm writes the shared dates. */
+function orderedRange(first: string, second: string): { start: string; end: string } {
+  return first <= second ? { start: first, end: second } : { start: second, end: first };
+}
+
+/** The only date control. Draft taps stay in the panel until confirm writes the shared dates. Range taps follow start, end, swap, and same-day selection. */
 export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
   const dates = useRentalDates();
   const [open, setOpen] = useState(false);
@@ -62,14 +66,21 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
   }
 
   function pickDay(day: string) {
-    if (picking === "delivery" || !draftStart) {
+    if (!draftStart || (picking === "delivery" && !draftEnd)) {
       setDraftStart(day);
       setDraftEnd("");
       setPicking("pickup");
       return;
     }
-    if (day <= draftStart) return;
-    setDraftEnd(day);
+    if (picking === "delivery" && draftEnd) {
+      const next = orderedRange(day, draftEnd);
+      setDraftStart(next.start);
+      setDraftEnd(next.end);
+      return;
+    }
+    const next = orderedRange(draftStart, day);
+    setDraftStart(next.start);
+    setDraftEnd(next.end);
   }
 
   function confirm() {
@@ -126,7 +137,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
           </button>
         </div>
         <p className={styles.hint}>{hint}</p>
-        <RentalCalendar start={draftStart} end={draftEnd} picking={picking} onPick={pickDay} />
+        <RentalCalendar start={draftStart} end={draftEnd} onPick={pickDay} />
         <div className={styles.confirmBar}>
           <button type="button" className={styles.confirm} disabled={!draftDays} onClick={confirm}>
             {confirmLabel}

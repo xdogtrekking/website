@@ -46,14 +46,16 @@ export function addCalendarDays(start: string, days: number): string {
 /**
  * Rental length is the calendar days from the start date to the end date.
  * Same convention as the enquiry helper: end = start + days.
+ * The same date for delivery and pickup is a 1-day rental.
  */
 export function rentalDays(start: string, end: string): number | null {
-  if (!start || !end || end <= start) return null;
+  if (!start || !end || end < start) return null;
   const [sy, sm, sd] = start.split("-").map(Number);
   const [ey, em, ed] = end.split("-").map(Number);
   const startUtc = Date.UTC(sy, sm - 1, sd);
   const endUtc = Date.UTC(ey, em - 1, ed);
   const days = Math.round((endUtc - startUtc) / 86_400_000);
+  if (days === 0) return 1;
   return days >= 1 ? days : null;
 }
 
