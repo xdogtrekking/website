@@ -166,7 +166,16 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
           <span className={styles.slotValue}>{dates.end ? shortDate(dates.end) : pickup}</span>
         </span>
         {days ? <span className={styles.days}>{dayCountLabel(days)}</span> : null}
-        <span className={styles.edit}>{dates.start && dates.end ? "Edit" : "Select"}</span>
+        <span className={styles.edit}>
+          {dates.start && dates.end ? (
+            <>
+              <Icon name="search" size={18} />
+              <span className={styles.sr}>Edit</span>
+            </>
+          ) : (
+            "Select"
+          )}
+        </span>
       </button>
       {mounted && panel ? createPortal(panel, document.body) : null}
     </div>
