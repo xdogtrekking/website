@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CategoryPills } from "@/products/CategoryPills";
 import { ProductGrid } from "@/products/ProductCard";
-import { SearchBar } from "@/products/SearchBar";
+import { SearchHero } from "@/products/SearchHero";
 import { featuredProducts } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
 import { logoShareMetadata } from "@/products/shareMetadata";
@@ -17,11 +17,7 @@ export default async function HomePage() {
   const catalog = await loadStoreCatalog();
   return (
     <>
-      <section className={styles.hero} aria-label="Search">
-        <div className={`container ${styles.heroInner}`}>
-          <SearchBar />
-        </div>
-      </section>
+      <SearchHero />
       <div className="container">
         <CategoryPills categories={catalog.categories} />
         <section className={styles.section} aria-labelledby="featured-title">

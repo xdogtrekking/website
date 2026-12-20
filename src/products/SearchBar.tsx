@@ -29,15 +29,16 @@ function nextPhrase(current: number) {
   return next;
 }
 
-export function SearchBar() {
+export function SearchBar({ placeholder }: { placeholder?: string }) {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<"in" | "out">("in");
   const showHint = query.length === 0;
+  const rotateHints = placeholder == null;
 
   useEffect(() => {
-    if (!showHint || focused) return;
+    if (!rotateHints || !showHint || focused) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let swap = 0;
     const interval = window.setInterval(() => {
@@ -56,7 +57,7 @@ export function SearchBar() {
       window.clearTimeout(swap);
       setPhase("in");
     };
-  }, [showHint, focused]);
+  }, [rotateHints, showHint, focused]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,8 +82,8 @@ export function SearchBar() {
             autoComplete="off"
           />
           {showHint ? (
-            <span className={styles.hint} data-phase={focused ? "in" : phase} aria-hidden>
-              {phrases[index]}
+            <span className={styles.hint} data-phase={rotateHints ? (focused ? "in" : phase) : undefined} aria-hidden>
+              {rotateHints ? phrases[index] : placeholder}
             </span>
           ) : null}
         </label>
