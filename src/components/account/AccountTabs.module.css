@@ -50,7 +50,7 @@
   gap: var(--space-8);
   min-height: var(--space-48);
   padding: 0 var(--space-12);
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
@@ -87,11 +87,18 @@
   background: var(--color-bg-subtle);
 }
 
-/* Selected Profile, Bookings, and Settings use the homepage category circle fill. */
+/* Same 2px border as the homepage category ring, kept on every Profile, Bookings, and Settings tab so selection does not resize the pill. */
+.tab:not([href="/cart/"]) {
+  border-width: 2px;
+  border-color: transparent;
+}
+
+/* Selected Profile, Bookings, and Settings use the homepage category circle fill and ring colour. */
 .tab[aria-current="page"]:not([href="/cart/"]),
 .tab[aria-current="page"]:not([href="/cart/"]):hover {
   color: var(--text-dark);
   background: var(--color-brand-soft);
+  border-color: var(--color-brand-primary);
 }
 
 .label {
