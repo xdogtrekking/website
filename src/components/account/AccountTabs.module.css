@@ -52,7 +52,7 @@
   padding: 0 var(--space-12);
   border: 1px solid transparent;
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-bold);
   white-space: nowrap;
   visibility: hidden;
   pointer-events: none;
@@ -81,10 +81,49 @@
     border-color var(--duration-base) var(--ease-standard);
 }
 
-.tab:hover,
-.tab[aria-current="page"] {
+.tab:hover {
   color: var(--text-dark);
   background: var(--color-bg-subtle);
+}
+
+.tab[href="/cart/"][aria-current="page"] {
+  color: var(--text-dark);
+  background: var(--color-bg-subtle);
+}
+
+/* Same selected treatment as the homepage category: 2px Glacier Teal ring, teal icon, bold label. */
+.ring {
+  display: grid;
+  place-items: center;
+  padding: var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-circle);
+  flex: none;
+}
+
+.circle {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  color: inherit;
+}
+
+.tab[aria-current="page"] .ring {
+  border-color: var(--color-brand-primary);
+}
+
+.tab[aria-current="page"] .circle {
+  color: var(--color-brand-primary);
+}
+
+.tab[aria-current="page"]:not([href="/cart/"]) .label {
+  font-weight: var(--font-weight-bold);
+}
+
+.tab[aria-current="page"]:not([href="/cart/"]),
+.tab[aria-current="page"]:not([href="/cart/"]):hover {
+  background: var(--bg-card);
 }
 
 .label {

@@ -42,7 +42,11 @@ export function AccountTabs({
       {tabs.map((tab) => (
         <span key={tab.id} className={styles.tabSlot}>
           <span className={styles.tabSizer} aria-hidden="true">
-            <Icon name="settings" size={18} />
+            <span className={styles.ring}>
+              <span className={styles.circle}>
+                <Icon name="settings" size={18} />
+              </span>
+            </span>
             Settings
           </span>
           <Link
@@ -51,9 +55,17 @@ export function AccountTabs({
             aria-current={current === tab.id ? "page" : undefined}
           >
             {tab.icon ? (
-              <span className={styles.iconWrap}>
-                <Icon name={tab.icon} size={18} />
-              </span>
+              tab.id === "cart" ? (
+                <span className={styles.iconWrap}>
+                  <Icon name={tab.icon} size={18} />
+                </span>
+              ) : (
+                <span className={styles.ring} aria-hidden>
+                  <span className={styles.circle}>
+                    <Icon name={tab.icon} size={18} />
+                  </span>
+                </span>
+              )
             ) : null}
             <span className={styles.label}>{tab.label}</span>
             {tab.id === "profile" && unfinished ? <span className={styles.dot} aria-hidden /> : null}
