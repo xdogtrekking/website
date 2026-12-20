@@ -1,19 +1,17 @@
-import { AccountTabs, OrdersEmpty } from "@/components/account/AccountTabs";
-import frame from "@/components/account/AccountTabs.module.css";
+import type { Metadata } from "next";
+import { PathRedirect } from "@/products/PathRedirect";
 import styles from "../listing.module.css";
 
-export const metadata = { title: "Orders" };
+export const metadata: Metadata = {
+  title: "Bookings",
+  alternates: { canonical: "/bookings/" },
+};
 
-export default function OrdersPage() {
+/** Static export cannot emit an HTTP redirect, so the old path sends the browser to bookings. */
+export default function LegacyOrdersPage() {
   return (
     <div className={`container ${styles.page}`}>
-      <div className={frame.frame}>
-        <AccountTabs current="orders" />
-        <div className={frame.body}>
-          <h1 className={styles.title}>Orders</h1>
-          <OrdersEmpty />
-        </div>
-      </div>
+      <PathRedirect href="/bookings/" />
     </div>
   );
 }

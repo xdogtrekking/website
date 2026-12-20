@@ -13,10 +13,10 @@ import { useCart } from "@/cart/CartProvider";
 import { useAccountStatus } from "./accountStatus";
 import styles from "./AccountTabs.module.css";
 
-const tabs: { id: "profile" | "cart" | "orders" | "settings"; href: string; label: string; icon?: IconName }[] = [
+const tabs: { id: "profile" | "cart" | "bookings" | "settings"; href: string; label: string; icon?: IconName }[] = [
   { id: "profile", href: "/profile/", label: "Profile", icon: "user" },
   { id: "cart", href: "/cart/", label: "Cart", icon: "cart" },
-  { id: "orders", href: "/orders/", label: "Orders", icon: "receipt" },
+  { id: "bookings", href: "/bookings/", label: "Bookings", icon: "receipt" },
   { id: "settings", href: "/settings/", label: "Settings", icon: "settings" },
 ];
 
@@ -24,7 +24,7 @@ export function AccountTabs({
   current,
   requireSignIn = true,
 }: {
-  current: "profile" | "cart" | "orders" | "settings";
+  current: "profile" | "cart" | "bookings" | "settings";
   requireSignIn?: boolean;
 }) {
   const router = useRouter();
@@ -86,11 +86,11 @@ export function ProfileStatus() {
   );
 }
 
-export function OrdersEmpty() {
+export function BookingsEmpty() {
   const { ready, signedIn } = useAccountStatus();
   if (!ready) return <WaitingLine />;
   if (!signedIn) return null;
-  return <p className={styles.status}>No orders yet.</p>;
+  return <p className={styles.status}>No bookings yet.</p>;
 }
 
 export function SettingsSignOut() {
