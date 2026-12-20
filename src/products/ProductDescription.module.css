@@ -5,6 +5,14 @@
   margin-bottom: var(--space-24);
 }
 
+/* From the product-page two-column split, the description uses the full content width. */
+@media (min-width: 744px) {
+  .description {
+    max-width: none;
+    width: 100%;
+  }
+}
+
 .plain {
   white-space: pre-wrap;
 }
