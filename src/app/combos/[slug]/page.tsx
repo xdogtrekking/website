@@ -48,17 +48,19 @@ export default async function ComboPage({ params }: Props) {
 
   return (
     <div className={`container ${styles.page}`}>
-      <div className={`${styles.stack} ${styles.product}`}>
-        {photos.length > 0 ? <CatalogueMedia name={combo.name} photos={photos} /> : null}
-        <div>
-          <h1 className={styles.title}>{combo.name}</h1>
-          {combo.priceBand ? <p className={styles.lead}>{combo.priceBand}</p> : null}
-          <p className={styles.lead}>This combo is priced as one pack.</p>
-          <AddComboToCart combo={combo} />
+      <div className={styles.stack}>
+        <div className={`${styles.stack} ${styles.product}`}>
+          {photos.length > 0 ? <CatalogueMedia name={combo.name} photos={photos} /> : null}
+          <div>
+            <h1 className={styles.title}>{combo.name}</h1>
+            {combo.priceBand ? <p className={styles.lead}>{combo.priceBand}</p> : null}
+            <p className={styles.lead}>This combo is priced as one pack.</p>
+            <AddComboToCart combo={combo} />
+          </div>
         </div>
+        <ProductGrid products={members} categories={catalog.categories} tags={catalog.tags} />
+        <CatalogueSeoCopy seo={combo.seo} />
       </div>
-      <CatalogueSeoCopy seo={combo.seo} />
-      <ProductGrid products={members} categories={catalog.categories} tags={catalog.tags} />
       <WhatsAppShare kind="combo" name={combo.name} path={comboHref(combo.pageSlug)} />
     </div>
   );
