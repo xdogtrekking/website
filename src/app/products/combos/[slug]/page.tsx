@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AddComboToCart } from "@/cart/AddComboToCart";
 import { ProductGrid } from "@/products/ProductCard";
 import { CatalogueMedia } from "@/products/CatalogueMedia";
 import { CatalogueSeoCopy } from "@/products/CatalogueSeoCopy";
@@ -53,6 +54,7 @@ export default async function ComboPage({ params }: Props) {
           <h1 className={styles.title}>{combo.name}</h1>
           {combo.priceBand ? <p className={styles.lead}>{combo.priceBand}</p> : null}
           <p className={styles.lead}>This combo is priced as one pack.</p>
+          <AddComboToCart combo={combo} />
         </div>
       </div>
       <CatalogueSeoCopy seo={combo.seo} />

@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { useCatalog } from "@/products/CatalogProvider";
-import { itemCount, validateAdd, type AddDraft, type CartLine } from "./cart";
+import { itemCount, isComboAdd, validateAdd, validateComboAdd, type AddDraft, type CartLine } from "./cart";
 import {
   addCustomerCartLine,
   removeCustomerCartLine,
@@ -67,6 +67,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   async function add(draft: AddDraft) {
     if (!account.ready) return { error: "The cart is still loading." };
     if (!account.signedIn || !customerRef.current) return { error: "Log in to add this to the cart." };
+    if (isComboAdd(draft)) {
+      const checked = validateComboAdd(draft, catalog.combos);
+      if (checked.error !== null) return { error: checked.error };
+      try {
+        await addCustomerCartLine(customerRef.current, {
+          comboId: checked.combo.id,
+          quantity: draft.quantity,
+        });
+        return { error: null };
+      } catch (error) {
+        return { error: writeError(error) };
+      }
+    }
     const checked = validateAdd(draft, catalog.products);
     if (checked.error !== null) return { error: checked.error };
     try {

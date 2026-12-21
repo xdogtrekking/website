@@ -19,6 +19,7 @@ import {
   quantityOk,
   readCartLine,
   sameCartLine,
+  sameComboCartLine,
   type CartLine,
 } from "./cart";
 
@@ -63,10 +64,43 @@ async function matchingLine(
   return lines.find((line) => sameCartLine(line, { productId, size, collectionId })) ?? null;
 }
 
+async function matchingComboLine(customerId: string, comboId: string): Promise<CartLine | null> {
+  const snap = await getDocs(query(cartLines(customerId), where("comboId", "==", comboId)));
+  const lines = snap.docs
+    .map((row) => readCartLine(row.id, row.data() as Record<string, unknown>))
+    .filter((line): line is CartLine => Boolean(line));
+  return lines.find((line) => sameComboCartLine(line, comboId)) ?? null;
+}
+
 export async function addCustomerCartLine(
   customerId: string,
-  draft: { productId: string; quantity: number; size: string; collectionId?: string },
+  draft:
+    | { productId: string; quantity: number; size: string; collectionId?: string }
+    | { comboId: string; quantity: number },
 ): Promise<void> {
+  if ("comboId" in draft) {
+    const existing = await matchingComboLine(customerId, draft.comboId);
+    if (existing) {
+      const quantity = existing.quantity + draft.quantity;
+      if (!quantityOk(quantity)) throw new Error("Quantity is a whole number of at least 1.");
+      await updateDoc(lineRef(customerId, existing.id), {
+        quantity,
+        updatedAt: cartUpdatedAt(),
+      });
+      return;
+    }
+    const id = mintNanoId();
+    const line: CartLine = {
+      id,
+      customerId,
+      comboId: draft.comboId,
+      quantity: draft.quantity,
+      updatedAt: cartUpdatedAt(),
+    };
+    await setDoc(lineRef(customerId, id), cartLineWrite(line));
+    return;
+  }
+
   const existing = await matchingLine(customerId, draft.productId, draft.size, draft.collectionId);
   if (existing) {
     const quantity = existing.quantity + draft.quantity;

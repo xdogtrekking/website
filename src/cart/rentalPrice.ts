@@ -136,6 +136,17 @@ function lineRows(line: CartLine, catalog: RentalCatalog): DayPrice[] {
   return offeredDayPrices(pricedCatalogItem(line, catalog)?.dayPrices);
 }
 
+/** Display name for a product or combo cart line. Checkout and inquiry use this so combo lines are not dropped. */
+export function cartLineCatalogName(line: CartLine, catalog: RentalCatalog): string {
+  if (line.comboId) {
+    return catalog.combos.find((item) => item.id === line.comboId)?.name ?? line.comboId;
+  }
+  if (line.productId) {
+    return catalog.products.find((item) => item.id === line.productId)?.name ?? line.productId;
+  }
+  return "Cart line";
+}
+
 export function quoteCartLine(line: CartLine, days: number | null, catalog: RentalCatalog): LineQuote {
   if (days == null) {
     return { lineId: line.id, amount: null, note: "Choose an end date after the start date." };

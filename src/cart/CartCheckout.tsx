@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { productById } from "@/config/catalog";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Shimmer } from "@/components/Shimmer";
 import { useCatalog } from "@/products/CatalogProvider";
 import frame from "@/components/account/AccountTabs.module.css";
 import { useCart } from "./CartProvider";
 import { useRentalDates } from "./RentalDatesProvider";
-import { rupees, type CartQuote } from "./rentalPrice";
+import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import styles from "./CartLines.module.css";
 
 const PROFILE_CHECKOUT_ERROR = "Complete your profile before checkout.";
@@ -56,9 +55,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
         <p className={styles.breakdownDays}>{days ? `${days} days` : "Choose an end date after the start date."}</p>
         <ul className={styles.breakdownList}>
           {cart.lines.map((line) => {
-            const product = line.productId ? productById(line.productId, catalog.products) : undefined;
-            const combo = line.comboId ? catalog.combos.find((item) => item.id === line.comboId) : undefined;
-            const name = product?.name ?? combo?.name ?? line.productId ?? line.comboId ?? "Cart line";
+            const name = cartLineCatalogName(line, catalog);
             const priced = quote.lines.find((item) => item.lineId === line.id);
             const perDay =
               priced?.amount != null && days && line.quantity > 0 ? priced.amount / days / line.quantity : null;

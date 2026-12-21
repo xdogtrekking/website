@@ -1,4 +1,4 @@
-import type { Product } from "@/config/catalog";
+import type { Combo, Product } from "@/config/catalog";
 
 export type CartLine = {
   id: string;
@@ -11,12 +11,23 @@ export type CartLine = {
   updatedAt: string;
 };
 
-export type AddDraft = {
+export type AddProductDraft = {
   productId: string;
   quantity: number;
   size: string;
   collectionId?: string;
 };
+
+export type AddComboDraft = {
+  comboId: string;
+  quantity: number;
+};
+
+export type AddDraft = AddProductDraft | AddComboDraft;
+
+export function isComboAdd(draft: AddDraft): draft is AddComboDraft {
+  return "comboId" in draft;
+}
 
 /** Decided cart path: customers/{customerId}/cart/{nanoId}. */
 export function cartCollectionPath(customerId: string): string {
@@ -59,10 +70,16 @@ export function sameCartLine(
   draft: { productId: string; size: string; collectionId?: string },
 ): boolean {
   return (
+    Boolean(line.productId) &&
     (line.productId ?? "") === draft.productId &&
     (line.size ?? "") === draft.size &&
     (line.collectionId ?? "") === (draft.collectionId ?? "")
   );
+}
+
+/** Same combo increases quantity on the existing combo line. */
+export function sameComboCartLine(line: CartLine, comboId: string): boolean {
+  return Boolean(line.comboId) && line.comboId === comboId;
 }
 
 export function attributedCollectionId(collectionId: string | undefined): string | undefined {
@@ -106,7 +123,7 @@ export function cartLineWrite(line: CartLine): Record<string, string | number> {
 }
 
 export function validateAdd(
-  draft: AddDraft,
+  draft: AddProductDraft,
   products: Product[],
 ):
   | { product: Product; size: string; collectionId?: string; error: null }
@@ -131,4 +148,16 @@ export function validateAdd(
     collectionId: attributedCollectionId(draft.collectionId),
     error: null,
   };
+}
+
+export function validateComboAdd(
+  draft: AddComboDraft,
+  combos: Combo[],
+): { combo: Combo; error: null } | { combo?: undefined; error: string } {
+  const combo = combos.find((item) => item.id === draft.comboId);
+  if (!combo) return { error: "That combo is not in the catalogue." };
+  if (!quantityOk(draft.quantity)) {
+    return { error: "Quantity is a whole number of at least 1." };
+  }
+  return { combo, error: null };
 }

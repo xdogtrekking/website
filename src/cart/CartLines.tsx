@@ -11,7 +11,7 @@ import { useCatalog } from "@/products/CatalogProvider";
 import frame from "@/components/account/AccountTabs.module.css";
 import type { CartLine } from "./cart";
 import { useCart } from "./CartProvider";
-import { rupees, type CartQuote } from "./rentalPrice";
+import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import styles from "./CartLines.module.css";
 
 function linePhoto(line: CartLine, catalog: ReturnType<typeof useCatalog>): { src?: string; kind: string; name: string } {
@@ -61,7 +61,7 @@ export function CartLines({ quote }: { quote: CartQuote }) {
       {cart.lines.map((line) => {
         const product = line.productId ? productById(line.productId, catalog.products) : undefined;
         const combo = line.comboId ? catalog.combos.find((item) => item.id === line.comboId) : undefined;
-        const name = product?.name ?? combo?.name ?? line.comboId ?? line.productId ?? "Cart line";
+        const name = cartLineCatalogName(line, catalog);
         const href = product ? `/products/${product.slug}/` : combo ? `/products/combos/${combo.pageSlug}/` : undefined;
         const photo = linePhoto(line, catalog);
         const priced = quote.lines.find((item) => item.lineId === line.id);
