@@ -4,7 +4,7 @@ export function productHref(pageSlug: string, collectionId?: string): string {
 }
 
 export function categoryHref(pageSlug: string): string {
-  return `/products/categories/${pageSlug}/`;
+  return `/categories/${pageSlug}/`;
 }
 
 export function tagHref(pageSlug: string): string {
