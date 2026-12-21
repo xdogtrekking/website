@@ -104,23 +104,23 @@ export function BookingsList() {
           <dl className={styles.split}>
             <div>
               <dt>Rental</dt>
-              <dd>{rupees(row.totalRentalCost)}</dd>
+              <dd>{rupees(row.totalPrices.rental)}</dd>
             </div>
             <div>
               <dt>Delivery</dt>
-              <dd>{rupees(row.totalDeliveryCost)}</dd>
+              <dd>{rupees(row.totalPrices.delivery)}</dd>
             </div>
             <div>
               <dt>Pickup</dt>
-              <dd>{rupees(row.totalPickupCost)}</dd>
+              <dd>{rupees(row.totalPrices.pickup)}</dd>
             </div>
             <div>
               <dt>Security deposit</dt>
-              <dd>{rupees(row.totalSecurityDeposit)}</dd>
+              <dd>{rupees(row.totalPrices.security)}</dd>
             </div>
             <div className={styles.total}>
               <dt>Total</dt>
-              <dd>{rupees(row.total)}</dd>
+              <dd>{rupees(row.totalPrices.amount)}</dd>
             </div>
           </dl>
         </li>

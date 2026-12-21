@@ -1,4 +1,4 @@
-import type { BookingDayPrice, BookingDoc, BookingItem, BookingSource, BookingStatus, BookingType } from "./types";
+import type { BookingDayPrice, BookingDoc, BookingItem, BookingSource, BookingStatus, BookingTotalPrices, BookingType } from "./types";
 
 const TYPES: BookingType[] = ["online", "offline"];
 const SOURCES: BookingSource[] = ["cart", "bookings", "payment gateway"];
@@ -72,16 +72,10 @@ export function bookingFromData(id: string, data: Record<string, unknown>): Book
     return item ? [item] : [];
   }) : [];
   const days = data.days;
-  const totalRentalCost = money(data.totalRentalCost);
-  const totalDeliveryCost = money(data.totalDeliveryCost);
-  const totalPickupCost = money(data.totalPickupCost);
-  const totalSecurityDeposit = money(data.totalSecurityDeposit);
-  const total = money(data.total);
+  const totalPrices = totalPricesFrom(data);
   if (!type || !source || !status || !customerId || items.length === 0) return null;
   if (typeof days !== "number" || !Number.isInteger(days) || days < 1) return null;
-  if (totalRentalCost == null || totalDeliveryCost == null || totalPickupCost == null || totalSecurityDeposit == null || total == null) {
-    return null;
-  }
+  if (!totalPrices) return null;
   return {
     id: text(data.id) || id,
     type,
@@ -91,15 +85,37 @@ export function bookingFromData(id: string, data: Record<string, unknown>): Book
     deliveryDate: text(data.deliveryDate),
     pickupDate: text(data.pickupDate),
     days,
-    totalRentalCost,
-    totalDeliveryCost,
-    totalPickupCost,
-    totalSecurityDeposit,
-    total,
+    totalPrices,
     status,
     createdAt: text(data.createdAt),
     updatedAt: text(data.updatedAt),
   };
+}
+
+function totalPricesFrom(data: Record<string, unknown>): BookingTotalPrices | null {
+  const nested = pricesFrom(data.totalPrices);
+  if (nested) return nested;
+  const rental = money(data.totalRentalCost);
+  const delivery = money(data.totalDeliveryCost);
+  const pickup = money(data.totalPickupCost);
+  const security = money(data.totalSecurityDeposit);
+  const amount = money(data.total);
+  if (rental == null || delivery == null || pickup == null || security == null || amount == null) return null;
+  if (amount !== rental + delivery + pickup + security) return null;
+  return { amount, delivery, pickup, rental, security };
+}
+
+function pricesFrom(value: unknown): BookingTotalPrices | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const amount = money(row.amount);
+  const delivery = money(row.delivery);
+  const pickup = money(row.pickup);
+  const rental = money(row.rental);
+  const security = money(row.security);
+  if (amount == null || delivery == null || pickup == null || rental == null || security == null) return null;
+  if (amount !== rental + delivery + pickup + security) return null;
+  return { amount, delivery, pickup, rental, security };
 }
 
 export function bookingDay(iso: string): string {
