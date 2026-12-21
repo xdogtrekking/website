@@ -1,2 +1,2 @@
 export { bookingFromData, bookingDay } from "./parse";
-export type { BookingDoc, BookingItem, BookingSource, BookingStatus, BookingType } from "./types";
+export type { BookingDayPrice, BookingDoc, BookingItem, BookingSource, BookingStatus, BookingType } from "./types";

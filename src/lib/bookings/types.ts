@@ -10,12 +10,20 @@ export type BookingStatus =
   | "cancelled"
   | "refunded";
 
+/** Snapshot of that product or combo’s catalogue dayPrices at pending write. */
+export type BookingDayPrice = {
+  days: number;
+  price: number;
+  discountedPrice?: number;
+};
+
 export type BookingItem = {
   productId?: string;
   comboId?: string;
   qty: number;
   size?: string;
   securityDeposit?: number;
+  dayPrices?: BookingDayPrice[];
 };
 
 export type BookingDoc = {

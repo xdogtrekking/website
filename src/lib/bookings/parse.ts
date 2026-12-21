@@ -1,4 +1,4 @@
-import type { BookingDoc, BookingItem, BookingSource, BookingStatus, BookingType } from "./types";
+import type { BookingDayPrice, BookingDoc, BookingItem, BookingSource, BookingStatus, BookingType } from "./types";
 
 const TYPES: BookingType[] = ["online", "offline"];
 const SOURCES: BookingSource[] = ["cart", "bookings", "payment gateway"];
@@ -21,6 +21,27 @@ function money(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
 }
 
+function dayPriceFrom(value: unknown): BookingDayPrice | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const days = row.days;
+  const price = money(row.price);
+  if (typeof days !== "number" || !Number.isInteger(days) || days < 1 || price == null) return null;
+  const out: BookingDayPrice = { days, price };
+  const discounted = money(row.discountedPrice);
+  if (discounted != null) out.discountedPrice = discounted;
+  return out;
+}
+
+function dayPricesFrom(value: unknown): BookingDayPrice[] | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const rows = value.flatMap((row) => {
+    const parsed = dayPriceFrom(row);
+    return parsed ? [parsed] : [];
+  });
+  return rows.length > 0 ? rows : undefined;
+}
+
 function itemFrom(value: unknown): BookingItem | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
@@ -36,6 +57,8 @@ function itemFrom(value: unknown): BookingItem | null {
   if (size) item.size = size;
   const securityDeposit = money(row.securityDeposit);
   if (securityDeposit != null) item.securityDeposit = securityDeposit;
+  const dayPrices = dayPricesFrom(row.dayPrices);
+  if (dayPrices) item.dayPrices = dayPrices;
   return item;
 }
 
