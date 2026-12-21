@@ -1,4 +1,5 @@
-import { AccountTabs, BookingsEmpty } from "@/components/account/AccountTabs";
+import { AccountTabs } from "@/components/account/AccountTabs";
+import { BookingsList } from "@/components/account/BookingsList";
 import frame from "@/components/account/AccountTabs.module.css";
 import styles from "../listing.module.css";
 
@@ -11,7 +12,7 @@ export default function BookingsPage() {
         <AccountTabs current="bookings" />
         <div className={frame.body}>
           <h1 className={styles.title}>Bookings</h1>
-          <BookingsEmpty />
+          <BookingsList />
         </div>
       </div>
     </div>

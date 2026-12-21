@@ -1,0 +1,78 @@
+.status {
+  width: 100%;
+  max-width: 560px;
+  margin-bottom: var(--space-24);
+  color: var(--text-gray);
+  font-size: var(--font-size-14);
+}
+
+.error {
+  width: 100%;
+  max-width: 560px;
+  margin-bottom: var(--space-24);
+  color: var(--error-red);
+  font-size: var(--font-size-14);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-dark);
+}
+
+.meta {
+  margin: 0;
+  color: var(--text-gray);
+  font-size: var(--font-size-14);
+}
+
+.split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.split div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  font-size: var(--font-size-14);
+  color: var(--text-dark);
+}
+
+.split dt {
+  margin: 0;
+  color: var(--text-gray);
+  font-weight: var(--font-weight-regular);
+}
+
+.split dd {
+  margin: 0;
+}
+
+.total dt,
+.total dd {
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-dark);
+}

@@ -86,13 +86,6 @@ export function ProfileStatus() {
   );
 }
 
-export function BookingsEmpty() {
-  const { ready, signedIn } = useAccountStatus();
-  if (!ready) return <WaitingLine />;
-  if (!signedIn) return null;
-  return <p className={styles.status}>No bookings yet.</p>;
-}
-
 export function SettingsSignOut() {
   const router = useRouter();
   const { ready, signedIn } = useAccountStatus();

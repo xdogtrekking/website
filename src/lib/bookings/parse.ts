@@ -1,0 +1,91 @@
+import type { BookingDoc, BookingItem, BookingSource, BookingStatus, BookingType } from "./types";
+
+const TYPES: BookingType[] = ["online", "offline"];
+const SOURCES: BookingSource[] = ["cart", "bookings", "payment gateway"];
+const STATUSES: BookingStatus[] = [
+  "pending",
+  "ready",
+  "failed",
+  "confirmed",
+  "delivered",
+  "returned",
+  "cancelled",
+  "refunded",
+];
+
+function text(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function money(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function itemFrom(value: unknown): BookingItem | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const qty = row.qty;
+  if (typeof qty !== "number" || !Number.isInteger(qty) || qty < 1) return null;
+  const productId = text(row.productId);
+  const comboId = text(row.comboId);
+  if (Boolean(productId) === Boolean(comboId)) return null;
+  const item: BookingItem = { qty };
+  if (productId) item.productId = productId;
+  else item.comboId = comboId;
+  const size = text(row.size);
+  if (size) item.size = size;
+  const securityDeposit = money(row.securityDeposit);
+  if (securityDeposit != null) item.securityDeposit = securityDeposit;
+  return item;
+}
+
+export function bookingFromData(id: string, data: Record<string, unknown>): BookingDoc | null {
+  const type = TYPES.includes(data.type as BookingType) ? (data.type as BookingType) : null;
+  const source = SOURCES.includes(data.source as BookingSource) ? (data.source as BookingSource) : null;
+  const status = STATUSES.includes(data.status as BookingStatus) ? (data.status as BookingStatus) : null;
+  const customerId = text(data.customerId);
+  const items = Array.isArray(data.items) ? data.items.flatMap((row) => {
+    const item = itemFrom(row);
+    return item ? [item] : [];
+  }) : [];
+  const days = data.days;
+  const totalRentalCost = money(data.totalRentalCost);
+  const totalDeliveryCost = money(data.totalDeliveryCost);
+  const totalPickupCost = money(data.totalPickupCost);
+  const totalSecurityDeposit = money(data.totalSecurityDeposit);
+  const total = money(data.total);
+  if (!type || !source || !status || !customerId || items.length === 0) return null;
+  if (typeof days !== "number" || !Number.isInteger(days) || days < 1) return null;
+  if (totalRentalCost == null || totalDeliveryCost == null || totalPickupCost == null || totalSecurityDeposit == null || total == null) {
+    return null;
+  }
+  return {
+    id: text(data.id) || id,
+    type,
+    source,
+    customerId,
+    items,
+    deliveryDate: text(data.deliveryDate),
+    pickupDate: text(data.pickupDate),
+    days,
+    totalRentalCost,
+    totalDeliveryCost,
+    totalPickupCost,
+    totalSecurityDeposit,
+    total,
+    status,
+    createdAt: text(data.createdAt),
+    updatedAt: text(data.updatedAt),
+  };
+}
+
+export function bookingDay(iso: string): string {
+  const date = iso.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return iso || "—";
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(year, (month ?? 1) - 1, day ?? 1).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
