@@ -51,7 +51,13 @@ export default async function CollectionPage({ params }: Props) {
       <div className={styles.stack}>
         {hero ? <CollectionHero name={collection.name} url={hero.url} /> : null}
         <h1 className={styles.title}>{collection.name}</h1>
-        <ProductGrid products={members} categories={catalog.categories} tags={catalog.tags} collectionId={collection.id} />
+        <ProductGrid
+          products={members}
+          categories={catalog.categories}
+          tags={catalog.tags}
+          collectionId={collection.id}
+          flat
+        />
         <CollectionCartAdds products={members} collectionId={collection.id} />
         <CatalogueSeoCopy seo={collection.seo} />
       </div>
