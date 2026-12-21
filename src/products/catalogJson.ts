@@ -25,6 +25,13 @@ function namesFromIds(ids: string[], byId: Map<string, string>): string[] {
   return names;
 }
 
+/** 0 or 1 display name from scalar `products.tagId`. Does not read `tagIds`. */
+function tagNamesFromId(tagId: string, tags: Map<string, string>): string[] {
+  if (!tagId) return [];
+  const name = tags.get(tagId);
+  return name ? [name] : [];
+}
+
 function nameMap(documents: { id: string; data: Record<string, unknown> }[]): Map<string, string> {
   const byId = new Map<string, string>();
   for (const doc of documents) {
@@ -64,7 +71,7 @@ export function catalogRowFromPublishedProduct(
     name,
     pageSlug,
     categories: namesFromIds(membershipIds(data, "categoryIds", "categoryId"), categories),
-    tags: namesFromIds(membershipIds(data, "tagIds", "tagId"), tags),
+    tags: tagNamesFromId(asString(data.tagId), tags),
     collections: namesFromIds(membershipIds(data, "collectionIds", "collectionId"), collections),
   };
 

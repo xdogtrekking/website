@@ -31,8 +31,8 @@ export default async function TagPage({ params }: Props) {
   const catalog = await loadStoreCatalog();
   const tag = tagByPageSlug(slug, catalog.tags);
   if (!tag) notFound();
-  const products = productsForTag(tag.id, catalog.products);
-  const combos = combosForTag(tag.id, catalog.combos);
+  const products = productsForTag(tag, catalog.products);
+  const combos = combosForTag(tag, catalog.combos);
   const chipStyle =
     tag.backgroundColor || tag.textColor
       ? { background: tag.backgroundColor, color: tag.textColor }

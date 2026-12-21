@@ -16,7 +16,7 @@ export function comboFromPublishedDoc(id: string, data: Record<string, unknown>)
   if (!pageSlug || !name) return null;
   const productIds = asStringArray(data.productIds);
   if (productIds.length < 2 || productIds.length > 3) return null;
-  const tagIds = asStringArray(data.tagIds);
+  const tagId = asString(data.tagId);
   const photos = photosFromAssets(data.assets);
   const ogImageUrl = asString(data.ogImageUrl);
   const seo = seoFrom(data.seo);
@@ -27,7 +27,7 @@ export function comboFromPublishedDoc(id: string, data: Record<string, unknown>)
     pageSlug,
     name,
     productIds,
-    tagIds: tagIds.length > 0 ? tagIds : undefined,
+    tagId: tagId || undefined,
     photos: photos.length > 0 ? photos : undefined,
     ogImageUrl: ogImageUrl || undefined,
     seo,

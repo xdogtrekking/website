@@ -67,7 +67,8 @@ export type Combo = {
   pageSlug: string;
   name: string;
   productIds: string[];
-  tagIds?: string[];
+  /** One tag document id. Omitted when the combo has no tag. */
+  tagId?: string;
   photos?: ProductPhoto[];
   /** Read only when a combo document already stores a share image. Combos have no required ogImageUrl. */
   ogImageUrl?: string;
@@ -86,8 +87,8 @@ export type Product = {
   categoryIds?: string[];
   /** Editorial collection ids from `collectionIds`. */
   collectionIds?: string[];
-  /** Tag ids from `tagIds`. */
-  tagIds?: string[];
+  /** One tag document id. Omitted when the product has no tag. */
+  tagId?: string;
   mode: GearMode;
   priceBand: string;
   keywords: string[];
@@ -128,7 +129,7 @@ export const combos: Combo[] = [
     pageSlug: "weekend-pack",
     name: "Weekend pack",
     productIds: ["pack-65", "tent-2"],
-    tagIds: ["popular"],
+    tagId: "popular",
     priceBand: "₹450",
   },
 ];
@@ -159,7 +160,7 @@ export const products: Product[] = [
     available: true,
     featured: true,
     label: "Popular",
-    tagIds: ["popular"],
+    tagId: "popular",
     sizes: apparelSizes,
   },
   {
@@ -174,7 +175,7 @@ export const products: Product[] = [
     available: true,
     featured: true,
     label: "New",
-    tagIds: ["popular"],
+    tagId: "popular",
     sizes: oneSize,
   },
   {
@@ -253,19 +254,21 @@ export function comboByPageSlug(pageSlug: string, list: Combo[]) {
   return list.find((item) => item.pageSlug === pageSlug);
 }
 
-export function productsForTag(tagId: string, list: Product[] = products) {
-  return list.filter((item) => (item.tagIds ?? []).includes(tagId));
+function matchesStoredTag(stored: string | undefined, tag: GearTag): boolean {
+  return Boolean(stored && (stored === tag.id || stored === tag.pageSlug));
 }
 
-/** Landing label row. Matches `tagIds` to the tag id or pageSlug. */
+export function productsForTag(tag: GearTag, list: Product[] = products) {
+  return list.filter((item) => matchesStoredTag(item.tagId, tag));
+}
+
+/** Landing label row. Matches scalar `tagId` to the tag id or pageSlug. */
 export function productsForLabel(tag: GearTag, list: Product[]): Product[] {
-  return list.filter((item) =>
-    (item.tagIds ?? []).some((id) => id === tag.id || id === tag.pageSlug),
-  );
+  return productsForTag(tag, list);
 }
 
-export function combosForTag(tagId: string, list: Combo[]) {
-  return list.filter((item) => (item.tagIds ?? []).includes(tagId));
+export function combosForTag(tag: GearTag, list: Combo[]) {
+  return list.filter((item) => matchesStoredTag(item.tagId, tag));
 }
 
 export function productCategoryIds(product: Product): string[] {

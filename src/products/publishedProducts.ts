@@ -48,7 +48,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   const categoryIds = asStringArray(data.categoryIds);
   const categoryId = categoryIds[0] ?? asString(data.categoryId) ?? "";
   const collectionIds = asStringArray(data.collectionIds);
-  const tagIds = asStringArray(data.tagIds);
+  const tagId = asString(data.tagId);
   const photos = photosFromAssets(data.assets);
   const ogImageUrl = asString(data.ogImageUrl);
   const seo = data.seo && typeof data.seo === "object" ? (data.seo as Record<string, unknown>) : undefined;
@@ -67,7 +67,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
     categoryId,
     categoryIds: categoryIds.length > 0 ? categoryIds : undefined,
     collectionIds: collectionIds.length > 0 ? collectionIds : undefined,
-    tagIds: tagIds.length > 0 ? tagIds : undefined,
+    tagId: tagId || undefined,
     mode,
     priceBand: priceBand(mode, data.sortPrice, buyPrice),
     keywords,
