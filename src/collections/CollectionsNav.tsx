@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { collectionHref } from "./collections";
+import { collectionHref, collectionOptionImage } from "./collections";
 import { useCatalog } from "@/products/CatalogProvider";
 import styles from "./CollectionsNav.module.css";
 
@@ -14,7 +14,7 @@ export function CollectionsNav({
   place: "header" | "drawer";
   onNavigate?: () => void;
 }) {
-  const { collections } = useCatalog();
+  const { collections, products } = useCatalog();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -50,21 +50,27 @@ export function CollectionsNav({
       </button>
       {open ? (
         <ul id={menuId} className={styles.menu} role="menu">
-          {collections.map((item) => (
-            <li key={item.pageSlug} role="none">
-              <Link
-                href={collectionHref(item.pageSlug)}
-                className={styles.option}
-                role="menuitem"
-                onClick={() => {
-                  setOpen(false);
-                  onNavigate?.();
-                }}
-              >
-                {item.name}
-              </Link>
-            </li>
-          ))}
+          {collections.map((item) => {
+            const image = collectionOptionImage(item, products);
+            return (
+              <li key={item.pageSlug} role="none">
+                <Link
+                  href={collectionHref(item.pageSlug)}
+                  className={styles.option}
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    onNavigate?.();
+                  }}
+                >
+                  <span className={styles.photo}>
+                    {image ? <img src={image} alt="" width={48} height={48} /> : null}
+                  </span>
+                  <span className={styles.name}>{item.name}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </div>

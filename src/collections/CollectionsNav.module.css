@@ -39,23 +39,43 @@
 }
 
 .option {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--space-48) minmax(0, 1fr);
+  gap: var(--space-12);
   align-items: center;
   min-height: var(--space-48);
-  padding: 0 var(--space-12);
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-gray);
+  padding: var(--space-8) var(--space-12);
+  color: var(--text-dark);
   text-decoration: none;
-  white-space: nowrap;
   transition:
     color var(--duration-base) var(--ease-standard),
     background-color var(--duration-base) var(--ease-standard);
 }
 
 .option:hover {
-  color: var(--text-dark);
   background: var(--bg-main);
+}
+
+.photo {
+  width: var(--space-48);
+  height: var(--space-48);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--bg-main);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.name {
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  line-height: 1.43;
+  color: var(--text-dark);
+  min-width: 0;
 }
 
 .wrap[data-place="drawer"] {
@@ -82,9 +102,7 @@
 .wrap[data-place="drawer"] .option {
   min-height: 0;
   padding: 16px 0;
-  font-size: 16px;
   border-bottom: 1px solid var(--border-color);
-  white-space: normal;
 }
 
 .wrap[data-place="drawer"] .option:hover {
