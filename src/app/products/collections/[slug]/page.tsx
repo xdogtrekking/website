@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CollectionCartAdds } from "@/cart/CollectionCartAdds";
+import { CollectionHero } from "@/collections/CollectionHero";
+import { collectionByPageSlug, collectionHref, productsForCollection } from "@/collections/collections";
 import { ProductGrid } from "@/products/ProductCard";
-import { CatalogueMedia } from "@/products/CatalogueMedia";
 import { CatalogueSeoCopy } from "@/products/CatalogueSeoCopy";
 import { WhatsAppShare } from "@/products/WhatsAppShare";
-import { collectionByPageSlug, collectionHref, productsForCollection } from "@/collections/collections";
 import { siteConfig } from "@/config/site";
 import { descriptionPlainText } from "@/products/productDescription";
 import { collectionShareUrl, shareMetadata } from "@/products/shareMetadata";
@@ -44,20 +44,17 @@ export default async function CollectionPage({ params }: Props) {
   const collection = collectionByPageSlug(slug, catalog.collections);
   if (!collection) notFound();
   const members = productsForCollection(collection.id, catalog.products);
-  const photos = collection.photos ?? [];
+  const hero = (collection.photos ?? []).find((photo) => photo.url.length > 0);
 
   return (
     <div className={`container ${styles.page}`}>
-      <div className={`${styles.stack} ${styles.product}`}>
-        {photos.length > 0 ? <CatalogueMedia name={collection.name} photos={photos} /> : null}
-        <div>
-          <h1 className={styles.title}>{collection.name}</h1>
-          <p className={styles.lead}>Gear in this collection.</p>
-        </div>
+      <div className={styles.stack}>
+        {hero ? <CollectionHero name={collection.name} url={hero.url} /> : null}
+        <h1 className={styles.title}>{collection.name}</h1>
+        <ProductGrid products={members} categories={catalog.categories} tags={catalog.tags} collectionId={collection.id} />
+        <CollectionCartAdds products={members} collectionId={collection.id} />
+        <CatalogueSeoCopy seo={collection.seo} />
       </div>
-      <CatalogueSeoCopy seo={collection.seo} />
-      <ProductGrid products={members} categories={catalog.categories} tags={catalog.tags} collectionId={collection.id} />
-      <CollectionCartAdds products={members} collectionId={collection.id} />
       <WhatsAppShare kind="collection" name={collection.name} path={collectionHref(collection.pageSlug)} />
     </div>
   );
