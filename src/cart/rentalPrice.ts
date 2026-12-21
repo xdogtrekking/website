@@ -16,7 +16,7 @@ export type LineQuote = {
 export type CartQuote = {
   days: number | null;
   lines: LineQuote[];
-  /** Sum of stored product deposits. Null when no cart product stores an amount. */
+  /** Sum of stored product and combo deposits. Null when none of those records store an amount. */
   securityDeposit: number | null;
   total: number | null;
   complete: boolean;
@@ -115,13 +115,25 @@ export function collectionRentalAmount(products: Product[], days: number): numbe
   return total;
 }
 
-function lineRows(line: CartLine, catalog: RentalCatalog): DayPrice[] {
+/** Combo and product lines share this shape. Combo uses its own fields, never member sums. */
+function pricedCatalogItem(line: CartLine, catalog: RentalCatalog): {
+  key: string;
+  dayPrices?: DayPrice[];
+  securityDeposit?: number;
+} | undefined {
   if (line.comboId) {
     const combo = catalog.combos.find((item) => item.id === line.comboId);
-    return offeredDayPrices(combo?.dayPrices);
+    if (!combo) return undefined;
+    return { key: `combo:${combo.id}`, dayPrices: combo.dayPrices, securityDeposit: combo.securityDeposit };
   }
-  const product = line.productId ? catalog.products.find((item) => item.id === line.productId) : undefined;
-  return offeredDayPrices(product?.dayPrices);
+  if (!line.productId) return undefined;
+  const product = catalog.products.find((item) => item.id === line.productId);
+  if (!product) return undefined;
+  return { key: `product:${product.id}`, dayPrices: product.dayPrices, securityDeposit: product.securityDeposit };
+}
+
+function lineRows(line: CartLine, catalog: RentalCatalog): DayPrice[] {
+  return offeredDayPrices(pricedCatalogItem(line, catalog)?.dayPrices);
 }
 
 export function quoteCartLine(line: CartLine, days: number | null, catalog: RentalCatalog): LineQuote {
@@ -137,21 +149,20 @@ export function quoteCartLine(line: CartLine, days: number | null, catalog: Rent
 }
 
 /**
- * Stored deposit for each distinct product in the cart, added once.
- * Quantity is not multiplied: docs leave that pending.
- * A combo line adds nothing: a combo deposit is pending, and member deposits are not used.
- * A product with no stored amount adds nothing.
+ * Stored deposit for each distinct product or combo line, added once.
+ * A combo line uses that combo’s stored `securityDeposit`, not member deposits.
+ * Quantity is not multiplied. A record with no stored amount adds nothing.
  */
 export function cartSecurityDeposit(lines: CartLine[], catalog: RentalCatalog): number | null {
   const seen = new Set<string>();
   let sum = 0;
   let found = false;
   for (const line of lines) {
-    if (!line.productId || seen.has(line.productId)) continue;
-    seen.add(line.productId);
-    const product = catalog.products.find((item) => item.id === line.productId);
-    if (typeof product?.securityDeposit !== "number") continue;
-    sum += product.securityDeposit;
+    const item = pricedCatalogItem(line, catalog);
+    if (!item || seen.has(item.key)) continue;
+    seen.add(item.key);
+    if (typeof item.securityDeposit !== "number") continue;
+    sum += item.securityDeposit;
     found = true;
   }
   return found ? sum : null;

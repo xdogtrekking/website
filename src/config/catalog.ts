@@ -76,6 +76,8 @@ export type Combo = {
   priceBand?: string;
   /** Combo day map. Cart prices a combo from this map only. */
   dayPrices?: DayPrice[];
+  /** Admin-set combo security deposit in INR. Absent when the combo record has no amount. Not computed from members. */
+  securityDeposit?: number;
 };
 
 export type Product = {
