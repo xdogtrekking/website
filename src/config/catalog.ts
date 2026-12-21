@@ -78,6 +78,8 @@ export type Combo = {
   dayPrices?: DayPrice[];
   /** Admin-set combo security deposit in INR. Absent when the combo record has no amount. Not computed from members. */
   securityDeposit?: number;
+  /** GST percent 0–100. Absent when the combo record has no GST. Not computed from members. */
+  gst?: number;
 };
 
 export type Product = {
@@ -110,6 +112,8 @@ export type Product = {
   buyPrice?: BuyPrice;
   /** Stored per-product security deposit in INR. Absent when the product record has no amount. */
   securityDeposit?: number;
+  /** GST percent 0–100. Absent when the product record has no GST. */
+  gst?: number;
 };
 
 export const categories: Category[] = [

@@ -18,6 +18,8 @@ export type CartQuote = {
   lines: LineQuote[];
   /** Sum of stored product and combo deposits. Null when none of those records store an amount. */
   securityDeposit: number | null;
+  /** GST on rental lines from each product or combo percent. Null until every line has a rental price. */
+  gst: number | null;
   total: number | null;
   complete: boolean;
 };
@@ -120,16 +122,17 @@ function pricedCatalogItem(line: CartLine, catalog: RentalCatalog): {
   key: string;
   dayPrices?: DayPrice[];
   securityDeposit?: number;
+  gst?: number;
 } | undefined {
   if (line.comboId) {
     const combo = catalog.combos.find((item) => item.id === line.comboId);
     if (!combo) return undefined;
-    return { key: `combo:${combo.id}`, dayPrices: combo.dayPrices, securityDeposit: combo.securityDeposit };
+    return { key: `combo:${combo.id}`, dayPrices: combo.dayPrices, securityDeposit: combo.securityDeposit, gst: combo.gst };
   }
   if (!line.productId) return undefined;
   const product = catalog.products.find((item) => item.id === line.productId);
   if (!product) return undefined;
-  return { key: `product:${product.id}`, dayPrices: product.dayPrices, securityDeposit: product.securityDeposit };
+  return { key: `product:${product.id}`, dayPrices: product.dayPrices, securityDeposit: product.securityDeposit, gst: product.gst };
 }
 
 function lineRows(line: CartLine, catalog: RentalCatalog): DayPrice[] {
@@ -179,14 +182,40 @@ export function cartSecurityDeposit(lines: CartLine[], catalog: RentalCatalog): 
   return found ? sum : null;
 }
 
+function roundMoney(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
+/** GST on a rental amount. Stored `gst` is an integer percent 0–100. Missing or 0 adds nothing. */
+export function gstOnAmount(amount: number, gstPercent: number | undefined): number {
+  if (typeof gstPercent !== "number" || gstPercent <= 0) return 0;
+  return roundMoney((amount * gstPercent) / 100);
+}
+
+/**
+ * GST on every priced line from that product or combo’s stored percent.
+ * A combo line uses that combo’s `gst`, not member rates. Null until every line has a rental price.
+ */
+export function cartGst(lines: CartLine[], quoted: LineQuote[], catalog: RentalCatalog): number | null {
+  if (quoted.length === 0 || quoted.some((line) => line.amount == null)) return null;
+  let sum = 0;
+  for (const line of lines) {
+    const priced = quoted.find((item) => item.lineId === line.id);
+    if (priced?.amount == null) return null;
+    sum += gstOnAmount(priced.amount, pricedCatalogItem(line, catalog)?.gst);
+  }
+  return roundMoney(sum);
+}
+
 export function quoteCart(lines: CartLine[], start: string, end: string, catalog: RentalCatalog): CartQuote {
   const days = rentalDays(start, end);
   const quoted = lines.map((line) => quoteCartLine(line, days, catalog));
   const complete = quoted.length > 0 && quoted.every((line) => line.amount != null);
   const rental = complete ? quoted.reduce((sum, line) => sum + (line.amount ?? 0), 0) : null;
   const securityDeposit = cartSecurityDeposit(lines, catalog);
-  const total = rental == null ? null : rental + (securityDeposit ?? 0);
-  return { days, lines: quoted, securityDeposit, total, complete };
+  const gst = cartGst(lines, quoted, catalog);
+  const total = rental == null ? null : rental + (securityDeposit ?? 0) + (gst ?? 0);
+  return { days, lines: quoted, securityDeposit, gst, total, complete };
 }
 
 /** Shortest rental length that every current line can price exactly. */

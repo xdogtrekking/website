@@ -3,7 +3,7 @@ import { asNumber, asString, asStringArray, queryPublishedFirestoreDocuments } f
 import { seoFrom } from "./catalogueSeo";
 import { dayPricesFrom } from "./dayPrices";
 import { photosFromAssets } from "./photosFromAssets";
-import { isShownOnStorefront, securityDepositFrom } from "./publishedProducts";
+import { gstPercentFrom, isShownOnStorefront, securityDepositFrom } from "./publishedProducts";
 
 function rupees(amount: number): string {
   return `₹${amount.toLocaleString("en-IN")}`;
@@ -23,6 +23,7 @@ export function comboFromPublishedDoc(id: string, data: Record<string, unknown>)
   const sortPrice = asNumber(data.sortPrice);
   const dayPrices = dayPricesFrom(data.dayPrices);
   const securityDeposit = securityDepositFrom(data.securityDeposit);
+  const gst = gstPercentFrom(data.gst);
   return {
     id,
     pageSlug,
@@ -35,6 +36,7 @@ export function comboFromPublishedDoc(id: string, data: Record<string, unknown>)
     priceBand: sortPrice > 0 ? rupees(sortPrice) : undefined,
     dayPrices: dayPrices.length > 0 ? dayPrices : undefined,
     securityDeposit,
+    gst,
   };
 }
 

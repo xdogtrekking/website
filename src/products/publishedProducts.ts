@@ -59,6 +59,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   const dayPrices = dayPricesFrom(data.dayPrices);
   const buyPrice = buyPriceFrom(data.buyPrice);
   const securityDeposit = securityDepositFrom(data.securityDeposit);
+  const gst = gstPercentFrom(data.gst);
 
   return {
     id,
@@ -80,12 +81,18 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
     dayPrices: dayPrices.length > 0 ? dayPrices : undefined,
     buyPrice,
     securityDeposit,
+    gst,
   };
 }
 
 /** A stored finite amount, including 0. Missing or non-numeric values are left unset. */
 export function securityDepositFrom(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+/** GST percent 0–100. Missing or out-of-range values are left unset. */
+export function gstPercentFrom(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 100 ? value : undefined;
 }
 
 export type ProductListRead = {

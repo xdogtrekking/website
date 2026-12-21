@@ -83,8 +83,8 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
           </p>
         ) : null}
         <p className={styles.breakdownRow}>
-          <span>Tax</span>
-          <span>{rupees(0)}</span>
+          <span>GST</span>
+          <span>{quote.gst != null ? rupees(quote.gst) : "—"}</span>
         </p>
         <p className={styles.total}>
           <span>Total</span>
