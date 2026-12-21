@@ -95,20 +95,10 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
               </div>
             </>
           ) : null}
-          {typeof product.securityDeposit === "number" ? (
-            <div className={styles.fact}>
-              <dt>Security deposit</dt>
-              <dd className={styles.depositNote}>security deposit applies for this product.</dd>
-            </div>
-          ) : null}
         </dl>
-      ) : typeof product.securityDeposit === "number" ? (
-        <dl className={styles.facts}>
-          <div className={styles.fact}>
-            <dt>Security deposit</dt>
-            <dd className={styles.depositNote}>security deposit applies for this product.</dd>
-          </div>
-        </dl>
+      ) : null}
+      {typeof product.securityDeposit === "number" ? (
+        <p className={styles.note}>Security deposit applies for this product</p>
       ) : null}
       {rent && datedAmount == null ? <p className={styles.note}>No rental price is set for these dates.</p> : null}
       {product.buyPrice ? <BuyPriceOption buyPrice={product.buyPrice} /> : null}

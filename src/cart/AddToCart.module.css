@@ -40,13 +40,6 @@
   text-align: right;
 }
 
-.depositNote {
-  font-weight: var(--font-weight-medium);
-  color: var(--text-gray);
-  flex: 1;
-  min-width: 0;
-}
-
 .note {
   color: var(--text-gray);
   font-size: var(--font-size-14);
