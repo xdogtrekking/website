@@ -5,17 +5,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Product } from "@/config/catalog";
 import { useAccountStatus } from "@/components/account/accountStatus";
-import { productSizes, quantityOk } from "./cart";
+import { productSizes } from "./cart";
 import { useCart } from "./CartProvider";
+import { displayRentalDate, useRentalDates } from "./RentalDatesProvider";
+import { collectionRentalAmount, rupees } from "./rentalPrice";
 import addStyles from "./AddToCart.module.css";
 import styles from "./CollectionCartAdds.module.css";
 
-type LineChoice = {
-  size: string;
-  quantity: number;
-};
+function dayLabel(days: number): string {
+  return days === 1 ? "1 day" : `${days} days`;
+}
 
-/** One action adds every product in the collection, each attributed to that collection. */
+/** One rental table and one add. Every member goes into the cart at quantity 1. */
 export function CollectionCartAdds({
   products,
   collectionId,
@@ -25,26 +26,19 @@ export function CollectionCartAdds({
 }) {
   const cart = useCart();
   const account = useAccountStatus();
+  const dates = useRentalDates();
   const router = useRouter();
-  const [choices, setChoices] = useState<Record<string, LineChoice>>(() =>
-    Object.fromEntries(products.map((product) => [product.id, { size: "", quantity: 1 }])),
-  );
+  const billedDays = dates.days ?? 1;
+  const datedAmount = collectionRentalAmount(products, billedDays);
+  const sizedProducts = products.filter((product) => productSizes(product).length > 0);
+  const [sizes, setSizes] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
   const [pending, setPending] = useState(false);
+  const dateRange =
+    dates.start && dates.end ? `${displayRentalDate(dates.start)} – ${displayRentalDate(dates.end)}` : "";
 
   if (products.length === 0) return null;
-
-  function choiceFor(productId: string): LineChoice {
-    return choices[productId] ?? { size: "", quantity: 1 };
-  }
-
-  function updateChoice(productId: string, patch: Partial<LineChoice>) {
-    setChoices((current) => ({
-      ...current,
-      [productId]: { ...choiceFor(productId), ...patch },
-    }));
-  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -59,15 +53,13 @@ export function CollectionCartAdds({
       router.push("/login/");
       return;
     }
-    for (const product of products) {
-      const choice = choiceFor(product.id);
-      if (!quantityOk(choice.quantity)) {
-        setError("Quantity is a whole number of at least 1.");
-        setAdded(false);
-        return;
-      }
-      const sizes = productSizes(product);
-      if (sizes.length > 0 && !choice.size) {
+    if (dates.days == null) {
+      setError("Select dates to see pricing.");
+      setAdded(false);
+      return;
+    }
+    for (const product of sizedProducts) {
+      if (!sizes[product.id]) {
         setError("Choose a size.");
         setAdded(false);
         return;
@@ -75,12 +67,11 @@ export function CollectionCartAdds({
     }
     setPending(true);
     for (const product of products) {
-      const choice = choiceFor(product.id);
-      const sizes = productSizes(product);
+      const needsSize = productSizes(product).length > 0;
       const result = await cart.add({
         productId: product.id,
-        quantity: choice.quantity,
-        size: sizes.length > 0 ? choice.size : "",
+        quantity: 1,
+        size: needsSize ? (sizes[product.id] ?? "") : "",
         collectionId,
       });
       if (result.error) {
@@ -98,50 +89,57 @@ export function CollectionCartAdds({
 
   return (
     <form className={addStyles.form} onSubmit={(event) => void onSubmit(event)}>
-      <ul className={styles.list}>
-        {products.map((product) => {
-          const sizes = productSizes(product);
-          const choice = choiceFor(product.id);
-          return (
+      <dl className={addStyles.facts}>
+        <div className={addStyles.fact}>
+          <dt>Rental days</dt>
+          <dd>{dateRange || "select the dates above"}</dd>
+        </div>
+        <div className={addStyles.fact}>
+          <dt>Number of days</dt>
+          <dd>{dayLabel(billedDays)}</dd>
+        </div>
+        {datedAmount != null ? (
+          <>
+            <div className={addStyles.fact}>
+              <dt>Per day</dt>
+              <dd>{rupees(datedAmount / billedDays)}</dd>
+            </div>
+            <div className={addStyles.fact}>
+              <dt>Total</dt>
+              <dd>{rupees(datedAmount)}</dd>
+            </div>
+          </>
+        ) : null}
+      </dl>
+      <p className={addStyles.note}>security deposit applies for few items in this collection.</p>
+      {datedAmount == null ? <p className={addStyles.note}>No rental price is set for these dates.</p> : null}
+      {sizedProducts.length > 0 ? (
+        <ul className={styles.list}>
+          {sizedProducts.map((product) => (
             <li key={product.id} className={styles.item}>
-              <h2 className={styles.name}>{product.name}</h2>
-              {sizes.length > 0 ? (
-                <label className={addStyles.field}>
-                  Size
-                  <select
-                    value={choice.size}
-                    onChange={(event) => updateChoice(product.id, { size: event.target.value })}
-                    required
-                  >
-                    <option value="">Choose a size</option>
-                    {sizes.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ) : null}
               <label className={addStyles.field}>
-                Quantity
-                <input
-                  type="number"
-                  min={1}
-                  inputMode="numeric"
-                  value={choice.quantity}
-                  onChange={(event) => {
-                    const next = Number(event.target.value);
-                    if (Number.isInteger(next)) updateChoice(product.id, { quantity: next });
-                  }}
+                Size · {product.name}
+                <select
+                  value={sizes[product.id] ?? ""}
+                  onChange={(event) =>
+                    setSizes((current) => ({ ...current, [product.id]: event.target.value }))
+                  }
                   required
-                />
+                >
+                  <option value="">Choose a size</option>
+                  {productSizes(product).map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
               </label>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      ) : null}
       <button type="submit" className={addStyles.primary} disabled={pending}>
-        Add collection to cart
+        Add to cart
       </button>
       {error ? (
         <p className={addStyles.error} role="alert">

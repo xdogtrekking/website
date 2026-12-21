@@ -103,6 +103,18 @@ export function rentalAmountForDays(rows: DayPrice[], days: number): number | nu
   return (payableAmount(floor) / floor.days) * days;
 }
 
+/** Payable rental total for every member at quantity 1. Null when any member has no price for `days`. */
+export function collectionRentalAmount(products: Product[], days: number): number | null {
+  if (products.length === 0) return null;
+  let total = 0;
+  for (const product of products) {
+    const amount = rentalAmountForDays(offeredDayPrices(product.dayPrices), days);
+    if (amount == null) return null;
+    total += amount;
+  }
+  return total;
+}
+
 function lineRows(line: CartLine, catalog: RentalCatalog): DayPrice[] {
   if (line.comboId) {
     const combo = catalog.combos.find((item) => item.id === line.comboId);
