@@ -44,7 +44,7 @@
   box-shadow: var(--shadow-card), var(--shadow-focus);
 }
 
-/* Landing featured trail only. Flat like the category row and date picker: no resting or hover elevation. */
+/* Landing label and collection rows. Flat like the category row and date picker: no resting or hover elevation. */
 .flat {
   border: 1px solid var(--border-color);
   box-shadow: none;

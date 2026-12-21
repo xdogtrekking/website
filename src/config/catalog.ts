@@ -253,6 +253,13 @@ export function productsForTag(tagId: string, list: Product[] = products) {
   return list.filter((item) => (item.tagIds ?? []).includes(tagId));
 }
 
+/** Landing label row. Matches `tagIds` to the tag id or pageSlug. */
+export function productsForLabel(tag: GearTag, list: Product[]): Product[] {
+  return list.filter((item) =>
+    (item.tagIds ?? []).some((id) => id === tag.id || id === tag.pageSlug),
+  );
+}
+
 export function combosForTag(tagId: string, list: Combo[]) {
   return list.filter((item) => (item.tagIds ?? []).includes(tagId));
 }
