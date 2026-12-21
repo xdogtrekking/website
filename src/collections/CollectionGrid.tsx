@@ -20,6 +20,7 @@ export function CollectionGrid({
           <Link
             key={collection.id}
             href={collectionHref(collection.pageSlug)}
+            scroll={false}
             className={`${styles.card} ${styles.flat}`}
           >
             <div className={styles.photo}>

@@ -32,12 +32,14 @@ export function ProductGrid({
   tags = [],
   collectionId,
   flat = false,
+  scroll = true,
 }: {
   products: Product[];
   categories?: Category[];
   tags?: GearTag[];
   collectionId?: string;
   flat?: boolean;
+  scroll?: boolean;
 }) {
   if (products.length === 0) {
     return <p className={styles.empty}>Nothing in this list yet. Check back after the catalog publish.</p>;
@@ -53,6 +55,7 @@ export function ProductGrid({
           collectionId={collectionId}
           priority={index < 2}
           flat={flat}
+          scroll={scroll}
         />
       ))}
     </div>
@@ -66,6 +69,7 @@ function ProductCard({
   collectionId,
   priority,
   flat,
+  scroll = true,
 }: {
   product: Product;
   categories: Category[];
@@ -73,10 +77,11 @@ function ProductCard({
   collectionId?: string;
   priority?: boolean;
   flat?: boolean;
+  scroll?: boolean;
 }) {
   const category = categories.find((item) => item.id === product.categoryId);
   return (
-    <Link href={productHref(product.slug, collectionId)} className={flat ? `${styles.card} ${styles.flat}` : styles.card}>
+    <Link href={productHref(product.slug, collectionId)} scroll={scroll} className={flat ? `${styles.card} ${styles.flat}` : styles.card}>
       <div className={styles.photo}>
         <ProductPhoto product={product} priority={priority} />
         <ProductTagMarks product={product} tags={tags} />

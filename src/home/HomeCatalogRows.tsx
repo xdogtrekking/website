@@ -15,25 +15,23 @@ export function HomeCatalogRows({ catalog }: { catalog: StoreCatalog }) {
 
   return (
     <>
-      {labelRows.map(({ tag, products }) => {
-        const headingId = `home-label-${tag.pageSlug}`;
-        return (
-          <section key={tag.id} className={styles.section} aria-labelledby={headingId}>
-            <h2 id={headingId} className={styles.sectionTitle}>
-              {tag.sectionTitle || tag.name}
-            </h2>
-            <ProductGrid
-              products={products}
-              categories={catalog.categories}
-              tags={catalog.tags}
-              flat
-            />
-          </section>
-        );
-      })}
+      {labelRows.map(({ tag, products }) => (
+        <section key={tag.id} className={styles.section}>
+          <h2 className={styles.sectionTitle}>
+            {tag.sectionTitle || tag.name}
+          </h2>
+          <ProductGrid
+            products={products}
+            categories={catalog.categories}
+            tags={catalog.tags}
+            flat
+            scroll={false}
+          />
+        </section>
+      ))}
       {catalog.collections.length > 0 ? (
-        <section className={styles.section} aria-labelledby="home-collections">
-          <h2 id="home-collections" className={styles.sectionTitle}>
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>
             Curated Collections
           </h2>
           <CollectionGrid collections={catalog.collections} products={catalog.products} />

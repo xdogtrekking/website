@@ -21,10 +21,6 @@
   padding: 0;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   min-height: 100vh;
 }
@@ -51,11 +47,5 @@ a {
 @media (min-width: 950px) {
   .container {
     padding-inline: var(--space-32);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
   }
 }
