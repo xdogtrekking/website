@@ -20,7 +20,7 @@ export function HomeCatalogRows({ catalog }: { catalog: StoreCatalog }) {
         return (
           <section key={tag.id} className={styles.section} aria-labelledby={headingId}>
             <h2 id={headingId} className={styles.sectionTitle}>
-              {tag.name}
+              {tag.name} Products
             </h2>
             <ProductGrid
               products={products}
