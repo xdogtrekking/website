@@ -20,6 +20,7 @@ export function tagFromDoc(id: string, data: Record<string, unknown>): GearTag |
   if (!pageSlug || !name) return null;
   const backgroundColor = asString(data.backgroundColor);
   const textColor = asString(data.textColor);
+  const sectionTitle = asString(data.sectionTitle);
   const sortOrder = optionalSortOrder(data.sortOrder);
   return {
     id,
@@ -27,6 +28,7 @@ export function tagFromDoc(id: string, data: Record<string, unknown>): GearTag |
     name,
     backgroundColor: backgroundColor || undefined,
     textColor: textColor || undefined,
+    sectionTitle: sectionTitle || undefined,
     sortOrder,
   };
 }

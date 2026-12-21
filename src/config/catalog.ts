@@ -55,6 +55,8 @@ export type GearTag = {
   name: string;
   backgroundColor?: string;
   textColor?: string;
+  /** Landing row heading. Omitted when unset; the row then uses `name`. */
+  sectionTitle?: string;
   /** Display order from Firestore. Lower comes first. Omitted when the tag has no stored order. */
   sortOrder?: number;
 };
