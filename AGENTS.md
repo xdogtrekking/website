@@ -5,7 +5,7 @@ Guidance for AI coding agents working in the XDog Trekking **website** repo (`xd
 ## Project facts (from docs/plan.md)
 
 - Data in Firestore; sign-in with Firebase Auth (phone OTP); hosted on GitHub Pages. The website and admin are separate repos.
-- Product search is a browser-side `catalog.json` filtered with MiniSearch.
+- Product search lazy-loads build-time `catalog.json` (published Firestore products, names not ids, no `seo` fields) and filters it in the browser with MiniSearch on name, brand, category, and tag. Category pages filter that file by category name, then regex-search those same fields.
 - Order statuses: confirmed, delivered, returned, cancelled, refunded.
 - Do not add other backends or databases. Check `docs/plan.md` "Agreed decisions" before proposing a stack change.
 

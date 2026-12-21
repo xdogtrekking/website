@@ -24,7 +24,7 @@ Shared design CSS is pinned to docs commit [`5ba2770`](https://github.com/xdogtr
 
 ## Deploy
 
-Push to `main`, or the hourly schedule (`30 * * * *`, :00 IST). Workflow: `.github/workflows/deploy-pages.yml` (checkout/setup-node v5, Node 24, fetch shared CSS, upload-pages-artifact v5, deploy-pages v5). A scheduled run checks out the latest `main` at run time, not a stale SHA.
+Push to `main`, or the hourly schedule (`30 * * * *`, :00 IST). Workflow: `.github/workflows/deploy-pages.yml` (checkout/setup-node v5, Node 24, fetch shared CSS, write `public/catalog.json` from published products, upload-pages-artifact v5, deploy-pages v5). A scheduled run checks out the latest `main` at run time, not a stale SHA.
 
 **Required secret:** `DOCS_READ_TOKEN` — fine-grained PAT with **Contents: Read** on **`xdogtrekking/docs` only**. Without it the Pages build fails on purpose so a site without the shared stylesheet is not published.
 
@@ -50,7 +50,7 @@ Walk-in sign-up: https://xdogtrekking.github.io/website/forms/new-customer/
 - Editorial collections: the header Collections control is a dropdown of published collections baked at build time. Each option is the collection `name` and opens `/products/collections/{pageSlug}/`. There is no `/products/collections` index. Collection documents are read from `collections` with the published query. The public segment stays `pageSlug`. A collection is a merchandising group only. It does not store or apply a discount. The collection page hero is the first `assets[].url` only, scaled to the content width at that image’s own aspect (no crop, no letterbox into another shape). Later assets are ignored. Then every member product at that product’s own payable price, then add collection to cart, then SEO `description` / `features` / `whyRent` / `howToRent`. `ogImageUrl` is for share tags.
 - Share images: the landing page, category pages, and tag pages set the app logo (`/brand/xdog-logo.png`) as the Open Graph and Twitter image. Products, combos, and collections use the stored share image when the record has one, otherwise the first photo. A collection with neither stays without a share image.
 - WhatsApp share: the landing page, product, category, tag, combo, and collection pages show a floating WhatsApp icon button in the bottom-right corner. The circle is 10 percent larger than 48px, and the icon inside it stays 32px. The icon is the repo file `public/icons/whatsapp-fab-icon-outline.png`. On a phone, Add to cart stops before that circle so the circle does not cover it. The circle stays above the mobile browser chrome. The control opens `https://wa.me/?text=` in a new tab so the visitor picks the recipient. The message is rental copy (rent / book) with that page’s name, then one empty line, then the current page URL. It does not send a shop query.
-- `public/catalog.json` — lean catalog seed for later MiniSearch
+- `public/catalog.json` — written at `next build` (and the hourly Pages job) from published Firestore products. Rows use Firestore field names plus category/tag/collection display names. No `seo` fields. The browser lazy-loads that file and searches name, brand, category, and tag. The file is not committed.
 - `src/lib/firebase.ts` — public Firebase web client config for the website app (inlined; not env vars; not the admin appId/measurementId)
 - `src/cart/cart.ts` — Firestore cart lines at `customers/{customerId}/cart/{nanoId}`. The same product, size, and collection increase quantity on the existing line
 

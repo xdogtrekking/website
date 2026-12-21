@@ -40,7 +40,7 @@ export default async function CategoryPage({ params }: Props) {
 
   return (
     <>
-      <SearchHero placeholder={`Search in ${category.name}`} />
+      <SearchHero placeholder={`Search in ${category.name}`} categoryName={category.name} />
       <div className="container">
         <CategoryPills categories={catalog.categories} active={category.slug} />
         <h1 className={styles.title}>{category.name}</h1>

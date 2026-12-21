@@ -7,15 +7,17 @@
     "fetch:common-css": "node scripts/fetch-docs-common-css.mjs",
     "copy:pdfjs": "node scripts/copy-pdfjs.mjs",
     "generate:icons": "node scripts/generate-brand-icons.mjs",
-    "predev": "npm run fetch:common-css && npm run copy:pdfjs",
+    "generate:catalog-json": "tsx scripts/generate-catalog-json.ts",
+    "predev": "npm run fetch:common-css && npm run copy:pdfjs && npm run generate:catalog-json",
     "dev": "next dev --turbopack",
-    "prebuild": "npm run fetch:common-css && npm run copy:pdfjs",
+    "prebuild": "npm run fetch:common-css && npm run copy:pdfjs && npm run generate:catalog-json",
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
     "firebase": "^11.10.0",
+    "minisearch": "^7.2.0",
     "next": "^16.5.2",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.0.0",
@@ -27,6 +29,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dembrandt": "^0.48.0",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

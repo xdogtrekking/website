@@ -2,22 +2,20 @@
 
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { ProductGrid } from "./ProductCard";
-import { useCatalog } from "./CatalogProvider";
+import { ProductGridHold } from "./ProductCard";
+import { useCatalogSearch } from "@/search/CatalogSearchProvider";
+import { searchCatalog } from "@/search/catalogSearch";
+import { SearchPreview } from "@/search/SearchPreview";
 
 export function SearchResults() {
   const params = useSearchParams();
-  const catalog = useCatalog();
-  const query = (params.get("q") ?? "").trim().toLowerCase();
+  const { rows } = useCatalogSearch();
+  const query = (params.get("q") ?? "").trim();
   const matched = useMemo(() => {
-    if (!query) return catalog.products;
-    return catalog.products.filter((item) => {
-      const haystack = [item.name, item.categoryId, ...item.keywords, ...item.destinations]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(query);
-    });
-  }, [catalog.products, query]);
+    if (!rows) return [];
+    return searchCatalog(rows, query);
+  }, [rows, query]);
 
-  return <ProductGrid products={matched} categories={catalog.categories} tags={catalog.tags} />;
+  if (rows == null) return <ProductGridHold />;
+  return <SearchPreview rows={matched} />;
 }

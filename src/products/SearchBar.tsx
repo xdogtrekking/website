@@ -1,7 +1,12 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { withBasePath } from "@/config/site";
+import { Shimmer } from "@/components/Shimmer";
+import { useCatalogSearch } from "@/search/CatalogSearchProvider";
+import { searchCatalog, searchCatalogInCategory } from "@/search/catalogSearch";
+import { SearchPreview } from "@/search/SearchPreview";
 import styles from "./SearchBar.module.css";
 
 const phrases = [
@@ -29,7 +34,8 @@ function nextPhrase(current: number) {
   return next;
 }
 
-export function SearchBar({ placeholder }: { placeholder?: string }) {
+export function SearchBar({ placeholder, categoryName }: { placeholder?: string; categoryName?: string }) {
+  const { rows } = useCatalogSearch();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [index, setIndex] = useState(0);
@@ -59,12 +65,18 @@ export function SearchBar({ placeholder }: { placeholder?: string }) {
     };
   }, [rotateHints, showHint, focused]);
 
+  const matched = useMemo(() => {
+    if (!rows || !query.trim()) return [];
+    const hits = categoryName ? searchCatalogInCategory(rows, categoryName, query) : searchCatalog(rows, query);
+    return hits.slice(0, 8);
+  }, [rows, query, categoryName]);
+
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const params = new URLSearchParams();
     if (query.trim()) params.set("q", query.trim());
     const search = params.toString();
-    window.location.assign(search ? `/search/?${search}` : "/search/");
+    window.location.assign(withBasePath(search ? `/search/?${search}` : "/search/"));
   }
 
   return (
@@ -92,6 +104,15 @@ export function SearchBar({ placeholder }: { placeholder?: string }) {
           Search
         </button>
       </div>
+      {query.trim() ? (
+        rows == null ? (
+          <p className={styles.previewHold} aria-busy="true">
+            <Shimmer />
+          </p>
+        ) : (
+          <SearchPreview rows={matched} />
+        )
+      ) : null}
     </form>
   );
 }

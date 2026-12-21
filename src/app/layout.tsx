@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CartProvider } from "@/cart/CartProvider";
 import { RentalDatesProvider } from "@/cart/RentalDatesProvider";
 import { CatalogProvider } from "@/products/CatalogProvider";
+import { CatalogSearchProvider } from "@/search/CatalogSearchProvider";
 import { CustomerSession } from "@/components/CustomerSession";
 import { ACCOUNT_HINT_SCRIPT } from "@/components/account/accountHint";
 import { Footer } from "@/nav/Footer";
@@ -39,22 +40,24 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body>
         <script dangerouslySetInnerHTML={{ __html: ACCOUNT_HINT_SCRIPT }} />
         <CustomerSession>
-          <CatalogProvider
-            products={catalog.products}
-            categories={catalog.categories}
-            combos={catalog.combos}
-            collections={catalog.collections}
-            tags={catalog.tags}
-          >
-            <RentalDatesProvider>
-              <CartProvider>
-                <Header />
-                <MobileNavDates />
-                <main>{children}</main>
-                <Footer />
-              </CartProvider>
-            </RentalDatesProvider>
-          </CatalogProvider>
+          <CatalogSearchProvider>
+            <CatalogProvider
+              products={catalog.products}
+              categories={catalog.categories}
+              combos={catalog.combos}
+              collections={catalog.collections}
+              tags={catalog.tags}
+            >
+              <RentalDatesProvider>
+                <CartProvider>
+                  <Header />
+                  <MobileNavDates />
+                  <main>{children}</main>
+                  <Footer />
+                </CartProvider>
+              </RentalDatesProvider>
+            </CatalogProvider>
+          </CatalogSearchProvider>
         </CustomerSession>
       </body>
     </html>

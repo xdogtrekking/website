@@ -12,3 +12,6 @@ npm-debug.log*
 
 # Copied from pdfjs-dist by scripts/copy-pdfjs.mjs
 /public/pdfjs/
+
+# Written at next build / CI from published Firestore products
+/public/catalog.json
