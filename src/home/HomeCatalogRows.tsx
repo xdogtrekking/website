@@ -34,7 +34,7 @@ export function HomeCatalogRows({ catalog }: { catalog: StoreCatalog }) {
       {catalog.collections.length > 0 ? (
         <section className={styles.section} aria-labelledby="home-collections">
           <h2 id="home-collections" className={styles.sectionTitle}>
-            Collections
+            Curated Collections
           </h2>
           <CollectionGrid collections={catalog.collections} products={catalog.products} />
         </section>
