@@ -9,5 +9,5 @@ export function productsForCollection(collectionId: string, list: Product[]) {
 }
 
 export function collectionHref(pageSlug: string) {
-  return `/products/collections/${pageSlug}/`;
+  return `/collections/${pageSlug}/`;
 }
