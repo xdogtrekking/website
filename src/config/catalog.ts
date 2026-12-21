@@ -55,6 +55,8 @@ export type GearTag = {
   name: string;
   backgroundColor?: string;
   textColor?: string;
+  /** Display order from Firestore. Lower comes first. Omitted when the tag has no stored order. */
+  sortOrder?: number;
 };
 
 /** Published combo of 2–3 products. Public path uses pageSlug. */

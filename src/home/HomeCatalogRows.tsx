@@ -2,11 +2,14 @@ import type { StoreCatalog } from "@/products/storeCatalog";
 import { productsForLabel } from "@/config/catalog";
 import { CollectionGrid } from "@/collections/CollectionGrid";
 import { ProductGrid } from "@/products/ProductCard";
+import { compareTagDisplayOrder } from "@/products/publishedTags";
 import styles from "@/app/page.module.css";
 
 /** Landing rows from `catalog.tags` (published tags query). Empty tags are omitted. Then every collection. */
 export function HomeCatalogRows({ catalog }: { catalog: StoreCatalog }) {
   const labelRows = catalog.tags
+    .slice()
+    .sort(compareTagDisplayOrder)
     .map((tag) => ({ tag, products: productsForLabel(tag, catalog.products) }))
     .filter((row) => row.products.length > 0);
 
