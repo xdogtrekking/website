@@ -12,7 +12,7 @@ export function tagHref(pageSlug: string): string {
 }
 
 export function comboHref(pageSlug: string): string {
-  return `/products/combos/${pageSlug}/`;
+  return `/combos/${pageSlug}/`;
 }
 
 export function productsIndexHref(): string {

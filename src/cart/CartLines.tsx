@@ -7,6 +7,7 @@ import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
 import { GearPhoto } from "@/products/GearPhoto";
 import { listingImageUrl } from "@/products/productImages";
+import { comboHref, productHref } from "@/products/paths";
 import { useCatalog } from "@/products/CatalogProvider";
 import frame from "@/components/account/AccountTabs.module.css";
 import type { CartLine } from "./cart";
@@ -62,7 +63,7 @@ export function CartLines({ quote }: { quote: CartQuote }) {
         const product = line.productId ? productById(line.productId, catalog.products) : undefined;
         const combo = line.comboId ? catalog.combos.find((item) => item.id === line.comboId) : undefined;
         const name = cartLineCatalogName(line, catalog);
-        const href = product ? `/products/${product.slug}/` : combo ? `/products/combos/${combo.pageSlug}/` : undefined;
+        const href = product ? productHref(product.slug) : combo ? comboHref(combo.pageSlug) : undefined;
         const photo = linePhoto(line, catalog);
         const priced = quote.lines.find((item) => item.lineId === line.id);
         return (
