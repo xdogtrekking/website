@@ -24,7 +24,7 @@ Shared design CSS is pinned to docs commit [`5ba2770`](https://github.com/xdogtr
 
 ## Deploy
 
-Push to `main`, or the hourly schedule (`0 * * * *`). Workflow: `.github/workflows/deploy-pages.yml` (checkout/setup-node v5, Node 24, fetch shared CSS, upload-pages-artifact v5, deploy-pages v5). A scheduled run checks out the latest `main` at run time, not a stale SHA.
+Push to `main`, or the hourly schedule (`30 * * * *`, :00 IST). Workflow: `.github/workflows/deploy-pages.yml` (checkout/setup-node v5, Node 24, fetch shared CSS, upload-pages-artifact v5, deploy-pages v5). A scheduled run checks out the latest `main` at run time, not a stale SHA.
 
 **Required secret:** `DOCS_READ_TOKEN` — fine-grained PAT with **Contents: Read** on **`xdogtrekking/docs` only**. Without it the Pages build fails on purpose so a site without the shared stylesheet is not published.
 
