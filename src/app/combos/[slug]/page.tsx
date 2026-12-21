@@ -58,7 +58,7 @@ export default async function ComboPage({ params }: Props) {
             <AddComboToCart combo={combo} />
           </div>
         </div>
-        <ProductGrid products={members} categories={catalog.categories} tags={catalog.tags} />
+        <ProductGrid products={members} categories={catalog.categories} tags={catalog.tags} flat />
         <CatalogueSeoCopy seo={combo.seo} />
       </div>
       <WhatsAppShare kind="combo" name={combo.name} path={comboHref(combo.pageSlug)} />
