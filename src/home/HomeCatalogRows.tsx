@@ -4,7 +4,7 @@ import { CollectionGrid } from "@/collections/CollectionGrid";
 import { ProductGrid } from "@/products/ProductCard";
 import styles from "@/app/page.module.css";
 
-/** Landing rows: one section per tag that has products, then every collection. Empty tags are omitted. */
+/** Landing rows from `catalog.tags` (published tags query). Empty tags are omitted. Then every collection. */
 export function HomeCatalogRows({ catalog }: { catalog: StoreCatalog }) {
   const labelRows = catalog.tags
     .map((tag) => ({ tag, products: productsForLabel(tag, catalog.products) }))
