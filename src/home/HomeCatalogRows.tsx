@@ -1,11 +1,12 @@
 import type { StoreCatalog } from "@/products/storeCatalog";
 import { productsForLabel } from "@/config/catalog";
 import { CollectionGrid } from "@/collections/CollectionGrid";
+import { ComboGrid } from "@/combos/ComboGrid";
 import { ProductGrid } from "@/products/ProductCard";
 import { compareTagDisplayOrder } from "@/products/publishedTags";
 import styles from "@/app/page.module.css";
 
-/** Landing rows from `catalog.tags` (published tags query). Empty tags are omitted. Then every collection. */
+/** Landing rows from `catalog.tags` (published tags query). Empty tags are omitted. Then collections, then combos. */
 export function HomeCatalogRows({ catalog }: { catalog: StoreCatalog }) {
   const labelRows = catalog.tags
     .slice()
@@ -35,6 +36,12 @@ export function HomeCatalogRows({ catalog }: { catalog: StoreCatalog }) {
             Curated Collections
           </h2>
           <CollectionGrid collections={catalog.collections} products={catalog.products} />
+        </section>
+      ) : null}
+      {catalog.combos.length > 0 ? (
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Combos</h2>
+          <ComboGrid combos={catalog.combos} tags={catalog.tags} />
         </section>
       ) : null}
     </>
