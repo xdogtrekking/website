@@ -51,6 +51,7 @@ export default async function CategoryPage({ params }: Props) {
             products={productsForCategory(slug, catalog.products, catalog.categories)}
             categories={catalog.categories}
             tags={catalog.tags}
+            flat
           />
         </div>
         <WhatsAppShare kind="category" name={category.name} path={categoryHref(category.slug)} />
