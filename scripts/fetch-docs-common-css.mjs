@@ -18,7 +18,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
 const outPath = join(root, "src", "styles", "xdog-common.css");
 const DOCS_COMMIT =
-  process.env.DOCS_COMMIT?.trim() || "5ba277079a9dfc67a746a58c08a374d9f652c2e7";
+  process.env.DOCS_COMMIT?.trim() || "695e7e8530f8964818bb25b8701122b489cdd87b";
 const REL_PATH = "design/common.css";
 
 function fail(message) {

@@ -24,10 +24,11 @@
   grid-template-columns: 64px minmax(0, 1fr) auto;
   align-items: start;
   gap: var(--space-12);
-  padding: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
   background: var(--bg-card);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
 }
 
 /* UNVERIFIED, proposed, pending Avinash's confirmation — cart thumb size; 1:1 and --radius-card are extracted */
@@ -124,11 +125,21 @@
   background: var(--bg-card);
   color: var(--color-ink-secondary);
   cursor: pointer;
+  transition:
+    background-color var(--duration-emphasized) var(--ease-standard),
+    color var(--duration-emphasized) var(--ease-standard);
 }
 
 .step:hover:not(:disabled) {
   background: var(--color-bg-subtle);
   color: var(--color-ink-primary);
+}
+
+.step:disabled {
+  background: var(--color-border-default);
+  border-color: var(--color-border-default);
+  color: var(--color-ink-secondary);
+  cursor: not-allowed;
 }
 
 .step:focus-visible {
@@ -167,6 +178,7 @@
   font-weight: var(--font-weight-bold);
   cursor: pointer;
   text-decoration: none;
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .primary:hover:not(:disabled) {
@@ -192,6 +204,9 @@
   background: var(--bg-card);
   color: var(--color-ink-secondary);
   cursor: pointer;
+  transition:
+    background-color var(--duration-emphasized) var(--ease-standard),
+    color var(--duration-emphasized) var(--ease-standard);
 }
 
 .remove svg {
@@ -267,6 +282,6 @@
 }
 
 .error {
-  color: var(--text-dark);
+  color: var(--color-danger-text);
   font-size: var(--font-size-14);
 }

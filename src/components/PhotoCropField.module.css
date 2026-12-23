@@ -87,9 +87,10 @@
   flex-direction: column;
   gap: var(--space-16);
   padding: var(--space-24);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   background: var(--bg-card);
-  box-shadow: var(--shadow-sheet);
+  box-shadow: none;
 }
 
 .dialog h2 {
@@ -148,12 +149,17 @@
   min-height: 48px;
   padding: 0 24px;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   color: var(--text-on-accent);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
 }
 
 .primary:disabled {

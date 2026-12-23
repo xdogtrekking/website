@@ -272,9 +272,20 @@ html[data-account="in"] .faceIn {
   border-radius: var(--radius-circle);
   border: 1px solid var(--border-color);
   background: var(--bg-card);
+  color: var(--color-ink-secondary);
   display: grid;
   place-items: center;
   cursor: pointer;
+  transition:
+    background-color var(--duration-emphasized) var(--ease-standard),
+    border-color var(--duration-emphasized) var(--ease-standard),
+    color var(--duration-emphasized) var(--ease-standard);
+}
+
+.close:hover {
+  background: var(--color-bg-subtle);
+  border-color: var(--border-hover);
+  color: var(--color-ink-primary);
 }
 
 .drawerNav {
@@ -287,7 +298,13 @@ html[data-account="in"] .faceIn {
   padding: 16px 0;
   font-size: 16px;
   font-weight: 500;
+  color: var(--text-dark);
   border-bottom: 1px solid var(--border-color);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.drawerNav a:hover {
+  color: var(--color-brand-primary);
 }
 
 .drawerCart {

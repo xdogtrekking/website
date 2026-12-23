@@ -70,6 +70,7 @@
   bottom: 0;
   z-index: calc(var(--sheet-z) + 1);
   background: var(--bg-card);
+  border-top: 1px solid var(--border-color);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: var(--shadow-sheet);
   padding: 16px 16px max(24px, env(safe-area-inset-bottom));

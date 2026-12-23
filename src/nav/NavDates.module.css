@@ -10,12 +10,8 @@
 
 .root[data-place="page"] {
   width: 100%;
-  margin: var(--space-16) 0;
-}
-
-.root[data-place="page"] {
   max-width: var(--content-max);
-  margin-inline: auto;
+  margin: var(--space-16) auto;
   padding-inline: var(--space-16);
 }
 
@@ -324,17 +320,11 @@
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
-  transition:
-    background-color var(--duration-emphasized) var(--ease-standard),
-    transform var(--duration-emphasized) var(--ease-standard);
+  transition: background-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .confirm:hover:not(:disabled) {
   background: var(--color-brand-hover);
-}
-
-.confirm:active:not(:disabled) {
-  transform: scale(0.99);
 }
 
 .confirm:disabled {

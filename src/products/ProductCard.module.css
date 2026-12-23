@@ -27,28 +27,29 @@
   display: flex;
   flex-direction: column;
   background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   color: var(--text-dark);
   overflow: hidden;
-  transition: box-shadow var(--duration-emphasized) var(--ease-standard);
+  transition: border-color var(--duration-emphasized) var(--ease-standard);
 }
 
-/* Hover shadow role UNVERIFIED in docs — working value only. No lift: the scrape recorded colour shifts, not a translate. */
 .card:hover {
-  box-shadow: var(--shadow-sheet);
+  border-color: var(--border-hover);
+  box-shadow: none;
 }
 
 .card:focus-visible {
   outline: none;
-  box-shadow: var(--shadow-card), var(--shadow-focus);
+  border-color: var(--border-focus);
+  box-shadow: none;
 }
 
-/* Landing label and collection rows. Flat like the category row and date picker: no resting or hover elevation. */
+/* Kept for existing callers; all product cards are flat with a 1px border. */
 .flat {
   border: 1px solid var(--border-color);
   box-shadow: none;
-  transition: border-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .flat:hover {
@@ -58,7 +59,8 @@
 
 .flat:focus-visible {
   outline: none;
-  box-shadow: var(--shadow-focus);
+  border-color: var(--border-focus);
+  box-shadow: none;
 }
 
 .photo {

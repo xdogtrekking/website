@@ -38,8 +38,8 @@ jobs:
       - name: Fetch shared design/common.css from docs (pinned)
         env:
           DOCS_READ_TOKEN: ${{ secrets.DOCS_READ_TOKEN }}
-          # Pin: docs commit that added design/common.css (see docs design/README.md)
-          DOCS_COMMIT: "5ba277079a9dfc67a746a58c08a374d9f652c2e7"
+          # Pin: docs commit with flat card elevation constraint (see docs design/README.md)
+          DOCS_COMMIT: "695e7e8530f8964818bb25b8701122b489cdd87b"
         run: |
           set -euo pipefail
           if [ -z "${DOCS_READ_TOKEN:-}" ]; then
@@ -53,7 +53,7 @@ jobs:
           GITHUB_PAGES: "true"
           # prebuild runs fetch:common-css again; the secret is not inherited from the step above.
           DOCS_READ_TOKEN: ${{ secrets.DOCS_READ_TOKEN }}
-          DOCS_COMMIT: "5ba277079a9dfc67a746a58c08a374d9f652c2e7"
+          DOCS_COMMIT: "695e7e8530f8964818bb25b8701122b489cdd87b"
         run: npm run build
 
       - name: Add .nojekyll

@@ -19,6 +19,7 @@
   background: var(--bg-card);
   color: var(--text-dark);
   text-decoration: none;
+  transition: border-color var(--duration-emphasized) var(--ease-standard);
 }
 
 .row:hover {
