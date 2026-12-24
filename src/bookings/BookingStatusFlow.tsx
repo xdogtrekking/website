@@ -9,6 +9,7 @@ import {
   OFFLINE_TRAIL,
   ONLINE_FAIL_TRAIL,
   ONLINE_TRAIL,
+  PENDING_CANCEL_TRAIL,
   STATUS_GUIDE,
   STATUS_ICONS,
   asBookingStatus,
@@ -96,6 +97,14 @@ export function BookingStatusFlow({ status, type }: { status: BookingStatus | ""
             onSelect={setSelected}
           />
           <StatusTrail label="Online payment failure" steps={ONLINE_FAIL_TRAIL} selected={selected} onSelect={setSelected} />
+          <p className={styles.note}>Cancel from pending is direct. No required fields.</p>
+          <StatusTrail
+            label="Online pending cancel"
+            steps={PENDING_CANCEL_TRAIL}
+            selected={selected}
+            onSelect={setSelected}
+          />
+          <p className={styles.note}>Cancel from confirmed may include optional assets and notes.</p>
           <StatusTrail
             label="Online cancel and refund"
             steps={CANCEL_REFUND_TRAIL}
@@ -115,6 +124,14 @@ export function BookingStatusFlow({ status, type }: { status: BookingStatus | ""
             selected={selected}
             onSelect={setSelected}
           />
+          <p className={styles.note}>Cancel from pending is direct. No required fields.</p>
+          <StatusTrail
+            label="Offline pending cancel"
+            steps={PENDING_CANCEL_TRAIL}
+            selected={selected}
+            onSelect={setSelected}
+          />
+          <p className={styles.note}>Cancel from confirmed may include optional assets and notes.</p>
           <StatusTrail
             label="Offline cancel and refund"
             steps={CANCEL_REFUND_TRAIL}

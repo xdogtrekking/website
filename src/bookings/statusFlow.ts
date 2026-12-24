@@ -25,7 +25,11 @@ export const STATUS_GUIDE: Record<BookingStatus, StatusGuide> = {
     meaning:
       "The booking exists and payment is not confirmed. Online bookings start here on Send Inquiry. Offline bookings start here when staff create them.",
     inbound: ["Start of every booking"],
-    outbound: ["Online: ready, after inquiry photos", "Offline: confirmed, after the txn-photo and a human confirm"],
+    outbound: [
+      "Online: ready, after inquiry photos",
+      "Offline: confirmed, after the txn-photo and a human confirm",
+      "cancelled, direct from pending; no required fields",
+    ],
   },
   ready: {
     meaning: "Online only. Inquiry photos are done and checkout is unlocked. Offline bookings skip ready.",
@@ -42,7 +46,11 @@ export const STATUS_GUIDE: Record<BookingStatus, StatusGuide> = {
     meaning:
       "Payment is verified and the dates are held. Online: payment-gateway success. Offline: a human confirms after the txn-photo.",
     inbound: ["Online: ready", "Offline: pending"],
-    outbound: ["delivered", "cancelled, from confirmed before delivery", "refunded, when ops cannot fulfil"],
+    outbound: [
+      "delivered",
+      "cancelled, from confirmed before delivery; optional assets and notes",
+      "refunded, when ops cannot fulfil",
+    ],
   },
   delivered: {
     meaning: "The gear has been handed over.",
@@ -55,8 +63,9 @@ export const STATUS_GUIDE: Record<BookingStatus, StatusGuide> = {
     outbound: ["Admin override to delivered"],
   },
   cancelled: {
-    meaning: "Cancelled from confirmed, before delivery. A delivered booking is not cancelled; it comes back through return.",
-    inbound: ["confirmed"],
+    meaning:
+      "Cancelled from pending, or from confirmed before delivery. Pending cancel is direct and needs no fields. Confirmed cancel may include optional assets and notes. A delivered booking is not cancelled; it comes back through return.",
+    inbound: ["pending", "confirmed"],
     outbound: ["None"],
   },
   refunded: {
@@ -68,6 +77,7 @@ export const STATUS_GUIDE: Record<BookingStatus, StatusGuide> = {
 
 export const ONLINE_TRAIL: BookingStatus[] = ["pending", "ready", "confirmed", "delivered", "returned"];
 export const ONLINE_FAIL_TRAIL: BookingStatus[] = ["ready", "failed"];
+export const PENDING_CANCEL_TRAIL: BookingStatus[] = ["pending", "cancelled"];
 export const CANCEL_REFUND_TRAIL: BookingStatus[] = ["confirmed", "cancelled", "refunded"];
 export const OFFLINE_TRAIL: BookingStatus[] = ["pending", "confirmed", "delivered", "returned"];
 
