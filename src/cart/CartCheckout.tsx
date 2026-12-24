@@ -7,7 +7,6 @@ import { Shimmer } from "@/components/Shimmer";
 import { useCatalog } from "@/products/CatalogProvider";
 import frame from "@/components/account/AccountTabs.module.css";
 import { useCart } from "./CartProvider";
-import { useRentalDates } from "./RentalDatesProvider";
 import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import styles from "./CartLines.module.css";
 
@@ -18,11 +17,10 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const account = useAccountStatus();
   const cart = useCart();
   const catalog = useCatalog();
-  const dates = useRentalDates();
   const [error, setError] = useState("");
 
   const blocked = Boolean(account.ready && account.signedIn && (!account.completion || !account.completion.complete));
-  const datesReady = Boolean(dates.start && dates.end);
+  const datesReady = Boolean(cart.deliveryDate && cart.pickupDate);
 
   if (!account.ready || !cart.ready) {
     return (

@@ -10,11 +10,15 @@ import {
   setCustomerCartQuantity,
   watchCustomerCart,
 } from "./firestoreCart";
+import { useRentalDates } from "./RentalDatesProvider";
 
 type CartApi = {
   lines: CartLine[];
   count: number;
   ready: boolean;
+  deliveryDate: string;
+  pickupDate: string;
+  days: number | null;
   add: (draft: AddDraft) => Promise<{ error: string | null }>;
   setQuantity: (lineId: string, quantity: number) => void;
   remove: (lineId: string) => void;
@@ -34,6 +38,7 @@ function writeError(error: unknown): string {
 export function CartProvider({ children }: { children: ReactNode }) {
   const catalog = useCatalog();
   const account = useAccountStatus();
+  const dates = useRentalDates();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
   const customerRef = useRef<string | null>(null);
@@ -108,7 +113,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <CartContext.Provider value={{ lines, count: itemCount(lines), ready, add, setQuantity, remove }}>
+    <CartContext.Provider
+      value={{
+        lines,
+        count: itemCount(lines),
+        ready,
+        deliveryDate: dates.start,
+        pickupDate: dates.end,
+        days: dates.days,
+        add,
+        setQuantity,
+        remove,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );

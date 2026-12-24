@@ -36,8 +36,8 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
   const [mounted, setMounted] = useState(false);
   const panelId = useId();
   const titleId = useId();
-  const delivery = dates.start ? displayRentalDate(dates.start) : "Select";
-  const pickup = dates.end ? displayRentalDate(dates.end) : "Select";
+  const delivery = dates.start ? shortDate(dates.start) : "Select";
+  const pickup = dates.end ? shortDate(dates.end) : "Select";
   const days = dates.days;
   const draftDays = rentalDays(draftStart, draftEnd);
 
@@ -202,17 +202,27 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
       >
         <span className={styles.slot}>
           <span className={styles.slotLabel}>Delivery date</span>
-          <span className={styles.slotValue}>{dates.start ? shortDate(dates.start) : delivery}</span>
+          <span className={styles.slotValue} data-rental-date="delivery" suppressHydrationWarning>
+            {dates.start ? shortDate(dates.start) : delivery}
+          </span>
         </span>
         <span className={styles.rangeArrow} aria-hidden>
           <Icon name="chevron-right" size={18} />
         </span>
         <span className={styles.slot}>
           <span className={styles.slotLabel}>Pickup date</span>
-          <span className={styles.slotValue}>{dates.end ? shortDate(dates.end) : pickup}</span>
+          <span className={styles.slotValue} data-rental-date="pickup" suppressHydrationWarning>
+            {dates.end ? shortDate(dates.end) : pickup}
+          </span>
         </span>
         <span className={styles.badge}>
-          {days ? <span aria-hidden>{days}</span> : <Icon name="edit" size={18} />}
+          {days ? (
+            <span aria-hidden suppressHydrationWarning>
+              {days}
+            </span>
+          ) : (
+            <Icon name="edit" size={18} />
+          )}
           <span className={styles.sr}>{days ? dayCountLabel(days) : "Edit"}</span>
         </span>
       </button>

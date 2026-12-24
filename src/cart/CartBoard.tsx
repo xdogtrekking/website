@@ -1,27 +1,37 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { useCatalog } from "@/products/CatalogProvider";
 import { useCart } from "./CartProvider";
 import { CartCheckout } from "./CartCheckout";
 import { CartLines } from "./CartLines";
-import { useRentalDates } from "./RentalDatesProvider";
+import { writeCustomerCartConfig } from "./firestoreCart";
 import { quoteCart } from "./rentalPrice";
 import styles from "./CartLines.module.css";
 
-/** Cart listing and locked checkout. Dates come from the shared nav control; the cart line does not store them. */
+/** Cart listing and locked checkout. Dates stay off the line and write to cart/config. */
 export function CartBoard() {
   const cart = useCart();
   const catalog = useCatalog();
   const account = useAccountStatus();
-  const dates = useRentalDates();
 
   const ready = account.ready && cart.ready && account.signedIn;
   const quote = useMemo(
-    () => quoteCart(cart.lines, dates.start, dates.end, catalog),
-    [cart.lines, dates.start, dates.end, catalog],
+    () => quoteCart(cart.lines, cart.deliveryDate, cart.pickupDate, catalog),
+    [cart.lines, cart.deliveryDate, cart.pickupDate, catalog],
   );
+
+  useEffect(() => {
+    const customerId = account.customerId;
+    if (!account.ready || !account.signedIn || !customerId) return;
+    if (!cart.deliveryDate || !cart.pickupDate) return;
+    void writeCustomerCartConfig(customerId, {
+      deliveryDate: cart.deliveryDate,
+      pickupDate: cart.pickupDate,
+      days: cart.days,
+    });
+  }, [account.ready, account.signedIn, account.customerId, cart.deliveryDate, cart.pickupDate, cart.days]);
 
   return (
     <>

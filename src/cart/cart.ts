@@ -29,6 +29,9 @@ export function isComboAdd(draft: AddDraft): draft is AddComboDraft {
   return "comboId" in draft;
 }
 
+/** Reserved cart document for rental dates. Not a cart line. */
+export const CART_CONFIG_ID = "config";
+
 /** Decided cart path: customers/{customerId}/cart/{nanoId}. */
 export function cartCollectionPath(customerId: string): string {
   return `customers/${customerId}/cart`;
@@ -36,6 +39,48 @@ export function cartCollectionPath(customerId: string): string {
 
 export function cartLinePath(customerId: string, nanoId: string): string {
   return `${cartCollectionPath(customerId)}/${nanoId}`;
+}
+
+export function cartConfigPath(customerId: string): string {
+  return `${cartCollectionPath(customerId)}/${CART_CONFIG_ID}`;
+}
+
+export function isCartConfigId(id: string): boolean {
+  return id === CART_CONFIG_ID;
+}
+
+export type CartConfigWrite = {
+  customerId: string;
+  deliveryDate: string;
+  pickupDate: string;
+  updatedAt: string;
+  days?: number;
+};
+
+/** Cart page days are YYYY-MM-DD. Config stores the same ISO-8601 UTC form as booking dates. */
+export function cartDayTimestamp(day: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? `${day}T00:00:00.000Z` : "";
+}
+
+/** Config stores only customerId, the two dates, updatedAt, and days when the cart already has them. */
+export function cartConfigWrite(input: {
+  customerId: string;
+  deliveryDate: string;
+  pickupDate: string;
+  days: number | null;
+  updatedAt: string;
+}): CartConfigWrite | null {
+  const deliveryDate = cartDayTimestamp(input.deliveryDate);
+  const pickupDate = cartDayTimestamp(input.pickupDate);
+  if (!deliveryDate || !pickupDate) return null;
+  const payload: CartConfigWrite = {
+    customerId: input.customerId,
+    deliveryDate,
+    pickupDate,
+    updatedAt: input.updatedAt,
+  };
+  if (input.days != null) payload.days = input.days;
+  return payload;
 }
 
 const NANO_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -88,6 +133,7 @@ export function attributedCollectionId(collectionId: string | undefined): string
 }
 
 export function readCartLine(id: string, data: Record<string, unknown>): CartLine | null {
+  if (isCartConfigId(id)) return null;
   if (typeof data.id !== "string" || data.id !== id) return null;
   if (typeof data.customerId !== "string" || !data.customerId) return null;
   if (typeof data.quantity !== "number" || !quantityOk(data.quantity)) return null;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CartProvider } from "@/cart/CartProvider";
-import { RentalDatesProvider } from "@/cart/RentalDatesProvider";
+import { RentalDatesProvider, RENTAL_DATES_SCRIPT } from "@/cart/RentalDatesProvider";
 import { CatalogProvider } from "@/products/CatalogProvider";
 import { CatalogSearchProvider } from "@/search/CatalogSearchProvider";
 import { CustomerSession } from "@/components/CustomerSession";
@@ -54,6 +54,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   <MobileNavDates />
                   <main>{children}</main>
                   <Footer />
+                  <script dangerouslySetInnerHTML={{ __html: RENTAL_DATES_SCRIPT }} />
                 </CartProvider>
               </RentalDatesProvider>
             </CatalogProvider>

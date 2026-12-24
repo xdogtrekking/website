@@ -12,7 +12,9 @@ import {
 } from "firebase/firestore";
 import { getFirebaseFirestore } from "@/lib/firebase";
 import {
+  CART_CONFIG_ID,
   cartCollectionPath,
+  cartConfigWrite,
   cartLineWrite,
   cartUpdatedAt,
   mintNanoId,
@@ -29,6 +31,10 @@ function cartLines(customerId: string) {
 
 function lineRef(customerId: string, nanoId: string) {
   return doc(getFirebaseFirestore(), "customers", customerId, "cart", nanoId);
+}
+
+function configRef(customerId: string) {
+  return doc(getFirebaseFirestore(), "customers", customerId, "cart", CART_CONFIG_ID);
 }
 
 export function watchCustomerCart(
@@ -135,6 +141,22 @@ export async function setCustomerCartQuantity(customerId: string, lineId: string
 
 export async function removeCustomerCartLine(customerId: string, lineId: string): Promise<void> {
   await deleteDoc(lineRef(customerId, lineId));
+}
+
+/** Writes rental dates to customers/{customerId}/cart/config. Does not touch cart lines. */
+export async function writeCustomerCartConfig(
+  customerId: string,
+  dates: { deliveryDate: string; pickupDate: string; days: number | null },
+): Promise<void> {
+  const payload = cartConfigWrite({
+    customerId,
+    deliveryDate: dates.deliveryDate,
+    pickupDate: dates.pickupDate,
+    days: dates.days,
+    updatedAt: cartUpdatedAt(),
+  });
+  if (!payload) return;
+  await setDoc(configRef(customerId), payload);
 }
 
 export { cartCollectionPath };
