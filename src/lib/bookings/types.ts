@@ -10,6 +10,19 @@ export type BookingStatus =
   | "cancelled"
   | "refunded";
 
+export const BOOKING_TYPES: BookingType[] = ["online", "offline"];
+
+export const BOOKING_STATUSES: BookingStatus[] = [
+  "pending",
+  "ready",
+  "failed",
+  "confirmed",
+  "delivered",
+  "returned",
+  "cancelled",
+  "refunded",
+];
+
 /** Snapshot of that product or combo’s catalogue dayPrices at pending write. */
 export type BookingDayPrice = {
   days: number;

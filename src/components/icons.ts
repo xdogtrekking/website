@@ -37,7 +37,15 @@ export const glyphs = {
   "arrow-right": "<path d=\"M5.5 14h17M16.5 8l6 6-6 6\" />",
   "calendar": "<rect x=\"4.5\" y=\"6\" width=\"19\" height=\"17.5\" rx=\"2.5\" /><path d=\"M4.5 11.5h19M9.5 4v4M18.5 4v4\" />",
   /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
-  "edit": "<path d=\"M5 23h4.8L21.2 11.8 16.2 6.8 5 18V23Z\" /><path d=\"M14.4 8.6l5 5\" />"
+  "edit": "<path d=\"M5 23h4.8L21.2 11.8 16.2 6.8 5 18V23Z\" /><path d=\"M14.4 8.6l5 5\" />",
+  /* Docs pack glyphs used by the booking status trail. Same 28 grid as docsIconGlyphs. */
+  "clock": "<circle cx=\"14\" cy=\"14\" r=\"9.5\" /><path d=\"M14 8.5V14l3.8 2.2\" />",
+  "document": "<path d=\"M7.5 4.5h9l4.5 4.5v14.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 6 23.5V6a1.5 1.5 0 0 1 1.5-1.5Z\" /><path d=\"M16.5 4.5V9H21M10 14h8M10 18h6\" />",
+  "alert": "<path d=\"M14 4.5L3.8 22a1.5 1.5 0 0 0 1.3 2.2h17.8a1.5 1.5 0 0 0 1.3-2.2L14 4.5Z\" /><path d=\"M14 11v5.5\" /><circle cx=\"14\" cy=\"20\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\" />",
+  "check": "<path d=\"M6 14.5l5.5 5.5L22 8.5\" />",
+  "truck": "<path d=\"M3.5 8.5A1.5 1.5 0 0 1 5 7h11a1.5 1.5 0 0 1 1.5 1.5V19h-14V8.5Z\" /><path d=\"M17.5 11h4l3 3.5V19h-7v-8Z\" /><circle cx=\"8\" cy=\"20.5\" r=\"2.2\" /><circle cx=\"20.5\" cy=\"20.5\" r=\"2.2\" />",
+  "return": "<path d=\"M9.5 11L5 15.5l4.5 4.5\" /><path d=\"M5 15.5h12.5a5 5 0 0 0 0-10H11\" />",
+  "ban": "<circle cx=\"14\" cy=\"14\" r=\"9.5\" /><path d=\"M7.3 7.3l13.4 13.4\" />",
 } as const;
 
 export type IconName = keyof typeof glyphs;

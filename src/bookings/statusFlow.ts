@@ -1,127 +1,80 @@
 import type { IconName } from "@/components/icons";
-import type { BookingStatus } from "@/lib/bookings";
+import { BOOKING_STATUSES, BOOKING_TYPES, type BookingStatus, type BookingType } from "@/lib/bookings";
 
-export type StatusFlowKind = "online" | "offline";
-
-export type StatusDetail = {
-  id: BookingStatus;
-  label: string;
-  icon: IconName;
-  summary: string;
-  online: string;
-  offline: string;
-  transitions: { to: BookingStatus; when: string; kinds: StatusFlowKind[] }[];
+export type StatusGuide = {
+  meaning: string;
+  inbound: string[];
+  outbound: string[];
 };
 
-/** Display-only booking status reference. Does not change booking writes. */
-export const BOOKING_STATUS_DETAILS: StatusDetail[] = [
-  {
-    id: "pending",
-    label: "Pending",
-    icon: "calendar",
-    summary: "The booking exists and is waiting for the next step.",
-    online: "Send Inquiry creates the booking as pending. Inquiry photos come next. Pay stays closed.",
-    offline: "Staff create the booking as pending. There is no payment gateway on this path.",
-    transitions: [
-      { to: "ready", when: "Ops finish inquiry photos and set ready.", kinds: ["online"] },
-      { to: "confirmed", when: "A human confirms after the txn-photo audit.", kinds: ["offline"] },
-    ],
-  },
-  {
-    id: "ready",
-    label: "Ready",
-    icon: "show",
-    summary: "Online inquiry is complete. Checkout can start.",
-    online: "The customer can start pay. createCheckout runs only on a ready booking.",
-    offline: "Offline bookings skip ready.",
-    transitions: [
-      { to: "confirmed", when: "Payment succeeds.", kinds: ["online"] },
-      { to: "failed", when: "Payment fails. Failed is a dead-end.", kinds: ["online"] },
-    ],
-  },
-  {
-    id: "failed",
-    label: "Failed",
-    icon: "close",
-    summary: "Online payment failed. The booking stays failed.",
-    online: "Pay fail sets failed. A later payment retry does not change this status.",
-    offline: "Offline bookings skip failed.",
-    transitions: [],
-  },
-  {
-    id: "confirmed",
-    label: "Confirmed",
-    icon: "receipt",
-    summary: "Payment is verified and the rental dates are held.",
-    online: "The payment webhook sets confirmed after a successful payment.",
-    offline: "A human sets confirmed and records one offline payment.",
-    transitions: [
-      { to: "delivered", when: "The gear is handed over.", kinds: ["online", "offline"] },
-      { to: "cancelled", when: "The customer cancels before delivery.", kinds: ["online", "offline"] },
-      { to: "refunded", when: "Ops cannot fulfil the booking.", kinds: ["online", "offline"] },
-    ],
-  },
-  {
-    id: "delivered",
-    label: "Delivered",
-    icon: "map-pin",
-    summary: "The gear is with the customer.",
-    online: "Staff mark delivered when the balance is taken at handover.",
-    offline: "Staff mark delivered when the balance is taken at handover.",
-    transitions: [{ to: "returned", when: "The gear comes back on the pickup date.", kinds: ["online", "offline"] }],
-  },
-  {
-    id: "returned",
-    label: "Returned",
-    icon: "backpack",
-    summary: "The rental gear is back.",
-    online: "The reverse leg on the pickup date moves the booking to returned.",
-    offline: "The reverse leg on the pickup date moves the booking to returned.",
-    transitions: [],
-  },
-  {
-    id: "cancelled",
-    label: "Cancelled",
-    icon: "delete",
-    summary: "The booking was cancelled from confirmed, before delivery.",
-    online: "Cancel is allowed only while the booking is confirmed and not yet delivered.",
-    offline: "Cancel is allowed only while the booking is confirmed and not yet delivered.",
-    transitions: [],
-  },
-  {
-    id: "refunded",
-    label: "Refunded",
-    icon: "copy",
-    summary: "Ops could not fulfil the booking.",
-    online: "Refunded is used when the booking cannot be fulfilled.",
-    offline: "Refunded is used when the booking cannot be fulfilled.",
-    transitions: [],
-  },
-];
+/** Locked schema order. Display only. Same icons as the admin status trail. */
+export const STATUS_ICONS: Record<BookingStatus, IconName> = {
+  pending: "clock",
+  ready: "document",
+  failed: "alert",
+  confirmed: "check",
+  delivered: "truck",
+  returned: "return",
+  cancelled: "ban",
+  refunded: "receipt",
+};
 
-export const ONLINE_FLOW: BookingStatus[] = [
-  "pending",
-  "ready",
-  "confirmed",
-  "delivered",
-  "returned",
-];
+/** Display-only status map. Copied from the admin status reference page. */
+export const STATUS_GUIDE: Record<BookingStatus, StatusGuide> = {
+  pending: {
+    meaning:
+      "The booking exists and payment is not confirmed. Online bookings start here on Send Inquiry. Offline bookings start here when staff create them.",
+    inbound: ["Start of every booking"],
+    outbound: ["Online: ready, after inquiry photos", "Offline: confirmed, after the txn-photo and a human confirm"],
+  },
+  ready: {
+    meaning: "Online only. Inquiry photos are done and checkout is unlocked. Offline bookings skip ready.",
+    inbound: ["Online: pending"],
+    outbound: ["Online: confirmed on payment success", "Online: failed on payment failure"],
+  },
+  failed: {
+    meaning:
+      "Online only. Payment failed. This is a dead-end: a payment retry does not change the status. Offline bookings skip failed.",
+    inbound: ["Online: ready"],
+    outbound: ["None"],
+  },
+  confirmed: {
+    meaning:
+      "Payment is verified and the dates are held. Online: payment-gateway success. Offline: a human confirms after the txn-photo.",
+    inbound: ["Online: ready", "Offline: pending"],
+    outbound: ["delivered", "cancelled, from confirmed before delivery", "refunded, when ops cannot fulfil"],
+  },
+  delivered: {
+    meaning: "The gear has been handed over.",
+    inbound: ["confirmed", "Admin override from returned"],
+    outbound: ["returned"],
+  },
+  returned: {
+    meaning: "The gear is back after pickup.",
+    inbound: ["delivered"],
+    outbound: ["Admin override to delivered"],
+  },
+  cancelled: {
+    meaning: "Cancelled from confirmed, before delivery. A delivered booking is not cancelled; it comes back through return.",
+    inbound: ["confirmed"],
+    outbound: ["None"],
+  },
+  refunded: {
+    meaning: "Ops cannot fulfil the booking.",
+    inbound: ["confirmed"],
+    outbound: ["None"],
+  },
+};
 
-export const ONLINE_BRANCHES: { from: BookingStatus; to: BookingStatus }[] = [
-  { from: "ready", to: "failed" },
-  { from: "confirmed", to: "cancelled" },
-  { from: "confirmed", to: "refunded" },
-];
+export const ONLINE_TRAIL: BookingStatus[] = ["pending", "ready", "confirmed", "delivered", "returned"];
+export const ONLINE_FAIL_TRAIL: BookingStatus[] = ["ready", "failed"];
+export const CANCEL_REFUND_TRAIL: BookingStatus[] = ["confirmed", "cancelled", "refunded"];
+export const OFFLINE_TRAIL: BookingStatus[] = ["pending", "confirmed", "delivered", "returned"];
 
-export const OFFLINE_FLOW: BookingStatus[] = ["pending", "confirmed", "delivered", "returned"];
+export function asBookingStatus(value: string | null): BookingStatus | "" {
+  return BOOKING_STATUSES.includes(value as BookingStatus) ? (value as BookingStatus) : "";
+}
 
-export const OFFLINE_BRANCHES: { from: BookingStatus; to: BookingStatus }[] = [
-  { from: "confirmed", to: "cancelled" },
-  { from: "confirmed", to: "refunded" },
-];
-
-export function statusDetail(id: BookingStatus): StatusDetail {
-  const detail = BOOKING_STATUS_DETAILS.find((row) => row.id === id);
-  if (!detail) throw new Error("Unknown booking status");
-  return detail;
+export function asBookingType(value: string | null): BookingType | "" {
+  return BOOKING_TYPES.includes(value as BookingType) ? (value as BookingType) : "";
 }

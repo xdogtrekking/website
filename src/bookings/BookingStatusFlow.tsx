@@ -1,136 +1,149 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { BOOKING_STATUSES, type BookingStatus, type BookingType } from "@/lib/bookings";
 import { Icon } from "@/components/Icon";
-import type { BookingStatus } from "@/lib/bookings";
 import {
-  OFFLINE_BRANCHES,
-  OFFLINE_FLOW,
-  ONLINE_BRANCHES,
-  ONLINE_FLOW,
-  statusDetail,
-  type StatusFlowKind,
+  CANCEL_REFUND_TRAIL,
+  OFFLINE_TRAIL,
+  ONLINE_FAIL_TRAIL,
+  ONLINE_TRAIL,
+  STATUS_GUIDE,
+  STATUS_ICONS,
+  asBookingStatus,
+  asBookingType,
 } from "./statusFlow";
 import styles from "./BookingStatusFlow.module.css";
 
-function StatusNode({
-  id,
-  selected,
-  onSelect,
-}: {
-  id: BookingStatus;
-  selected: boolean;
-  onSelect: (id: BookingStatus) => void;
-}) {
-  const detail = statusDetail(id);
+function BookingStatusIcon({ status, size = 16 }: { status: BookingStatus; size?: number }) {
+  return <Icon name={STATUS_ICONS[status]} size={size} />;
+}
+
+function CrumbSep() {
   return (
-    <button
-      type="button"
-      className={styles.node}
-      aria-pressed={selected}
-      onClick={() => onSelect(id)}
-    >
-      <span className={styles.iconWrap}>
-        <Icon name={detail.icon} size={18} />
-      </span>
-      <span className={styles.nodeLabel}>{detail.label}</span>
-    </button>
+    <span className={styles.crumbSep} aria-hidden="true">
+      <Icon name="chevron-right" size={14} />
+    </span>
   );
 }
 
-function FlowLane({
-  kind,
-  title,
-  note,
-  main,
-  branches,
+function TrailCrumb({
+  status,
   selected,
   onSelect,
+  separated,
 }: {
-  kind: StatusFlowKind;
-  title: string;
-  note: string;
-  main: BookingStatus[];
-  branches: { from: BookingStatus; to: BookingStatus }[];
+  status: BookingStatus;
   selected: BookingStatus;
-  onSelect: (id: BookingStatus) => void;
+  onSelect: (status: BookingStatus) => void;
+  separated: boolean;
 }) {
   return (
-    <section className={styles.lane} aria-labelledby={`${kind}-flow`}>
-      <h2 id={`${kind}-flow`} className={styles.laneTitle}>
-        {title}
-      </h2>
-      <p className={styles.laneNote}>{note}</p>
-      <ol className={styles.track}>
-        {main.map((id, index) => (
-          <li key={id} className={styles.step}>
-            {index > 0 ? <span className={styles.line} aria-hidden /> : null}
-            <StatusNode id={id} selected={selected === id} onSelect={onSelect} />
-            {branches
-              .filter((branch) => branch.from === id)
-              .map((branch) => (
-                <div key={branch.to} className={styles.branch}>
-                  <span className={styles.branchLine} aria-hidden />
-                  <StatusNode id={branch.to} selected={selected === branch.to} onSelect={onSelect} />
-                </div>
-              ))}
-          </li>
-        ))}
-      </ol>
-    </section>
+    <li className={styles.crumb} data-current={status === selected ? "true" : "false"}>
+      {separated ? <CrumbSep /> : null}
+      <button
+        type="button"
+        className={`${styles.crumbLabel} ${styles.crumbButton}`}
+        aria-pressed={status === selected}
+        onClick={() => onSelect(status)}
+      >
+        <BookingStatusIcon status={status} />
+        <span>{status}</span>
+      </button>
+    </li>
   );
 }
 
-export function BookingStatusFlow() {
-  const [selected, setSelected] = useState<BookingStatus>("pending");
-  const detail = statusDetail(selected);
+function StatusTrail({
+  label,
+  steps,
+  selected,
+  onSelect,
+}: {
+  label: string;
+  steps: BookingStatus[];
+  selected: BookingStatus;
+  onSelect: (status: BookingStatus) => void;
+}) {
+  return (
+    <ol className={styles.breadcrumb} aria-label={label}>
+      {steps.map((status, index) => (
+        <TrailCrumb key={status} status={status} selected={selected} onSelect={onSelect} separated={index > 0} />
+      ))}
+    </ol>
+  );
+}
+
+/** Display-only status map. Does not change booking transitions. */
+export function BookingStatusFlow({ status, type }: { status: BookingStatus | ""; type: BookingType | "" }) {
+  const [selected, setSelected] = useState<BookingStatus>(status || "pending");
+  const detail = STATUS_GUIDE[selected];
+  const showOnline = type !== "offline";
+  const showOffline = type !== "online";
 
   return (
     <div className={styles.wrap}>
-      <FlowLane
-        kind="online"
-        title="Online"
-        note="Send Inquiry, then photos, then pay."
-        main={ONLINE_FLOW}
-        branches={ONLINE_BRANCHES}
-        selected={selected}
-        onSelect={setSelected}
-      />
-      <FlowLane
-        kind="offline"
-        title="In-store"
-        note="Offline bookings skip ready and failed."
-        main={OFFLINE_FLOW}
-        branches={OFFLINE_BRANCHES}
-        selected={selected}
-        onSelect={setSelected}
-      />
-      <section className={styles.detail} aria-live="polite">
-        <h2 className={styles.detailTitle}>
-          <Icon name={detail.icon} size={18} />
-          {detail.label}
+      <p className={styles.intro}>Statuses in locked order. Offline bookings skip ready and failed.</p>
+
+      {showOnline ? (
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Online</h2>
+          <StatusTrail
+            label="Online booking status trail"
+            steps={ONLINE_TRAIL}
+            selected={selected}
+            onSelect={setSelected}
+          />
+          <StatusTrail label="Online payment failure" steps={ONLINE_FAIL_TRAIL} selected={selected} onSelect={setSelected} />
+          <StatusTrail
+            label="Online cancel and refund"
+            steps={CANCEL_REFUND_TRAIL}
+            selected={selected}
+            onSelect={setSelected}
+          />
+        </section>
+      ) : null}
+
+      {showOffline ? (
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Offline</h2>
+          <p className={styles.note}>Offline bookings skip ready and failed. pending goes to confirmed.</p>
+          <StatusTrail
+            label="Offline booking status trail"
+            steps={OFFLINE_TRAIL}
+            selected={selected}
+            onSelect={setSelected}
+          />
+          <StatusTrail
+            label="Offline cancel and refund"
+            steps={CANCEL_REFUND_TRAIL}
+            selected={selected}
+            onSelect={setSelected}
+          />
+        </section>
+      ) : null}
+
+      <section className={styles.section} aria-live="polite">
+        <h2 className={styles.sectionTitle}>
+          <span className={styles.statusMark}>
+            <BookingStatusIcon status={selected} size={18} />
+            {selected}
+          </span>
         </h2>
-        <p className={styles.detailText}>{detail.summary}</p>
-        <p className={styles.detailText}>
-          <strong>Online. </strong>
-          {detail.online}
-        </p>
-        <p className={styles.detailText}>
-          <strong>In-store. </strong>
-          {detail.offline}
-        </p>
-        {detail.transitions.length > 0 ? (
-          <ul className={styles.transitions}>
-            {detail.transitions.map((row) => (
-              <li key={`${row.to}-${row.when}`}>
-                {statusDetail(row.to).label}: {row.when}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className={styles.detailText}>This status has no further transition.</p>
-        )}
+        <p className={styles.note}>{detail.meaning}</p>
+        <p className={styles.note}>In: {detail.inbound.join("; ")}</p>
+        <p className={styles.note}>Out: {detail.outbound.join("; ")}</p>
+        <p className={styles.sr}>{BOOKING_STATUSES.join(", ")}</p>
       </section>
     </div>
   );
+}
+
+/** Reads status and type from the query string. Invalid values are ignored. */
+export function BookingStatusFlowFromQuery() {
+  const params = useSearchParams();
+  const status = asBookingStatus(params.get("status"));
+  const type = asBookingType(params.get("type"));
+  return <BookingStatusFlow key={`${status}:${type}`} status={status} type={type} />;
 }

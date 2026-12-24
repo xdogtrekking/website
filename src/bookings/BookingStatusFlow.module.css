@@ -1,165 +1,112 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
+  gap: var(--space-12);
   width: 100%;
 }
 
-.lane {
+.intro,
+.note {
+  margin: 0;
+  color: var(--text-gray);
+  font-size: var(--font-size-14);
+}
+
+.section {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
 }
 
-.laneTitle {
+.section + .section {
+  margin-top: var(--space-12);
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--border-color);
+}
+
+.sectionTitle {
   margin: 0;
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   color: var(--text-dark);
 }
 
-.laneNote {
-  margin: 0;
-  color: var(--text-gray);
-  font-size: var(--font-size-14);
-}
-
-.track {
-  list-style: none;
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
+  list-style: none;
 }
 
-.step {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-8);
-}
-
-.line,
-.branchLine {
-  display: block;
-  width: 1px;
-  height: var(--space-16);
-  margin-left: var(--space-24);
-  background: var(--border-color);
-}
-
-.node {
+.crumb {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-4);
+  color: var(--text-gray);
+  font-size: var(--font-size-12);
+}
+
+.crumbSep {
+  display: inline-flex;
+  color: var(--text-gray);
+}
+
+.crumbLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
   min-height: var(--space-48);
-  padding: 0 var(--space-12);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-pill);
-  background: var(--bg-card);
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-md);
+}
+
+.crumb[data-current="true"] {
   color: var(--text-dark);
-  font: inherit;
-  font-size: var(--font-size-14);
+}
+
+.crumb[data-current="true"] .crumbLabel {
+  background: var(--color-brand-soft);
   font-weight: var(--font-weight-semibold);
+}
+
+.crumbButton {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
 }
 
-.node[aria-pressed="true"] {
-  border-color: var(--color-brand-primary);
+.crumbButton:hover {
+  background: var(--bg-main);
+}
+
+.crumb[data-current="true"] .crumbButton:hover {
   background: var(--color-brand-soft);
 }
 
-.node:focus-visible {
+.crumbButton:focus-visible {
   outline: none;
   box-shadow: var(--shadow-focus);
 }
 
-.iconWrap {
-  display: inline-grid;
-  place-items: center;
-  width: var(--space-32);
-  height: var(--space-32);
-  border-radius: var(--radius-circle);
-  background: var(--bg-main);
-  color: var(--text-gray);
-}
-
-.node[aria-pressed="true"] .iconWrap {
-  color: var(--color-brand-primary);
-}
-
-.nodeLabel {
-  white-space: nowrap;
-}
-
-.branch {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding-left: var(--space-24);
-}
-
-.detail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  padding: var(--space-12);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-}
-
-.detailTitle {
-  display: flex;
+.statusMark {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-8);
-  margin: 0;
-  font-size: var(--font-size-16);
-  font-weight: var(--font-weight-semibold);
+  gap: var(--space-4);
 }
 
-.detailText {
-  margin: 0;
-  color: var(--text-dark);
-  font-size: var(--font-size-14);
-}
-
-.transitions {
-  margin: 0;
-  padding-left: var(--space-16);
-  color: var(--text-gray);
-  font-size: var(--font-size-14);
-}
-
-@media (min-width: 744px) {
-  .track {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--space-12);
-  }
-
-  .step {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .line {
-    width: var(--space-16);
-    height: 1px;
-    margin-left: 0;
-  }
-
-  .branch {
-    flex-direction: row;
-    align-items: center;
-    padding-left: 0;
-  }
-
-  .branchLine {
-    width: var(--space-16);
-    height: 1px;
-    margin-left: 0;
-  }
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
