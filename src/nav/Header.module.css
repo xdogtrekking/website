@@ -78,13 +78,28 @@
   gap: 8px;
 }
 
+.cartSlot {
+  width: 0;
+  margin-right: calc(var(--space-8) * -1);
+  overflow: hidden;
+  flex: none;
+  transition:
+    width var(--duration-slow) var(--ease-standard),
+    margin-right var(--duration-slow) var(--ease-standard);
+}
+
+.cartSlot[data-show="true"] {
+  width: var(--space-48);
+  margin-right: 0;
+}
+
 .cart {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: var(--space-48);
+  height: var(--space-48);
   padding: 0;
   border-radius: var(--radius-circle);
   border: 1px solid var(--text-dark);

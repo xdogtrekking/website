@@ -18,7 +18,8 @@ export function Header() {
   const { ready, signedIn, completion } = useAccountStatus();
   const cart = useCart();
   const unfinished = Boolean(ready && signedIn && completion && !completion.complete);
-  const showCart = Boolean(ready && signedIn && cart.ready && cart.count > 0);
+  const cartKnown = Boolean(ready && (!signedIn || cart.ready));
+  const showCart = Boolean(cartKnown && signedIn && cart.count > 0);
   const drawerId = useId();
 
   useEffect(() => {
@@ -55,13 +56,15 @@ export function Header() {
           ))}
         </nav>
         <div className={styles.actions}>
-          {showCart ? (
-            <Link href="/cart/" className={styles.cart} aria-label="Cart">
-              <Icon name="cart" size={18} />
-              <span className={styles.dot} aria-hidden />
-              <span className={styles.sr}>Items in cart</span>
-            </Link>
-          ) : null}
+          <div className={styles.cartSlot} data-show={showCart ? "true" : "false"}>
+            {showCart ? (
+              <Link href="/cart/" className={styles.cart} aria-label="Cart">
+                <Icon name="cart" size={18} />
+                <span className={styles.dot} aria-hidden />
+                <span className={styles.sr}>Items in cart</span>
+              </Link>
+            ) : null}
+          </div>
           <div className={styles.loginSlot}>
             <Link href="/login/" className={`${styles.login} ${styles.faceOut}`}>
               <span className={styles.iconWrap}>
