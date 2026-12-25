@@ -19,6 +19,199 @@
   width: 100%;
 }
 
+.statusTrack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.crumbFlow {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+}
+
+.statusTrack nav {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  padding: var(--space-8);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusTrack nav {
+    scroll-behavior: auto;
+  }
+}
+
+.statusDetails {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-dark);
+  font: inherit;
+  font-size: var(--font-size-14);
+}
+
+.statusDetails:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-8);
+  list-style: none;
+}
+
+.crumb {
+  display: flex;
+  flex: 0 0 auto;
+  position: relative;
+  color: var(--text-gray);
+  font-size: var(--font-size-12);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.crumbOutline {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: currentColor;
+  pointer-events: none;
+}
+
+.crumb[data-current="true"][data-status="requested"],
+.crumb[data-current="true"][data-status="pending"] {
+  color: var(--color-warning-text);
+}
+
+.crumb[data-current="true"][data-status="confirmed"],
+.crumb[data-current="true"][data-status="completed"] {
+  color: var(--color-success-text);
+}
+
+.crumb[data-current="true"][data-status="delivered"],
+.crumb[data-current="true"][data-status="returned"] {
+  color: var(--color-info-text);
+}
+
+.crumb[data-current="true"][data-status="cancelled"] {
+  color: var(--color-danger-text);
+}
+
+.crumbShape {
+  display: flex;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--space-12)) 0,
+    100% 50%,
+    calc(100% - var(--space-12)) 100%,
+    0 100%,
+    var(--space-12) 50%
+  );
+}
+
+.crumb[data-place="start"] .crumbShape,
+.crumb[data-place="start"] .crumbLabel {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+
+.crumb[data-place="end"] .crumbShape,
+.crumb[data-place="end"] .crumbLabel,
+.crumb[data-status="completed"] .crumbShape,
+.crumb[data-status="completed"] .crumbLabel {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 50%);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+}
+
+.crumb[data-place="only"] .crumbShape,
+.crumb[data-place="only"] .crumbLabel {
+  clip-path: none;
+  border-radius: var(--radius-lg);
+}
+
+.crumbLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--space-48);
+  padding: 0 calc(var(--space-16) + var(--space-12)) 0 calc(var(--space-16) + var(--space-12));
+  border: 0;
+  background: var(--bg-card);
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--space-12)) 0,
+    100% 50%,
+    calc(100% - var(--space-12)) 100%,
+    0 100%,
+    var(--space-12) 50%
+  );
+}
+
+.crumb[data-place="start"] .crumbLabel,
+.crumb[data-place="only"] .crumbLabel {
+  padding-left: var(--space-16);
+}
+
+.crumb[data-place="end"] .crumbLabel,
+.crumb[data-place="only"] .crumbLabel {
+  padding-right: var(--space-16);
+}
+
+.crumb[data-current="true"] .crumbLabel {
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (max-width: 743px) {
+  .breadcrumb {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+  }
+}
+
+@media (max-width: 743px) and (prefers-reduced-motion: reduce) {
+  .breadcrumb {
+    scroll-behavior: auto;
+  }
+}
+
+.holdCrumb {
+  width: 4.5rem;
+  height: var(--font-size-12);
+}
+
+.holdPill {
+  width: 5.5rem;
+  height: var(--space-24);
+  border-radius: var(--radius-pill);
+}
+
+.holdDate {
+  width: 7rem;
+  height: calc(var(--font-size-20) * var(--line-height-tight));
+}
+
+.holdPhoto {
+  width: var(--space-48);
+  height: var(--space-48);
+  border-radius: var(--radius-card);
+}
+
 .identityStrip {
   display: flex;
   flex-wrap: wrap;
@@ -110,6 +303,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+}
+
+.section + .section {
+  margin-top: var(--space-12);
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--border-color);
+}
+
+.deskFacts .section + .section,
+.deskMoney .section + .section {
+  padding-top: var(--space-12);
 }
 
 .sectionTitle {

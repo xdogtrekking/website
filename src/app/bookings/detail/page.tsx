@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { AccountTabs } from "@/components/account/AccountTabs";
 import { CustomerBookingDetail } from "@/bookings/CustomerBookingDetail";
-import { Shimmer } from "@/components/Shimmer";
+import { CustomerBookingHold } from "@/bookings/CustomerBookingHold";
 import frame from "@/components/account/AccountTabs.module.css";
 import desk from "@/bookings/CustomerBooking.module.css";
 import styles from "../../listing.module.css";
@@ -16,13 +16,7 @@ export default function BookingDetailPage() {
         <AccountTabs current="bookings" />
         <div className={`${frame.body} ${desk.deskBody}`}>
           <h1 className={styles.title}>Booking</h1>
-          <Suspense
-            fallback={
-              <div aria-busy="true">
-                <Shimmer width="40%" />
-              </div>
-            }
-          >
+          <Suspense fallback={<CustomerBookingHold id="" />}>
             <CustomerBookingDetail />
           </Suspense>
         </div>

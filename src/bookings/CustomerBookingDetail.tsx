@@ -18,8 +18,9 @@ import { getFirebaseFirestore, getFirebaseStorage } from "@/lib/firebase";
 import { gstOnAmount, rentalAmountForDays, rupees } from "@/cart/rentalPrice";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
-import { Shimmer } from "@/components/Shimmer";
 import { useCatalog } from "@/products/CatalogProvider";
+import { CustomerBookingHold } from "./CustomerBookingHold";
+import { CustomerBookingStatus } from "./CustomerBookingStatus";
 import styles from "./CustomerBooking.module.css";
 
 type ChosenCustomer = {
@@ -159,7 +160,7 @@ export function CustomerBookingDetail() {
     }
     let alive = true;
     async function load() {
-      setStatus("loading");
+      setStatus((current) => (current === "ready" ? "ready" : "loading"));
       try {
         const snap = await getDoc(doc(getFirebaseFirestore(), "bookings", id));
         if (!alive) return;
@@ -223,13 +224,7 @@ export function CustomerBookingDetail() {
   }, [account.ready, account.signedIn, account.customerId, catalog.combos, catalog.products, id, router]);
 
   if (!account.ready || status === "loading") {
-    return (
-      <div className={styles.desk} aria-busy="true">
-        <Shimmer width="40%" />
-        <Shimmer width="68%" />
-        <Shimmer width="54%" />
-      </div>
-    );
+    return <CustomerBookingHold id={id} />;
   }
 
   if (status !== "ready" || !booking) {
@@ -244,6 +239,7 @@ export function CustomerBookingDetail() {
 
   return (
     <div className={styles.desk}>
+      <CustomerBookingStatus type={booking.type} status={booking.status} paid={Boolean(booking.payment)} />
       <div className={styles.identityStrip}>
         <span className={styles.hitName}>{booking.id}</span>
         <span className={styles.hitMeta}>{booking.type}</span>
