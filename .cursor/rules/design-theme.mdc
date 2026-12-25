@@ -1,31 +1,6 @@
 ---
-description: Design-theme pointer (no local overrides). Load last in the design stack; defers entirely to xdogtrekking/docs → design/.
-alwaysApply: true
+description: Design lives in xdogtrekking/docs → design/. Use only for UI or styling changes.
+alwaysApply: false
 ---
 
-# Design theme — reference only (no overrides)
-
-This file is **reference-only**. It does **not** override tokens, colours, typography, spacing, radius, shadows, motion, breakpoints, responsiveness rules, or component styling conventions.
-
-## Canonical source
-
-**xdogtrekking/docs → [`design/`](https://github.com/xdogtrekking/docs/tree/e73f6842ddbabbcb489a9e2ae4ec466830de1840/design)** is the single source of truth — especially [`design/DESIGN.md`](https://github.com/xdogtrekking/docs/blob/e73f6842ddbabbcb489a9e2ae4ec466830de1840/design/DESIGN.md) and its **[## Responsiveness](https://github.com/xdogtrekking/docs/blob/e73f6842ddbabbcb489a9e2ae4ec466830de1840/design/DESIGN.md#responsiveness)** section.
-
-Pinned docs commit: `e73f6842ddbabbcb489a9e2ae4ec466830de1840`.
-
-## Extraction-first — ABSOLUTE / ZERO TOLERANCE (from docs)
-
-Every design value must be backed by docs `design/dembrandt/` (`airbnb.raw.json` / `airbnb.tokens.json`) with a citation, or marked `UNVERIFIED, proposed, pending Avinash's confirmation`. UNVERIFIED values are working placeholders only — never treat them as decided. Do not invent or override extracted values. Interpret verbal instructions literally (“square” = 1:1 aspect, **not** 0 radius). Product cards and PDP media use `--radius-card: 20px`. Phone floor is **375px**. Gaps → propose docs additions, never local decisions.
-
-## Load order (unchanged)
-
-1. Anthropic `frontend-design` skill (`.cursor/skills/frontend-design/`)
-2. Vercel `web-design-guidelines` and `react-best-practices` skills
-3. **DESIGN** = docs `design/DESIGN.md` (not a local design document)
-4. This file — last in the stack, **pointer only**; no local overrides
-
-## Hard rule
-
-This repo makes NO local design decisions. Every design decision (colours, tokens, typography, spacing, radius, shadows, motion, breakpoints, responsiveness rules and component styling conventions) lives only in xdogtrekking/docs → design/. This repo may only reference and consume those decisions; it never authors or overrides them. If you hit a design gap or ambiguity, flag it and propose an addition to the docs canonical files instead of deciding locally.
-
-Any token or responsiveness change is made in docs first, then applied here. Stay in sync with docs on every commit. Do not recreate Dembrandt drafts here; re-run Dembrandt from the docs repo. Do not paste raw Dembrandt output into app guidance.
+Design is defined in xdogtrekking/docs → `design/` (tokens via `design/common.css`). Make no local design decisions; for gaps, propose a docs change. Open only the specific docs section a task needs.
