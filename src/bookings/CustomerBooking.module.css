@@ -382,7 +382,7 @@
 
 .identity {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-8);
   min-width: 0;
   flex: 1 1 auto;
