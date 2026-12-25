@@ -434,19 +434,6 @@ button.docHead {
   background: var(--bg-card);
 }
 
-.docFile {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-  pointer-events: none;
-}
-
 .docBody {
   display: flex;
   flex-direction: column;
@@ -455,7 +442,8 @@ button.docHead {
   padding: 0 4px 4px;
 }
 
-.docBody .docAction {
+.docBody .docAction,
+.docChoose {
   width: 100%;
 }
 

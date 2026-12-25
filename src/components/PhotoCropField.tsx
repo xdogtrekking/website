@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { ChooseFile } from "@/components/ChooseFile";
 import { Icon } from "@/components/Icon";
 import { cropSquareToProfilePhoto, loadImageFile } from "@/lib/profilePhoto";
 import styles from "./PhotoCropField.module.css";
@@ -31,7 +32,6 @@ export function PhotoCropField({
   /** Called with the 400×400 JPEG after crop, or null never — replace only. */
   onCropped: (file: File) => void;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState<CropSession | null>(null);
   const [cropError, setCropError] = useState("");
@@ -159,29 +159,19 @@ export function PhotoCropField({
           {preview ? <img src={preview} alt="" /> : <Icon name="user" size={28} />}
         </div>
         <div className={styles.photoActions}>
-          <input
-            ref={inputRef}
+          <ChooseFile
             id="photo"
-            className={styles.file}
             name="photo"
-            type="file"
             accept="image/*"
-            aria-invalid={error || cropError ? true : undefined}
-            aria-describedby={hintId}
-            aria-required={required || undefined}
-            onChange={(event) => {
-              void onPick(event.target.files?.[0] ?? null);
-              event.currentTarget.value = "";
+            label={preview ? "Replace photo" : "Add photo"}
+            disabled={pending || busy}
+            required={required}
+            invalid={Boolean(error || cropError)}
+            describedBy={hintId}
+            onFile={(file) => {
+              void onPick(file);
             }}
           />
-          <button
-            type="button"
-            className={styles.quiet}
-            disabled={pending || busy}
-            onClick={() => inputRef.current?.click()}
-          >
-            {preview ? "Replace photo" : "Add photo"}
-          </button>
           <p id="photo-hint" className={styles.hint}>
             Required. A photo of you.
           </p>

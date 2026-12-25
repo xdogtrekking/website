@@ -39,6 +39,7 @@ import {
   type OwnCustomer,
 } from "@/lib/walkInCustomer";
 import { LocationField } from "./LocationField";
+import { ChooseFile } from "@/components/ChooseFile";
 import { PhotoCropField } from "@/components/PhotoCropField";
 import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
@@ -894,7 +895,6 @@ export function DocumentChoice({
   onToggle: () => void;
   onFile: (file: File | null) => void;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
   const request = useRef(0);
   const previewUrl = useObjectUrl(file);
   const [large, setLarge] = useState(false);
@@ -948,23 +948,6 @@ export function DocumentChoice({
           {heading}
         </button>
       )}
-      <input
-        ref={inputRef}
-        key={file ? `${type}-set` : `${type}-empty`}
-        id={`id-${type}`}
-        className={styles.docFile}
-        name={`id-${type}`}
-        type="file"
-        tabIndex={-1}
-        accept="image/*,.pdf"
-        aria-invalid={shownError ? true : undefined}
-        aria-describedby={shownError ? `id-${type}-error` : undefined}
-        disabled={preparing}
-        onChange={(event) => {
-          void pick(event.target.files?.[0] ?? null);
-          event.currentTarget.value = "";
-        }}
-      />
       {preparing ? (
         <div className={styles.docBody}>
           <div className={styles.previewWrap}>
@@ -986,9 +969,19 @@ export function DocumentChoice({
           </div>
           <p className={styles.docName}>{file.name}</p>
           <div className={styles.docActions}>
-            <button type="button" className={styles.replace} onClick={() => inputRef.current?.click()}>
-              Replace
-            </button>
+            <ChooseFile
+              id={`id-${type}`}
+              name={`id-${type}`}
+              accept="image/*,.pdf"
+              label="Replace"
+              disabled={preparing}
+              invalid={Boolean(shownError)}
+              describedBy={shownError ? `id-${type}-error` : undefined}
+              className={styles.docChoose}
+              onFile={(next) => {
+                void pick(next);
+              }}
+            />
             <button type="button" className={styles.quiet} onClick={() => void pick(null)}>
               Remove
             </button>
@@ -999,10 +992,19 @@ export function DocumentChoice({
         </div>
       ) : expanded ? (
         <div className={styles.docBody}>
-          <button type="button" className={styles.docAction} onClick={() => inputRef.current?.click()}>
-            <Icon name="upload" size={18} />
-            Upload
-          </button>
+          <ChooseFile
+            id={`id-${type}`}
+            name={`id-${type}`}
+            accept="image/*,.pdf"
+            label="Choose file"
+            disabled={preparing}
+            invalid={Boolean(shownError)}
+            describedBy={shownError ? `id-${type}-error` : undefined}
+            className={styles.docChoose}
+            onFile={(next) => {
+              void pick(next);
+            }}
+          />
         </div>
       ) : null}
       {shownError ? (
