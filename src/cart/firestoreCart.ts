@@ -143,6 +143,16 @@ export async function removeCustomerCartLine(customerId: string, lineId: string)
   await deleteDoc(lineRef(customerId, lineId));
 }
 
+/** Deletes cart lines after a successful Request Booking. Leaves cart/config dates in place. */
+export async function clearCustomerCartLines(customerId: string): Promise<void> {
+  const snap = await getDocs(cartLines(customerId));
+  await Promise.all(
+    snap.docs
+      .filter((row) => row.id !== CART_CONFIG_ID)
+      .map((row) => deleteDoc(lineRef(customerId, row.id))),
+  );
+}
+
 /** Writes rental dates to customers/{customerId}/cart/config. Does not touch cart lines. */
 export async function writeCustomerCartConfig(
   customerId: string,

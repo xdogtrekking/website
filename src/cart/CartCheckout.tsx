@@ -8,6 +8,7 @@ import { Shimmer } from "@/components/Shimmer";
 import { useCatalog } from "@/products/CatalogProvider";
 import frame from "@/components/account/AccountTabs.module.css";
 import { useCart } from "./CartProvider";
+import { clearCustomerCartLines } from "./firestoreCart";
 import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import styles from "./CartLines.module.css";
 
@@ -19,8 +20,8 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const cart = useCart();
   const catalog = useCatalog();
   const [error, setError] = useState("");
-  const [sentId, setSentId] = useState("");
   const [sending, setSending] = useState(false);
+  const [requested, setRequested] = useState(false);
 
   const blocked = Boolean(account.ready && account.signedIn && (!account.completion || !account.completion.complete));
   const datesReady = Boolean(cart.deliveryDate && cart.pickupDate);
@@ -36,7 +37,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   if (!account.signedIn || cart.lines.length === 0) return null;
 
   async function onCheckout() {
-    if (!datesReady || sending) return;
+    if (!datesReady || sending || requested) return;
     if (!account.completion?.complete) {
       setError(PROFILE_CHECKOUT_ERROR);
       router.replace("/profile/");
@@ -48,6 +49,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
     }
     setSending(true);
     setError("");
+    let saved = false;
     try {
       const result = await createRequestedInquiry({
         customerId: account.customerId,
@@ -61,9 +63,12 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
         setError(result.error);
         return;
       }
-      setSentId(result.bookingId);
+      saved = true;
+      setRequested(true);
+      await clearCustomerCartLines(account.customerId);
+      router.replace("/bookings/");
     } catch {
-      setError("Request Booking could not save this booking.");
+      setError(saved ? "The booking was saved, but the cart could not be cleared." : "Request Booking could not save this booking.");
     } finally {
       setSending(false);
     }
@@ -122,20 +127,15 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
           <p className={styles.error} role="alert">
             {PROFILE_CHECKOUT_ERROR}
           </p>
-          <button type="button" className={styles.primary} disabled={!datesReady || sending} onClick={() => void onCheckout()}>
+          <button type="button" className={styles.primary} disabled={!datesReady || sending || requested} onClick={() => void onCheckout()}>
             Request Booking
           </button>
         </>
       ) : (
-        <button type="button" className={styles.primary} disabled={!datesReady || sending} onClick={() => void onCheckout()}>
+        <button type="button" className={styles.primary} disabled={!datesReady || sending || requested} onClick={() => void onCheckout()}>
           Request Booking
         </button>
       )}
-      {sentId ? (
-        <p className={styles.meta} role="status">
-          Inquiry {sentId} is requested. The cart is not cleared.
-        </p>
-      ) : null}
       {error && account.completion?.complete ? (
         <p className={styles.error} role="alert">
           {error}
