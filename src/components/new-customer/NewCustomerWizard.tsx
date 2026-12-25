@@ -21,6 +21,7 @@ import {
   sessionNationalPhone,
   validateDetails,
   validateDocuments,
+  type EnquiryHandover,
   walkInWhatsAppText,
   walkInWhatsAppUrl,
   type DetailErrors,
@@ -79,6 +80,7 @@ type OrderMessageBase = {
 
 type EnquiryFields = {
   orderDetails: string;
+  handover: EnquiryHandover | "";
   totalDays: string;
   startDateTime: string;
   endDateTime: string;
@@ -96,6 +98,7 @@ function orderMessageUrl(fields: OrderMessageBase & EnquiryFields): string {
       address: fields.address,
       location: fields.location,
       orderDetails: fields.orderDetails,
+      handover: fields.handover as EnquiryHandover,
       totalDays: fields.totalDays,
       startDateTime: fields.startDateTime,
       endDateTime: fields.endDateTime,
@@ -116,6 +119,7 @@ function messageBaseFromSaved(national: string, saved: OwnCustomer): OrderMessag
 
 const emptyEnquiry: EnquiryFields = {
   orderDetails: "",
+  handover: "",
   totalDays: "",
   startDateTime: "",
   endDateTime: "",
@@ -155,6 +159,7 @@ export function NewCustomerWizard() {
   const [photoError, setPhotoError] = useState("");
   const [messageBase, setMessageBase] = useState<OrderMessageBase | null>(null);
   const [orderDetails, setOrderDetails] = useState("");
+  const [handover, setHandover] = useState<EnquiryHandover | "">("");
   const [totalDays, setTotalDays] = useState("");
   const [startDateTime, setStartDateTime] = useState("");
   const [errors, setErrors] = useState<DetailErrors & { phone?: string; otp?: string }>({});
@@ -169,18 +174,21 @@ export function NewCustomerWizard() {
   const signedOut = useRef(false);
 
   const endDateTime = endDateTimeFromStart(startDateTime, parseTotalDays(totalDays));
-  const whatsappUrl = messageBase
-    ? orderMessageUrl({
-        ...messageBase,
-        orderDetails,
-        totalDays,
-        startDateTime,
-        endDateTime,
-      })
-    : "";
+  const whatsappUrl =
+    messageBase && handover
+      ? orderMessageUrl({
+          ...messageBase,
+          orderDetails,
+          handover,
+          totalDays,
+          startDateTime,
+          endDateTime,
+        })
+      : "";
 
   function resetEnquiry() {
     setOrderDetails(emptyEnquiry.orderDetails);
+    setHandover(emptyEnquiry.handover);
     setTotalDays(emptyEnquiry.totalDays);
     setStartDateTime(emptyEnquiry.startDateTime);
   }
@@ -492,6 +500,31 @@ export function NewCustomerWizard() {
                 List each product on its own line.
               </p>
             </div>
+            <fieldset className={styles.docs}>
+              <legend>Handover</legend>
+              <label className={styles.handoverChoice}>
+                <input
+                  type="radio"
+                  name="handover"
+                  value="home_delivery"
+                  checked={handover === "home_delivery"}
+                  onChange={() => setHandover("home_delivery")}
+                  required
+                />
+                Home delivery
+              </label>
+              <label className={styles.handoverChoice}>
+                <input
+                  type="radio"
+                  name="handover"
+                  value="store_pickup"
+                  checked={handover === "store_pickup"}
+                  onChange={() => setHandover("store_pickup")}
+                  required
+                />
+                Store Pickup
+              </label>
+            </fieldset>
             <div className={styles.field}>
               <label htmlFor="totalDays">Total days</label>
               <input

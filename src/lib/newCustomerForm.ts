@@ -255,6 +255,13 @@ export function formatEnquiryDateTime(localValue: string): string {
 
 const orderDetailsPlaceholder = ["- product 1", "- product 2", "- ..."].join("\n");
 
+/** UI-only enquiry handover. Not stored. */
+export type EnquiryHandover = "home_delivery" | "store_pickup";
+
+export function handoverLabel(value: EnquiryHandover): "Home delivery" | "Store Pickup" {
+  return value === "home_delivery" ? "Home delivery" : "Store Pickup";
+}
+
 /** Temporary shop message. Not stored. Enquiry fields fill order lines and dates when set. A single * is WhatsApp bold. */
 export function walkInWhatsAppText(input: {
   customerId: string;
@@ -264,6 +271,7 @@ export function walkInWhatsAppText(input: {
   address: string;
   location: LatLng | null;
   orderDetails?: string;
+  handover: EnquiryHandover;
   totalDays?: string;
   startDateTime?: string;
   endDateTime?: string;
@@ -286,6 +294,7 @@ export function walkInWhatsAppText(input: {
     "",
     "*Order Details*",
     orderBlock,
+    `*Handover:* ${handoverLabel(input.handover)}`,
     "",
     `*Total Days:* ${days}`,
     `*Start Date & time:* ${start}`,

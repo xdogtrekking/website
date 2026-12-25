@@ -706,6 +706,16 @@ button.docHead {
   cursor: default;
 }
 
+.handoverChoice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--space-48);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-dark);
+}
+
 .sr {
   position: absolute;
   width: 1px;
