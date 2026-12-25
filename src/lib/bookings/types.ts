@@ -45,6 +45,21 @@ export type BookingTotalPrices = {
   security: number;
 };
 
+export type BookingPayment = {
+  method: "offline" | "upi" | "credit_card" | "debit_card" | "online";
+  amount: number;
+  recordedBy: string;
+  recordedAt: string;
+  externalId?: string;
+  auditId?: string;
+};
+
+export type BookingRefund = {
+  amount: number;
+  externalId?: string;
+  auditId?: string;
+};
+
 export type BookingDoc = {
   id: string;
   type: BookingType;
@@ -55,7 +70,41 @@ export type BookingDoc = {
   pickupDate: string;
   days: number;
   totalPrices: BookingTotalPrices;
+  payment?: BookingPayment;
+  refund?: BookingRefund;
+  invoice?: string;
   status: BookingStatus;
   createdAt: string;
   updatedAt: string;
+};
+
+export const AUDIT_EVENT_TYPES = [
+  "requested",
+  "pending",
+  "confirmed",
+  "delivered",
+  "returned",
+  "completed",
+  "cancelled",
+  "others",
+] as const;
+
+export type AuditEventType = (typeof AUDIT_EVENT_TYPES)[number];
+export type RefundChoice = "none" | "partial" | "full";
+
+export type BookingAuditAsset = {
+  type: "photo";
+  url: string;
+};
+
+export type BookingAudit = {
+  id: string;
+  eventType: AuditEventType;
+  audience: Array<"customer" | "admin">;
+  customerId: string;
+  at: string;
+  notes?: string;
+  assets?: BookingAuditAsset[];
+  refundType?: RefundChoice;
+  refundAmount?: number;
 };

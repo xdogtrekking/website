@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { collection, getDocs, orderBy, query, where } from "firebase/firestore";
-import { bookingDay, bookingFromData, type BookingDoc } from "@/lib/bookings";
+import { bookingDay, bookingDetailHref, bookingFromData, type BookingDoc } from "@/lib/bookings";
 import { getFirebaseFirestore } from "@/lib/firebase";
 import { rupees } from "@/cart/rentalPrice";
 import { Shimmer } from "@/components/Shimmer";
@@ -95,7 +96,9 @@ export function BookingsList() {
       {rows.map((row) => (
         <li key={row.id} className={styles.card}>
           <p className={styles.heading}>
-            {row.type === "offline" ? "In-store" : "Online"} · {row.status}
+            <Link href={bookingDetailHref(row.id)}>
+              {row.type === "offline" ? "In-store" : "Online"} · {row.status}
+            </Link>
           </p>
           <p className={styles.meta}>
             {bookingDay(row.deliveryDate)} → {bookingDay(row.pickupDate)} · {row.days} days

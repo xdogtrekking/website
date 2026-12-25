@@ -1,4 +1,20 @@
-import { BOOKING_STATUSES, type BookingDayPrice, type BookingDoc, type BookingItem, type BookingSource, type BookingStatus, type BookingTotalPrices, type BookingType } from "./types";
+import {
+  AUDIT_EVENT_TYPES,
+  BOOKING_STATUSES,
+  type AuditEventType,
+  type BookingAudit,
+  type BookingAuditAsset,
+  type BookingDayPrice,
+  type BookingDoc,
+  type BookingItem,
+  type BookingPayment,
+  type BookingRefund,
+  type BookingSource,
+  type BookingStatus,
+  type BookingTotalPrices,
+  type BookingType,
+  type RefundChoice,
+} from "./types";
 
 const TYPES: BookingType[] = ["online", "offline"];
 const SOURCES: BookingSource[] = ["cart", "bookings", "payment gateway"];
@@ -67,7 +83,7 @@ export function bookingFromData(id: string, data: Record<string, unknown>): Book
   if (!type || !source || !status || !customerId || items.length === 0) return null;
   if (typeof days !== "number" || !Number.isInteger(days) || days < 1) return null;
   if (!totalPrices) return null;
-  return {
+  const booking: BookingDoc = {
     id: text(data.id) || id,
     type,
     source,
@@ -81,6 +97,120 @@ export function bookingFromData(id: string, data: Record<string, unknown>): Book
     createdAt: text(data.createdAt),
     updatedAt: text(data.updatedAt),
   };
+  const payment = paymentFrom(data.payment);
+  const refund = refundFrom(data.refund);
+  const invoice = text(data.invoice);
+  if (payment) booking.payment = payment;
+  if (refund) booking.refund = refund;
+  if (invoice) booking.invoice = invoice;
+  return booking;
+}
+
+function paymentFrom(value: unknown): BookingPayment | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const row = value as Record<string, unknown>;
+  const method = text(row.method);
+  const amount = money(row.amount);
+  const recordedBy = text(row.recordedBy);
+  const recordedAt = text(row.recordedAt);
+  if (!method || amount == null || !recordedBy || !recordedAt) return undefined;
+  if (!["offline", "upi", "credit_card", "debit_card", "online"].includes(method)) return undefined;
+  const payment: BookingPayment = {
+    method: method as BookingPayment["method"],
+    amount,
+    recordedBy,
+    recordedAt,
+  };
+  const externalId = text(row.externalId);
+  const auditId = text(row.auditId);
+  if (externalId) payment.externalId = externalId;
+  if (auditId) payment.auditId = auditId;
+  return payment;
+}
+
+function refundFrom(value: unknown): BookingRefund | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const row = value as Record<string, unknown>;
+  const amount = money(row.amount);
+  if (amount == null) return undefined;
+  const refund: BookingRefund = { amount };
+  const externalId = text(row.externalId);
+  const auditId = text(row.auditId);
+  if (externalId) refund.externalId = externalId;
+  if (auditId) refund.auditId = auditId;
+  return refund;
+}
+
+function asEventType(value: unknown): AuditEventType | null {
+  return AUDIT_EVENT_TYPES.includes(value as AuditEventType) ? (value as AuditEventType) : null;
+}
+
+function asRefundType(value: unknown): RefundChoice | null {
+  return value === "none" || value === "partial" || value === "full" ? value : null;
+}
+
+function audienceFrom(value: unknown): Array<"customer" | "admin"> | null {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 2) return null;
+  const rows: Array<"customer" | "admin"> = [];
+  for (const item of value) {
+    if (item !== "customer" && item !== "admin") return null;
+    rows.push(item);
+  }
+  return rows;
+}
+
+function auditAssetFrom(value: unknown): BookingAuditAsset | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  if (text(row.type) !== "photo") return null;
+  const url = text(row.url);
+  if (!url) return null;
+  return { type: "photo", url };
+}
+
+export function auditFromData(id: string, data: Record<string, unknown>): BookingAudit | null {
+  const eventType = asEventType(data.eventType);
+  const audience = audienceFrom(data.audience);
+  const customerId = text(data.customerId);
+  const at = text(data.at);
+  if (!eventType || !audience || !customerId || !at) return null;
+  const audit: BookingAudit = {
+    id: text(data.id) || id,
+    eventType,
+    audience,
+    customerId,
+    at,
+  };
+  const notes = text(data.notes);
+  if (notes) audit.notes = notes;
+  const refundType = asRefundType(data.refundType);
+  if (refundType) {
+    audit.refundType = refundType;
+    if (refundType !== "none") {
+      const refundAmount = money(data.refundAmount);
+      if (refundAmount != null) audit.refundAmount = refundAmount;
+    }
+  }
+  if (Array.isArray(data.assets) && data.assets.length > 0) {
+    const assets = data.assets.flatMap((row) => {
+      const asset = auditAssetFrom(row);
+      return asset ? [asset] : [];
+    });
+    if (assets.length > 0) audit.assets = assets;
+  }
+  return audit;
+}
+
+export function bookingDetailHref(id: string): string {
+  return `/bookings/detail/?id=${encodeURIComponent(id)}`;
+}
+
+export function bookingAuditsHref(id: string): string {
+  return `/bookings/audits/?id=${encodeURIComponent(id)}`;
+}
+
+export function isBookingId(value: string): boolean {
+  return /^[A-Za-z0-9]+$/.test(value);
 }
 
 function totalPricesFrom(value: unknown): BookingTotalPrices | null {

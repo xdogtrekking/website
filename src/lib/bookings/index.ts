@@ -1,3 +1,17 @@
-export { bookingFromData, bookingDay } from "./parse";
-export { BOOKING_STATUSES, BOOKING_TYPES } from "./types";
-export type { BookingDayPrice, BookingDoc, BookingItem, BookingSource, BookingStatus, BookingTotalPrices, BookingType } from "./types";
+export { auditFromData, bookingAuditsHref, bookingDay, bookingDetailHref, bookingFromData, isBookingId } from "./parse";
+export { AUDIT_EVENT_TYPES, BOOKING_STATUSES, BOOKING_TYPES } from "./types";
+export type {
+  AuditEventType,
+  BookingAudit,
+  BookingAuditAsset,
+  BookingDayPrice,
+  BookingDoc,
+  BookingItem,
+  BookingPayment,
+  BookingRefund,
+  BookingSource,
+  BookingStatus,
+  BookingTotalPrices,
+  BookingType,
+  RefundChoice,
+} from "./types";
