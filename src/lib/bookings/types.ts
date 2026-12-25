@@ -1,29 +1,27 @@
 export type BookingType = "online" | "offline";
 export type BookingSource = "cart" | "bookings" | "payment gateway";
 export type BookingStatus =
+  | "requested"
   | "pending"
-  | "ready"
-  | "failed"
   | "confirmed"
   | "delivered"
   | "returned"
-  | "cancelled"
-  | "refunded";
+  | "completed"
+  | "cancelled";
 
 export const BOOKING_TYPES: BookingType[] = ["online", "offline"];
 
 export const BOOKING_STATUSES: BookingStatus[] = [
+  "requested",
   "pending",
-  "ready",
-  "failed",
   "confirmed",
   "delivered",
   "returned",
+  "completed",
   "cancelled",
-  "refunded",
 ];
 
-/** Snapshot of that product or combo’s catalogue dayPrices at pending write. */
+/** Snapshot of that product or combo’s catalogue dayPrices at inquiry or pending write. */
 export type BookingDayPrice = {
   days: number;
   price: number;

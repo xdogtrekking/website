@@ -5,11 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { BOOKING_STATUSES, type BookingStatus, type BookingType } from "@/lib/bookings";
 import { Icon } from "@/components/Icon";
 import {
-  CANCEL_REFUND_TRAIL,
+  CONFIRMED_CANCEL_TRAIL,
   OFFLINE_TRAIL,
-  ONLINE_FAIL_TRAIL,
   ONLINE_TRAIL,
   PENDING_CANCEL_TRAIL,
+  REQUESTED_CANCEL_TRAIL,
   STATUS_GUIDE,
   STATUS_ICONS,
   asBookingStatus,
@@ -78,14 +78,18 @@ function StatusTrail({
 
 /** Display-only status map. Does not change booking transitions. */
 export function BookingStatusFlow({ status, type }: { status: BookingStatus | ""; type: BookingType | "" }) {
-  const [selected, setSelected] = useState<BookingStatus>(status || "pending");
+  const fallback: BookingStatus = type === "offline" ? "pending" : "requested";
+  const [selected, setSelected] = useState<BookingStatus>(status || fallback);
   const detail = STATUS_GUIDE[selected];
   const showOnline = type !== "offline";
   const showOffline = type !== "online";
 
   return (
     <div className={styles.wrap}>
-      <p className={styles.intro}>Statuses in locked order. Offline bookings skip ready and failed.</p>
+      <p className={styles.intro}>
+        Statuses in locked order. Online starts at requested. Offline starts at pending. Terminals are completed and
+        cancelled.
+      </p>
 
       {showOnline ? (
         <section className={styles.section}>
@@ -96,18 +100,22 @@ export function BookingStatusFlow({ status, type }: { status: BookingStatus | ""
             selected={selected}
             onSelect={setSelected}
           />
-          <StatusTrail label="Online payment failure" steps={ONLINE_FAIL_TRAIL} selected={selected} onSelect={setSelected} />
-          <p className={styles.note}>Cancel from pending is direct. No required fields.</p>
+          <p className={styles.note}>Cancel from requested, pending, or confirmed only.</p>
+          <StatusTrail
+            label="Online requested cancel"
+            steps={REQUESTED_CANCEL_TRAIL}
+            selected={selected}
+            onSelect={setSelected}
+          />
           <StatusTrail
             label="Online pending cancel"
             steps={PENDING_CANCEL_TRAIL}
             selected={selected}
             onSelect={setSelected}
           />
-          <p className={styles.note}>Cancel from confirmed may include optional assets and notes.</p>
           <StatusTrail
-            label="Online cancel and refund"
-            steps={CANCEL_REFUND_TRAIL}
+            label="Online confirmed cancel"
+            steps={CONFIRMED_CANCEL_TRAIL}
             selected={selected}
             onSelect={setSelected}
           />
@@ -117,24 +125,23 @@ export function BookingStatusFlow({ status, type }: { status: BookingStatus | ""
       {showOffline ? (
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Offline</h2>
-          <p className={styles.note}>Offline bookings skip ready and failed. pending goes to confirmed.</p>
+          <p className={styles.note}>Offline bookings skip requested. pending goes to confirmed.</p>
           <StatusTrail
             label="Offline booking status trail"
             steps={OFFLINE_TRAIL}
             selected={selected}
             onSelect={setSelected}
           />
-          <p className={styles.note}>Cancel from pending is direct. No required fields.</p>
+          <p className={styles.note}>Cancel from pending or confirmed only.</p>
           <StatusTrail
             label="Offline pending cancel"
             steps={PENDING_CANCEL_TRAIL}
             selected={selected}
             onSelect={setSelected}
           />
-          <p className={styles.note}>Cancel from confirmed may include optional assets and notes.</p>
           <StatusTrail
-            label="Offline cancel and refund"
-            steps={CANCEL_REFUND_TRAIL}
+            label="Offline confirmed cancel"
+            steps={CONFIRMED_CANCEL_TRAIL}
             selected={selected}
             onSelect={setSelected}
           />

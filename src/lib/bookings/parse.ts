@@ -1,17 +1,8 @@
-import type { BookingDayPrice, BookingDoc, BookingItem, BookingSource, BookingStatus, BookingTotalPrices, BookingType } from "./types";
+import { BOOKING_STATUSES, type BookingDayPrice, type BookingDoc, type BookingItem, type BookingSource, type BookingStatus, type BookingTotalPrices, type BookingType } from "./types";
 
 const TYPES: BookingType[] = ["online", "offline"];
 const SOURCES: BookingSource[] = ["cart", "bookings", "payment gateway"];
-const STATUSES: BookingStatus[] = [
-  "pending",
-  "ready",
-  "failed",
-  "confirmed",
-  "delivered",
-  "returned",
-  "cancelled",
-  "refunded",
-];
+const STATUSES: BookingStatus[] = BOOKING_STATUSES;
 
 function text(value: unknown): string {
   return typeof value === "string" ? value : "";

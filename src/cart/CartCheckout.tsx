@@ -11,6 +11,7 @@ import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import styles from "./CartLines.module.css";
 
 const PROFILE_CHECKOUT_ERROR = "Complete your profile before checkout.";
+const INQUIRY_BLOCKED = "Send Inquiry is not available yet. The cart is not cleared.";
 
 export function CartCheckout({ quote }: { quote: CartQuote }) {
   const router = useRouter();
@@ -39,7 +40,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
       router.replace("/profile/");
       return;
     }
-    setError("Checkout stays closed until payment succeeds. The cart is not cleared.");
+    setError(INQUIRY_BLOCKED);
   }
 
   const days = quote.days;
@@ -47,7 +48,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   return (
     <section className={styles.checkout} aria-labelledby="cart-checkout">
       <h2 id="cart-checkout" className={styles.checkoutTitle}>
-        Checkout
+        Send Inquiry
       </h2>
       <div className={styles.breakdown}>
         <p className={styles.breakdownDays}>{days ? `${days} days` : "Choose an end date after the start date."}</p>
@@ -96,12 +97,12 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             {PROFILE_CHECKOUT_ERROR}
           </p>
           <button type="button" className={styles.primary} disabled={!datesReady} onClick={onCheckout}>
-            Checkout
+            Send Inquiry
           </button>
         </>
       ) : (
         <button type="button" className={styles.primary} disabled={!datesReady} onClick={onCheckout}>
-          Checkout
+          Send Inquiry
         </button>
       )}
       {error && account.completion?.complete ? (
