@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AccountTabs } from "@/components/account/AccountTabs";
+import { BookingPageTitle } from "@/bookings/BookingPageTitle";
 import { CustomerBookingDetail } from "@/bookings/CustomerBookingDetail";
 import { CustomerBookingHold } from "@/bookings/CustomerBookingHold";
 import frame from "@/components/account/AccountTabs.module.css";
@@ -15,7 +16,7 @@ export default function BookingDetailPage() {
       <div className={`${frame.frame} ${desk.deskFrame}`}>
         <AccountTabs current="bookings" />
         <div className={`${frame.body} ${desk.deskBody}`}>
-          <h1 className={styles.title}>Booking</h1>
+          <BookingPageTitle title="Booking" href="/bookings/" label="Back to bookings" />
           <Suspense fallback={<CustomerBookingHold id="" />}>
             <CustomerBookingDetail />
           </Suspense>

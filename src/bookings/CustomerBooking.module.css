@@ -19,6 +19,45 @@
   width: 100%;
 }
 
+.pageHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
+.pageTitle.pageTitle {
+  margin-bottom: 0;
+}
+
+/* Same 48px circle as the calendar month shift. UNVERIFIED, proposed, pending Avinash's confirmation — page-title back control not extracted. */
+.pageBack {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-48);
+  height: var(--space-48);
+  border-radius: var(--radius-circle);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--color-ink-secondary);
+  transition:
+    background-color var(--duration-emphasized) var(--ease-standard),
+    border-color var(--duration-emphasized) var(--ease-standard),
+    color var(--duration-emphasized) var(--ease-standard);
+}
+
+.pageBack:hover {
+  background: var(--color-bg-subtle);
+  border-color: var(--border-hover);
+  color: var(--color-ink-primary);
+}
+
+.pageBack:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
 .statusTrack {
   display: flex;
   flex-direction: column;
