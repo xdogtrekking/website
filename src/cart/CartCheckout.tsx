@@ -43,7 +43,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
       return;
     }
     if (!account.customerId || !account.authUid) {
-      setError("Sign in before Send Inquiry.");
+      setError("Sign in before Request Booking.");
       return;
     }
     setSending(true);
@@ -63,7 +63,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
       }
       setSentId(result.bookingId);
     } catch {
-      setError("Send Inquiry could not save this booking.");
+      setError("Request Booking could not save this booking.");
     } finally {
       setSending(false);
     }
@@ -74,7 +74,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   return (
     <section className={styles.checkout} aria-labelledby="cart-checkout">
       <h2 id="cart-checkout" className={styles.checkoutTitle}>
-        Send Inquiry
+        Request Booking
       </h2>
       <div className={styles.breakdown}>
         <p className={styles.breakdownDays}>{days ? `${days} days` : "Choose an end date after the start date."}</p>
@@ -123,12 +123,12 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             {PROFILE_CHECKOUT_ERROR}
           </p>
           <button type="button" className={styles.primary} disabled={!datesReady || sending} onClick={() => void onCheckout()}>
-            Send Inquiry
+            Request Booking
           </button>
         </>
       ) : (
         <button type="button" className={styles.primary} disabled={!datesReady || sending} onClick={() => void onCheckout()}>
-          Send Inquiry
+          Request Booking
         </button>
       )}
       {sentId ? (

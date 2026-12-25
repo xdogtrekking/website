@@ -82,8 +82,8 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
   booking: RequestedBookingWrite;
   audit: RequestedAuditWrite;
 } | { error: string } {
-  if (!input.customerId || !input.authUid) return { error: "Sign in before Send Inquiry." };
-  if (input.lines.length === 0) return { error: "Add a cart line before Send Inquiry." };
+  if (!input.customerId || !input.authUid) return { error: "Sign in before Request Booking." };
+  if (input.lines.length === 0) return { error: "Add a cart line before Request Booking." };
   if (input.lines.length > 8) return { error: "A booking can hold at most 8 lines." };
   const days = quoteCart(input.lines, input.deliveryDate, input.pickupDate, input.catalog);
   if (!days.complete || days.days == null) return { error: "Every cart line needs a rental price for these dates." };
