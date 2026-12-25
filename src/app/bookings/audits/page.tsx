@@ -4,7 +4,6 @@ import { BookingAuditsTitle, BookingPageTitle } from "@/bookings/BookingPageTitl
 import { CustomerBookingAudits } from "@/bookings/CustomerBookingAudits";
 import { Shimmer } from "@/components/Shimmer";
 import frame from "@/components/account/AccountTabs.module.css";
-import desk from "@/bookings/CustomerBooking.module.css";
 import styles from "../../listing.module.css";
 
 export const metadata = { title: "Booking audits" };
@@ -13,9 +12,9 @@ export const metadata = { title: "Booking audits" };
 export default function BookingAuditsPage() {
   return (
     <div className={`container ${styles.page}`}>
-      <div className={`${frame.frame} ${desk.deskFrame}`}>
+      <div className={frame.frame}>
         <AccountTabs current="bookings" />
-        <div className={`${frame.body} ${desk.deskBody}`}>
+        <div className={frame.body}>
           <Suspense
             fallback={<BookingPageTitle title="Audit Events" href="/bookings/" label="Back to bookings" />}
           >

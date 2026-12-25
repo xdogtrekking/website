@@ -1,17 +1,3 @@
-.deskFrame.deskFrame {
-  max-width: var(--content-max);
-}
-
-.deskBody.deskBody {
-  max-width: none;
-}
-
-@media (min-width: 744px) {
-  .deskFrame.deskFrame {
-    max-width: var(--content-max);
-  }
-}
-
 .desk {
   display: flex;
   flex-direction: column;
@@ -327,15 +313,6 @@
   flex-direction: column;
   gap: var(--space-12);
   min-width: 0;
-}
-
-@media (min-width: 950px) {
-  /* --bp-lg */
-  .deskGrid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    align-items: start;
-  }
 }
 
 .section {

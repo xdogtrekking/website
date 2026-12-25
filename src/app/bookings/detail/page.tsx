@@ -4,7 +4,6 @@ import { BookingPageTitle } from "@/bookings/BookingPageTitle";
 import { CustomerBookingDetail } from "@/bookings/CustomerBookingDetail";
 import { CustomerBookingHold } from "@/bookings/CustomerBookingHold";
 import frame from "@/components/account/AccountTabs.module.css";
-import desk from "@/bookings/CustomerBooking.module.css";
 import styles from "../../listing.module.css";
 
 export const metadata = { title: "Booking" };
@@ -13,9 +12,9 @@ export const metadata = { title: "Booking" };
 export default function BookingDetailPage() {
   return (
     <div className={`container ${styles.page}`}>
-      <div className={`${frame.frame} ${desk.deskFrame}`}>
+      <div className={frame.frame}>
         <AccountTabs current="bookings" />
-        <div className={`${frame.body} ${desk.deskBody}`}>
+        <div className={frame.body}>
           <BookingPageTitle title="Booking" href="/bookings/" label="Back to bookings" />
           <Suspense fallback={<CustomerBookingHold id="" />}>
             <CustomerBookingDetail />
