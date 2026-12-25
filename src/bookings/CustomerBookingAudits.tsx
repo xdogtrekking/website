@@ -38,7 +38,7 @@ function isBookingStatus(value: BookingAudit["eventType"]): value is BookingStat
   return value !== "others";
 }
 
-/** Customer audit list. Docs: audience customer sees what happened and the date only. */
+/** Customer audit list. What happened and the date only. */
 export function CustomerBookingAudits() {
   const router = useRouter();
   const params = useSearchParams();
@@ -86,7 +86,7 @@ export function CustomerBookingAudits() {
         const nextAudits = auditSnap.docs
           .flatMap((row) => {
             const audit = auditFromData(row.id, row.data() as Record<string, unknown>);
-            return audit && audit.audience.includes("customer") ? [audit] : [];
+            return audit ? [audit] : [];
           })
           .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
         setBooking(next);
