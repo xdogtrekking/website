@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { createRequestedInquiry } from "@/bookings/requestedInquiry";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Shimmer } from "@/components/Shimmer";
 import { useCatalog } from "@/products/CatalogProvider";
@@ -11,7 +12,6 @@ import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import styles from "./CartLines.module.css";
 
 const PROFILE_CHECKOUT_ERROR = "Complete your profile before checkout.";
-const INQUIRY_BLOCKED = "Send Inquiry is not available yet. The cart is not cleared.";
 
 export function CartCheckout({ quote }: { quote: CartQuote }) {
   const router = useRouter();
@@ -19,6 +19,8 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const cart = useCart();
   const catalog = useCatalog();
   const [error, setError] = useState("");
+  const [sentId, setSentId] = useState("");
+  const [sending, setSending] = useState(false);
 
   const blocked = Boolean(account.ready && account.signedIn && (!account.completion || !account.completion.complete));
   const datesReady = Boolean(cart.deliveryDate && cart.pickupDate);
@@ -33,14 +35,38 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
 
   if (!account.signedIn || cart.lines.length === 0) return null;
 
-  function onCheckout() {
-    if (!datesReady) return;
+  async function onCheckout() {
+    if (!datesReady || sending) return;
     if (!account.completion?.complete) {
       setError(PROFILE_CHECKOUT_ERROR);
       router.replace("/profile/");
       return;
     }
-    setError(INQUIRY_BLOCKED);
+    if (!account.customerId || !account.authUid) {
+      setError("Sign in before Send Inquiry.");
+      return;
+    }
+    setSending(true);
+    setError("");
+    try {
+      const result = await createRequestedInquiry({
+        customerId: account.customerId,
+        authUid: account.authUid,
+        lines: cart.lines,
+        deliveryDate: cart.deliveryDate,
+        pickupDate: cart.pickupDate,
+        catalog,
+      });
+      if ("error" in result) {
+        setError(result.error);
+        return;
+      }
+      setSentId(result.bookingId);
+    } catch {
+      setError("Send Inquiry could not save this booking.");
+    } finally {
+      setSending(false);
+    }
   }
 
   const days = quote.days;
@@ -96,15 +122,20 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
           <p className={styles.error} role="alert">
             {PROFILE_CHECKOUT_ERROR}
           </p>
-          <button type="button" className={styles.primary} disabled={!datesReady} onClick={onCheckout}>
+          <button type="button" className={styles.primary} disabled={!datesReady || sending} onClick={() => void onCheckout()}>
             Send Inquiry
           </button>
         </>
       ) : (
-        <button type="button" className={styles.primary} disabled={!datesReady} onClick={onCheckout}>
+        <button type="button" className={styles.primary} disabled={!datesReady || sending} onClick={() => void onCheckout()}>
           Send Inquiry
         </button>
       )}
+      {sentId ? (
+        <p className={styles.meta} role="status">
+          Inquiry {sentId} is requested. The cart is not cleared.
+        </p>
+      ) : null}
       {error && account.completion?.complete ? (
         <p className={styles.error} role="alert">
           {error}
