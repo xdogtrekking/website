@@ -1,3 +1,4 @@
+import { formatClock12FromStamp } from "@/lib/clock";
 import {
   AUDIT_EVENT_TYPES,
   BOOKING_STATUSES,
@@ -247,19 +248,9 @@ export function bookingDay(iso: string): string {
   });
 }
 
-/** Clock time from a booking ISO-8601 UTC stamp. Date stays the UTC calendar day. */
+/** Clock time from a booking ISO-8601 stamp. Date stays the stored calendar day. */
 export function bookingTime(iso: string): string {
-  const match = iso.match(/T(\d{2}):(\d{2})/);
-  if (!match) return "";
-  const hour = Number(match[1]);
-  const minute = Number(match[2]);
-  if (hour > 23 || minute > 59) return "";
-  return new Date(Date.UTC(2026, 0, 1, hour, minute)).toLocaleTimeString("en-IN", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-    timeZone: "UTC",
-  });
+  return formatClock12FromStamp(iso);
 }
 
 export function bookingWhen(iso: string): string {

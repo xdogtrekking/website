@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { formatClock12FromStamp } from "@/lib/clock";
 
 const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -84,15 +85,9 @@ export function officeHourMatchesQuery(time: string, query: string): boolean {
   return `${hour24Pad}${minute}` === digits || `${hour12Text.padStart(2, "0")}${minute}` === digits;
 }
 
-/** 12-hour IST label for a stored shop clock. */
+/** 12-hour label for a stored shop clock, for example `9:00 am`. */
 export function officeHourLabel(time: string): string {
-  const minutes = clockMinutes(time);
-  if (minutes == null) return time;
-  const hour24 = Math.floor(minutes / 60);
-  const minute = minutes % 60;
-  const suffix = hour24 >= 12 ? "PM" : "AM";
-  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
-  return `${hour12}:${String(minute).padStart(2, "0")} ${suffix} ${siteConfig.officeHours.label}`;
+  return formatClock12FromStamp(time) || time;
 }
 
 export function officeHoursRangeLabel(): string {

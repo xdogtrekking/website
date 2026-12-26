@@ -13,6 +13,8 @@ import { getFirebaseFirestore, getFirebaseStorage } from "@/lib/firebase";
 import { rupees } from "@/cart/rentalPrice";
 import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
+import { siteConfig } from "@/config/site";
+import { formatClock12 } from "@/lib/clock";
 import { STATUS_ICONS } from "./statusFlow";
 import styles from "./CustomerBooking.module.css";
 
@@ -20,11 +22,11 @@ function auditWhen(iso: string): string {
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) {
     const date = iso.slice(0, 10);
-    const time = iso.slice(11, 16);
+    const time = formatClock12(Number(iso.slice(11, 13)), Number(iso.slice(14, 16)));
     return time ? `${date} ${time}` : date;
   }
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
+    timeZone: siteConfig.officeHours.timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -33,7 +35,8 @@ function auditWhen(iso: string): string {
     hourCycle: "h23",
   }).formatToParts(parsed);
   const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
-  return `${value("year")}-${value("month")}-${value("day")} ${value("hour")}:${value("minute")} IST`;
+  const time = formatClock12(Number(value("hour")), Number(value("minute")));
+  return time ? `${value("year")}-${value("month")}-${value("day")} ${time}` : `${value("year")}-${value("month")}-${value("day")}`;
 }
 
 function isBookingStatus(value: AuditEventType): value is BookingStatus {
