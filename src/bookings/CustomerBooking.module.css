@@ -415,6 +415,13 @@
   flex: 0 0 auto;
 }
 
+.photoEmpty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-gray);
+}
+
 .itemCopy {
   flex: 1 1 8rem;
   min-width: 0;
@@ -620,6 +627,44 @@
   color: var(--text-dark);
 }
 
+.auditNotes {
+  margin: 0;
+  color: var(--text-dark);
+  font-size: var(--font-size-14);
+}
+
+.auditEmpty {
+  display: none;
+}
+
+.auditRow .auditNotes,
+.auditRow .auditAssets,
+.auditRow .evidenceImg {
+  grid-column: 1 / -1;
+}
+
+.auditAssets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.auditAssets .evidenceImg {
+  width: 7.5rem; /* Match admin booking audit photos */
+  max-width: 7.5rem;
+}
+
+.evidenceImg {
+  display: block;
+  width: 100%;
+  max-width: 20rem; /* Match admin booking evidence photos */
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-main);
+}
+
 @media (min-width: 744px) {
   .listHead,
   .auditRow {
@@ -628,6 +673,15 @@
     align-items: start;
     column-gap: var(--space-12);
     row-gap: var(--space-8);
+  }
+
+  .auditHead,
+  .auditRow {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.7fr) minmax(0, 0.7fr);
+  }
+
+  .auditEmpty {
+    display: block;
   }
 
   .listHead {

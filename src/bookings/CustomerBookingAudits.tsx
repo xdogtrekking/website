@@ -4,41 +4,116 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { collection, doc, getDoc, getDocs } from "firebase/firestore";
+import { getDownloadURL, ref } from "firebase/storage";
 import {
   auditFromData,
   bookingDetailHref,
   bookingFromData,
   isBookingId,
+  type AuditEventType,
   type BookingAudit,
   type BookingDoc,
+  type BookingStatus,
 } from "@/lib/bookings";
-import { getFirebaseFirestore } from "@/lib/firebase";
+import { getFirebaseFirestore, getFirebaseStorage } from "@/lib/firebase";
+import { rupees } from "@/cart/rentalPrice";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
 import { STATUS_ICONS } from "./statusFlow";
-import type { BookingStatus } from "@/lib/bookings";
 import styles from "./CustomerBooking.module.css";
 
 function auditWhen(iso: string): string {
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) {
     const date = iso.slice(0, 10);
-    return date || iso;
+    const time = iso.slice(11, 16);
+    return time ? `${date} ${time}` : date;
   }
-  return parsed.toLocaleDateString("en-IN", {
+  const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
-    day: "numeric",
-    month: "short",
     year: "numeric",
-  });
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(parsed);
+  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+  return `${value("year")}-${value("month")}-${value("day")} ${value("hour")}:${value("minute")} IST`;
 }
 
-function isBookingStatus(value: BookingAudit["eventType"]): value is BookingStatus {
+function isBookingStatus(value: AuditEventType): value is BookingStatus {
   return value !== "others";
 }
 
-/** Customer audit list. What happened and the date only. */
+/** Older writes put confirm photos or invoice-forfeit notes on a following others row. */
+function attachStatusAssets(audits: BookingAudit[]): BookingAudit[] {
+  const skip = new Set<string>();
+  const folded = new Map<string, BookingAudit>();
+  for (let index = 0; index < audits.length; index += 1) {
+    const audit = audits[index];
+    if (!audit || audit.eventType === "others") continue;
+    const older = audits[index + 1];
+    if (!older || older.eventType !== "others" || older.customerId !== audit.customerId) continue;
+    const photoFold = !(audit.assets && audit.assets.length > 0) && Boolean(older.assets && older.assets.length > 0);
+    const forfeitFold = audit.eventType === "cancelled" && Boolean(older.notes?.includes("invoice forfeited"));
+    if (!photoFold && !forfeitFold) continue;
+    const notes =
+      audit.notes && older.notes && audit.notes === older.notes
+        ? audit.notes
+        : [audit.notes, older.notes].filter(Boolean).join(". ");
+    folded.set(audit.id, {
+      ...audit,
+      ...(notes ? { notes } : {}),
+      ...(photoFold && older.assets ? { assets: older.assets } : {}),
+    });
+    skip.add(older.id);
+  }
+  return audits.flatMap((audit) => {
+    if (skip.has(audit.id)) return [];
+    return [folded.get(audit.id) ?? audit];
+  });
+}
+
+async function auditPhotoUrl(stored: string): Promise<string> {
+  const value = stored.trim();
+  if (!value) throw new Error("This photo is not in Storage.");
+  if (/^https?:\/\//i.test(value)) return value;
+  return getDownloadURL(ref(getFirebaseStorage(), value.replace(/^\/+/, "")));
+}
+
+function AuditAsset({ stored }: { stored: string }) {
+  const [src, setSrc] = useState("");
+  useEffect(() => {
+    let alive = true;
+    void auditPhotoUrl(stored)
+      .then((url) => {
+        if (alive) setSrc(url);
+      })
+      .catch(() => {
+        if (alive) setSrc("");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [stored]);
+  if (!src) return <Shimmer width="40%" />;
+  return <img className={styles.evidenceImg} src={src} alt="" />;
+}
+
+function RecorderPhoto({ stored }: { stored: string }) {
+  if (!stored) {
+    return (
+      <span className={`${styles.photo} ${styles.photoEmpty}`} aria-hidden="true">
+        <Icon name="user" size={16} />
+      </span>
+    );
+  }
+  return <img className={styles.photo} src={stored} alt="" />;
+}
+
+/** Customer audit list. Same fields and photos as the admin audits desk. */
 export function CustomerBookingAudits() {
   const router = useRouter();
   const params = useSearchParams();
@@ -47,6 +122,7 @@ export function CustomerBookingAudits() {
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "denied" | "error">("loading");
   const [booking, setBooking] = useState<BookingDoc | null>(null);
   const [audits, setAudits] = useState<BookingAudit[]>([]);
+  const [recorders, setRecorders] = useState<Record<string, { name: string; photo: string }>>({});
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -89,8 +165,27 @@ export function CustomerBookingAudits() {
             return audit ? [audit] : [];
           })
           .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+        const people: Record<string, { name: string; photo: string }> = {};
+        await Promise.all(
+          [...new Set(nextAudits.map((audit) => audit.customerId))].map(async (customerId) => {
+            try {
+              const customer = await getDoc(doc(getFirebaseFirestore(), "customers", customerId));
+              const data = customer.exists() ? customer.data() : {};
+              const billingName = data.billingName;
+              const photo = data.photo;
+              people[customerId] = {
+                name: typeof billingName === "string" && billingName.trim() ? billingName.trim() : "Unnamed customer",
+                photo: typeof photo === "string" ? photo : "",
+              };
+            } catch {
+              people[customerId] = { name: "Unnamed customer", photo: "" };
+            }
+          }),
+        );
+        if (!alive) return;
         setBooking(next);
-        setAudits(nextAudits);
+        setAudits(attachStatusAssets(nextAudits));
+        setRecorders(people);
         setMessage("");
         setStatus("ready");
       } catch (error) {
@@ -111,16 +206,22 @@ export function CustomerBookingAudits() {
       <div className={styles.desk} aria-busy="true">
         <Shimmer width="40%" />
         <div className={styles.listTable}>
-          <div className={styles.listHead}>
+          <div className={`${styles.listHead} ${styles.auditHead}`}>
+            <span>Reported by</span>
             <span>Event</span>
             <span>When</span>
+            <span>Refund</span>
+            <span>Amount</span>
           </div>
           <ul className={styles.listRows}>
             {Array.from({ length: 4 }, (_, index) => (
               <li key={index}>
                 <div className={styles.auditRow}>
+                  <Shimmer width="70%" />
                   <Shimmer width="80%" />
                   <Shimmer width="60%" />
+                  <Shimmer width="50%" />
+                  <Shimmer width="40%" />
                 </div>
               </li>
             ))}
@@ -150,26 +251,63 @@ export function CustomerBookingAudits() {
         <p className={styles.hitMeta}>No audit events on this booking.</p>
       ) : (
         <div className={styles.listTable}>
-          <div className={styles.listHead}>
+          <div className={`${styles.listHead} ${styles.auditHead}`}>
+            <span>Reported by</span>
             <span>Event</span>
             <span>When</span>
+            <span>Refund</span>
+            <span>Amount</span>
           </div>
           <ul className={styles.listRows}>
-            {audits.map((audit) => (
-              <li key={audit.id}>
-                <div className={styles.auditRow}>
-                  <span className={styles.statusMark} data-status={audit.eventType}>
-                    {isBookingStatus(audit.eventType) ? <Icon name={STATUS_ICONS[audit.eventType]} size={16} /> : null}
-                    <span className={styles.cellLabel}>Event</span>
-                    <span className={styles.listId}>{audit.eventType}</span>
-                  </span>
-                  <span>
-                    <span className={styles.cellLabel}>When</span>
-                    {auditWhen(audit.at)}
-                  </span>
-                </div>
-              </li>
-            ))}
+            {audits.map((audit) => {
+              const person = recorders[audit.customerId] ?? { name: "Unnamed customer", photo: "" };
+              return (
+                <li key={audit.id}>
+                  <div className={styles.auditRow}>
+                    <span className={styles.identity}>
+                      <RecorderPhoto stored={person.photo} />
+                      <span>
+                        <span className={styles.cellLabel}>Reported by</span>
+                        <span className={styles.hitName}>{person.name}</span>
+                      </span>
+                    </span>
+                    <span className={styles.statusMark} data-status={audit.eventType}>
+                      {isBookingStatus(audit.eventType) ? <Icon name={STATUS_ICONS[audit.eventType]} size={16} /> : null}
+                      <span className={styles.cellLabel}>Event</span>
+                      <span className={styles.listId}>{audit.eventType}</span>
+                    </span>
+                    <span>
+                      <span className={styles.cellLabel}>When</span>
+                      {auditWhen(audit.at)}
+                    </span>
+                    {audit.refundType ? (
+                      <span>
+                        <span className={styles.cellLabel}>Refund</span>
+                        {audit.refundType}
+                      </span>
+                    ) : (
+                      <span className={styles.auditEmpty} />
+                    )}
+                    {audit.refundAmount != null ? (
+                      <span>
+                        <span className={styles.cellLabel}>Amount</span>
+                        {rupees(audit.refundAmount)}
+                      </span>
+                    ) : (
+                      <span className={styles.auditEmpty} />
+                    )}
+                    {audit.notes ? <p className={styles.auditNotes}>{audit.notes}</p> : null}
+                    {audit.assets && audit.assets.length > 0 ? (
+                      <div className={styles.auditAssets}>
+                        {audit.assets.map((asset) => (
+                          <AuditAsset key={asset.url} stored={asset.url} />
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
