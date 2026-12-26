@@ -74,7 +74,7 @@ function writeStoredDates(next: RentalDates) {
 }
 
 /** Runs after the date slots exist so a refresh paints stored dates before React hydrates. */
-export const RENTAL_DATES_SCRIPT = `(function(){try{var raw=localStorage.getItem(${JSON.stringify(RENTAL_DATES_STORAGE_KEY)});if(!raw)return;var parsed=JSON.parse(raw);var start=typeof parsed.start==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(parsed.start)?parsed.start:"";var end=typeof parsed.end==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(parsed.end)?parsed.end:"";if(!start&&!end)return;var fmt=new Intl.DateTimeFormat("en-IN",{weekday:"short",day:"numeric",month:"short"});function label(v){if(!v)return"Select";var p=v.split("-").map(Number);return fmt.format(new Date(p[0],p[1]-1,p[2]));}document.querySelectorAll('[data-rental-date="delivery"]').forEach(function(el){el.textContent=label(start);});document.querySelectorAll('[data-rental-date="pickup"]').forEach(function(el){el.textContent=label(end);});}catch(e){}})();`;
+export const RENTAL_DATES_SCRIPT = `(function(){try{var raw=localStorage.getItem(${JSON.stringify(RENTAL_DATES_STORAGE_KEY)});if(!raw)return;var parsed=JSON.parse(raw);var start=typeof parsed.start==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(parsed.start)?parsed.start:"";var end=typeof parsed.end==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(parsed.end)?parsed.end:"";if(!start&&!end)return;var fmt=new Intl.DateTimeFormat("en-IN",{weekday:"short",day:"numeric",month:"short"});var monthFmt=new Intl.DateTimeFormat("en-IN",{month:"short"});function weekday(v){if(!v)return"Select";var p=v.split("-").map(Number);return fmt.format(new Date(p[0],p[1]-1,p[2]));}function ordinal(v){if(!v)return"Select";var p=v.split("-").map(Number);var day=p[2];var teen=day%100;var suffix=teen>=11&&teen<=13?"th":day%10===1?"st":day%10===2?"nd":day%10===3?"rd":"th";return day+suffix+" "+monthFmt.format(new Date(p[0],p[1]-1,day));}function paint(which,value){document.querySelectorAll('[data-rental-date="'+which+'"]').forEach(function(el){el.textContent=el.closest('[data-place="cart"]')?ordinal(value):weekday(value);});}paint("delivery",start);paint("pickup",end);}catch(e){}})();`;
 
 /** Shared delivery and pickup dates and IST clocks. Pricing reads the dates; local storage is written from chooseDates and chooseTimes. */
 export function RentalDatesProvider({ children }: { children: ReactNode }) {
@@ -135,4 +135,15 @@ export function displayRentalDate(value: string): string {
   return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(
     new Date(year, month - 1, day),
   );
+}
+
+/** Cart date boxes show the day and short month only, such as 26th Dec. */
+export function ordinalRentalDate(value: string): string {
+  if (!value) return "Select";
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return "Select";
+  const teen = day % 100;
+  const suffix = teen >= 11 && teen <= 13 ? "th" : day % 10 === 1 ? "st" : day % 10 === 2 ? "nd" : day % 10 === 3 ? "rd" : "th";
+  const monthName = new Intl.DateTimeFormat("en-IN", { month: "short" }).format(new Date(year, month - 1, day));
+  return `${day}${suffix} ${monthName}`;
 }

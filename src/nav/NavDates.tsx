@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { useCart } from "@/cart/CartProvider";
-import { displayRentalDate, useRentalDates } from "@/cart/RentalDatesProvider";
+import { ordinalRentalDate, useRentalDates } from "@/cart/RentalDatesProvider";
 import { rentalDayAllowed, rentalDays, rentalWithinLimit } from "@/cart/rentalPrice";
 import { Icon } from "@/components/Icon";
 import { handoverLegLabels } from "@/lib/bookings";
@@ -27,8 +27,8 @@ function orderedRange(first: string, second: string): { start: string; end: stri
   return first <= second ? { start: first, end: second } : { start: second, end: first };
 }
 
-/** The only date control. Draft taps stay in the panel until confirm writes the shared dates. A second tap on the selected start clears the draft. Same-day pickup needs the Pickup field, then that same date. */
-export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
+/** The only date control. Draft taps stay in the panel until confirm writes the shared dates. A second tap on the selected start clears the draft. Same-day pickup needs the Pickup field, then that same date. Cart uses two date boxes that open this same panel. */
+export function NavDates({ place = "header" }: { place?: "header" | "page" | "cart" }) {
   const dates = useRentalDates();
   const cart = useCart();
   const legs = handoverLegLabels(cart.handover);
@@ -63,11 +63,11 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
     };
   }, [open]);
 
-  function openPanel() {
+  function openPanel(which: "delivery" | "pickup" = "delivery") {
     setDraftStart(dates.start);
     setDraftEnd(dates.end);
-    setPicking(dates.start && !dates.end ? "pickup" : "delivery");
-    setSameDayArmed(false);
+    setPicking(which === "pickup" && dates.start ? "pickup" : dates.start && !dates.end ? "pickup" : "delivery");
+    setSameDayArmed(which === "pickup" && Boolean(dates.start));
     setOpen(true);
   }
 
@@ -201,40 +201,74 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
 
   return (
     <div className={styles.root} data-place={place}>
-      <button
-        type="button"
-        className={styles.trigger}
-        aria-expanded={open}
-        aria-controls={panelId}
-        aria-haspopup="dialog"
-        onClick={openPanel}
-      >
-        <span className={styles.slot}>
-          <span className={styles.slotLabel}>{legs.startDate}</span>
-          <span className={styles.slotValue} data-rental-date="delivery" suppressHydrationWarning>
-            {dates.start ? shortDate(dates.start) : delivery}
-          </span>
-        </span>
-        <span className={styles.rangeArrow} aria-hidden>
-          <Icon name="chevron-right" size={18} />
-        </span>
-        <span className={styles.slot}>
-          <span className={styles.slotLabel}>{legs.endDate}</span>
-          <span className={styles.slotValue} data-rental-date="pickup" suppressHydrationWarning>
-            {dates.end ? shortDate(dates.end) : pickup}
-          </span>
-        </span>
-        <span className={styles.badge}>
-          {days ? (
-            <span aria-hidden suppressHydrationWarning>
-              {days}
+      {place === "cart" ? (
+        <div className={styles.dateCard}>
+          <button
+            type="button"
+            className={styles.datePoint}
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-haspopup="dialog"
+            onClick={() => openPanel("delivery")}
+          >
+            <span className={styles.dateLabel}>{legs.start}</span>
+            <span className={styles.dateValue} data-rental-date="delivery" suppressHydrationWarning>
+              {ordinalRentalDate(dates.start)}
             </span>
-          ) : (
-            <Icon name="edit" size={18} />
-          )}
-          <span className={styles.sr}>{days ? dayCountLabel(days) : "Edit"}</span>
-        </span>
-      </button>
+          </button>
+          <span className={styles.dateJoin} aria-hidden="true">
+            →
+          </span>
+          <button
+            type="button"
+            className={styles.datePoint}
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-haspopup="dialog"
+            onClick={() => openPanel("pickup")}
+          >
+            <span className={styles.dateLabel}>{legs.end}</span>
+            <span className={styles.dateValue} data-rental-date="pickup" suppressHydrationWarning>
+              {ordinalRentalDate(dates.end)}
+            </span>
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={styles.trigger}
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-haspopup="dialog"
+          onClick={() => openPanel()}
+        >
+          <span className={styles.slot}>
+            <span className={styles.slotLabel}>{legs.startDate}</span>
+            <span className={styles.slotValue} data-rental-date="delivery" suppressHydrationWarning>
+              {dates.start ? shortDate(dates.start) : delivery}
+            </span>
+          </span>
+          <span className={styles.rangeArrow} aria-hidden>
+            <Icon name="chevron-right" size={18} />
+          </span>
+          <span className={styles.slot}>
+            <span className={styles.slotLabel}>{legs.endDate}</span>
+            <span className={styles.slotValue} data-rental-date="pickup" suppressHydrationWarning>
+              {dates.end ? shortDate(dates.end) : pickup}
+            </span>
+          </span>
+          <span className={styles.badge}>
+            {days ? (
+              <span aria-hidden suppressHydrationWarning>
+                {days}
+              </span>
+            ) : (
+              <Icon name="edit" size={18} />
+            )}
+            <span className={styles.sr}>{days ? dayCountLabel(days) : "Edit"}</span>
+          </span>
+        </button>
+      )}
       {mounted && panel ? createPortal(panel, document.body) : null}
     </div>
   );

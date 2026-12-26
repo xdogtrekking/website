@@ -15,6 +15,60 @@
   padding-inline: var(--space-16);
 }
 
+.root[data-place="cart"] {
+  order: 0;
+  flex: none;
+  width: 100%;
+}
+
+.dateCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-8);
+}
+
+.datePoint {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  flex: 1 1 8rem;
+  padding: var(--space-12);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.datePoint:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.dateLabel {
+  color: var(--text-gray);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+}
+
+.dateValue {
+  color: var(--text-dark);
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+}
+
+.dateJoin {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-gray);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-tight);
+}
+
 .trigger {
   display: flex;
   align-items: center;
