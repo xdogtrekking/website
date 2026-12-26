@@ -8,9 +8,9 @@ export const metadata = { title: "Bookings" };
 export default function BookingsPage() {
   return (
     <div className={`container ${styles.page}`}>
-      <div className={frame.frame}>
+      <div className={`${frame.frame} ${frame.frameWide}`}>
         <AccountTabs current="bookings" />
-        <div className={frame.body}>
+        <div className={`${frame.body} ${frame.bodyWide}`}>
           <h1 className={styles.title}>Bookings</h1>
           <BookingsList />
         </div>

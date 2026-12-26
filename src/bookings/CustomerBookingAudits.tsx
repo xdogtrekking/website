@@ -289,7 +289,7 @@ export function CustomerBookingAuditTrail({
                 <div className={styles.auditRow}>
                   <span className={styles.identity}>
                     <RecorderPhoto stored={person.photo} />
-                    <span>
+                    <span className={styles.customerCell} title={person.name}>
                       <span className={styles.cellLabel}>Reported by</span>
                       <span className={styles.hitName}>{person.name}</span>
                     </span>
@@ -304,7 +304,7 @@ export function CustomerBookingAuditTrail({
                     {auditWhen(audit.at)}
                   </span>
                   {audit.refundType ? (
-                    <span>
+                    <span className={styles.refundCell}>
                       <span className={styles.cellLabel}>Refund</span>
                       {audit.refundType}
                     </span>
@@ -312,7 +312,7 @@ export function CustomerBookingAuditTrail({
                     <span className={styles.auditEmpty} />
                   )}
                   {audit.refundAmount != null ? (
-                    <span>
+                    <span className={styles.amountCell}>
                       <span className={styles.cellLabel}>Amount</span>
                       {rupees(audit.refundAmount)}
                     </span>

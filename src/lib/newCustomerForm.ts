@@ -1,4 +1,4 @@
-import { formatClock12 } from "@/lib/clock";
+import { formatTableWhen } from "@/lib/clock";
 
 export const idDocumentTypes = [
   { value: "aadhaar", label: "Aadhaar" },
@@ -245,13 +245,9 @@ export function formatEnquiryDateTime(localValue: string): string {
   if (!localValue) return "";
   const date = new Date(localValue);
   if (Number.isNaN(date.getTime())) return localValue;
-  const day = date.toLocaleString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-  const time = formatClock12(date.getHours(), date.getMinutes());
-  return time ? `${day}, ${time}` : day;
+  return (
+    formatTableWhen(date.getFullYear(), date.getMonth() + 1, date.getDate(), date.getHours(), date.getMinutes()) || localValue
+  );
 }
 
 const orderDetailsPlaceholder = ["- product 1", "- product 2", "- ..."].join("\n");

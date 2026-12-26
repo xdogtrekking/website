@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, getDocs, orderBy, query, where } from "firebase/firestore";
-import { bookingDetailHref, bookingFromData, bookingHandoverLabel, bookingWhen, handoverLegLabels, type BookingDoc } from "@/lib/bookings";
+import { collection, doc, getDoc, getDocs, orderBy, query, where } from "firebase/firestore";
+import { bookingDetailHref, bookingFromData, bookingWhen, handoverLegLabels, type BookingDoc } from "@/lib/bookings";
 import { getFirebaseFirestore } from "@/lib/firebase";
 import { rupees } from "@/cart/rentalPrice";
 import { Shimmer } from "@/components/Shimmer";
@@ -30,6 +30,7 @@ export function BookingsList() {
   const { ready, signedIn, customerId } = useAccountStatus();
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "denied" | "index" | "error">("idle");
   const [rows, setRows] = useState<BookingDoc[]>([]);
+  const [customerName, setCustomerName] = useState("");
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -37,8 +38,10 @@ export function BookingsList() {
     if (!signedIn || !customerId) {
       setStatus("idle");
       setRows([]);
+      setCustomerName("");
       return;
     }
+    const signedInCustomerId = customerId;
     let cancelled = false;
     async function load() {
       setStatus("loading");
@@ -46,7 +49,7 @@ export function BookingsList() {
         const snap = await getDocs(
           query(
             collection(getFirebaseFirestore(), "bookings"),
-            where("customerId", "==", customerId),
+            where("customerId", "==", signedInCustomerId),
             orderBy("createdAt", "desc"),
           ),
         );
@@ -55,6 +58,15 @@ export function BookingsList() {
           const booking = bookingFromData(row.id, row.data() as Record<string, unknown>);
           return booking ? [booking] : [];
         });
+        let billingName = "";
+        try {
+          const customerSnap = await getDoc(doc(getFirebaseFirestore(), "customers", signedInCustomerId));
+          const stored = customerSnap.exists() ? customerSnap.data().billingName : "";
+          billingName = typeof stored === "string" ? stored.trim() : "";
+        } catch {
+          billingName = "";
+        }
+        setCustomerName(billingName || signedInCustomerId);
         setRows(next);
         setMessage(next.length === 0 ? "No bookings yet." : "");
         setStatus("ready");
@@ -92,53 +104,77 @@ export function BookingsList() {
   }
 
   return (
-    <ul className={styles.list}>
-      {rows.map((row) => {
-        const legs = handoverLegLabels(row.handover);
-        return (
-          <li key={row.id} className={styles.card}>
-            <p className={styles.heading}>
-              <Link href={bookingDetailHref(row.id)}>
-                {row.type === "offline" ? "In-store" : "Online"} · {row.status}
+    <div className={styles.listTable}>
+      <div className={styles.listHead}>
+        <span>ID</span>
+        <span>Customer</span>
+        <span>Status</span>
+        <span>Delivery</span>
+        <span>Pickup</span>
+        <span>Days</span>
+        <span>Total</span>
+      </div>
+      <ul className={styles.listRows}>
+        {rows.map((row) => {
+          const legs = handoverLegLabels(row.handover);
+          return (
+            <li key={row.id}>
+              <Link href={bookingDetailHref(row.id)} className={styles.listRow}>
+                <span className={styles.idCell}>
+                  <span className={styles.cellLabel}>ID</span>
+                  {row.id}
+                </span>
+                <span className={styles.customerCell} title={customerName}>
+                  <span className={styles.cellLabel}>Customer</span>
+                  {customerName}
+                </span>
+                <span className={styles.statusCell}>
+                  <span className={styles.cellLabel}>Status</span>
+                  {row.type === "offline" ? "In-store" : "Online"} · {row.status}
+                </span>
+                <span className={styles.whenCell}>
+                  <span className={styles.cellLabel}>{legs.start}</span>
+                  {bookingWhen(row.deliveryDate)}
+                </span>
+                <span className={styles.whenCell}>
+                  <span className={styles.cellLabel}>{legs.end}</span>
+                  {bookingWhen(row.pickupDate)}
+                </span>
+                <span className={styles.daysCell}>
+                  <span className={styles.cellLabel}>Days</span>
+                  {row.days}
+                </span>
+                <span className={styles.totalCell}>
+                  <span className={styles.cellLabel}>Total</span>
+                  {rupees(row.totalPrices.amount)}
+                </span>
+                <dl className={styles.split}>
+                  <div>
+                    <dt>Rental</dt>
+                    <dd>{rupees(row.totalPrices.rental)}</dd>
+                  </div>
+                  {row.totalPrices.delivery > 0 ? (
+                    <div>
+                      <dt>{legs.start}</dt>
+                      <dd>{rupees(row.totalPrices.delivery)}</dd>
+                    </div>
+                  ) : null}
+                  {row.totalPrices.pickup > 0 ? (
+                    <div>
+                      <dt>{legs.end}</dt>
+                      <dd>{rupees(row.totalPrices.pickup)}</dd>
+                    </div>
+                  ) : null}
+                  <div>
+                    <dt>Security deposit</dt>
+                    <dd>{rupees(row.totalPrices.security)}</dd>
+                  </div>
+                </dl>
               </Link>
-            </p>
-            <p className={styles.meta}>
-              {legs.start} {bookingWhen(row.deliveryDate)}
-            </p>
-            <p className={styles.meta}>
-              {legs.end} {bookingWhen(row.pickupDate)} · {row.days} days
-            </p>
-            {row.handover ? <p className={styles.meta}>{bookingHandoverLabel(row.handover)}</p> : null}
-            <p className={styles.meta}>{row.id}</p>
-            <dl className={styles.split}>
-              <div>
-                <dt>Rental</dt>
-                <dd>{rupees(row.totalPrices.rental)}</dd>
-              </div>
-              {row.totalPrices.delivery > 0 ? (
-                <div>
-                  <dt>{legs.start}</dt>
-                  <dd>{rupees(row.totalPrices.delivery)}</dd>
-                </div>
-              ) : null}
-              {row.totalPrices.pickup > 0 ? (
-                <div>
-                  <dt>{legs.end}</dt>
-                  <dd>{rupees(row.totalPrices.pickup)}</dd>
-                </div>
-              ) : null}
-              <div>
-                <dt>Security deposit</dt>
-                <dd>{rupees(row.totalPrices.security)}</dd>
-              </div>
-              <div className={styles.total}>
-                <dt>Total</dt>
-                <dd>{rupees(row.totalPrices.amount)}</dd>
-              </div>
-            </dl>
-          </li>
-        );
-      })}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

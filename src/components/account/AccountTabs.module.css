@@ -18,6 +18,11 @@
   max-width: 560px;
 }
 
+.frameWide,
+.bodyWide {
+  max-width: none;
+}
+
 /* Phone: one nowrap pill row. Scroll sideways when the four account tabs do not fit. */
 .tabs {
   display: flex;
@@ -135,6 +140,10 @@
     align-items: flex-start;
     gap: var(--space-24);
     max-width: calc(560px + 11rem + var(--space-24));
+  }
+
+  .frameWide {
+    max-width: none;
   }
 
   .body {

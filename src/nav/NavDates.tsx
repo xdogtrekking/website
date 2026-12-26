@@ -11,11 +11,7 @@ import { RentalCalendar } from "./RentalCalendar";
 import styles from "./NavDates.module.css";
 
 function shortDate(value: string): string {
-  if (!value) return "Select";
-  const [year, month, day] = value.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short" }).format(
-    new Date(year, month - 1, day),
-  );
+  return ordinalRentalDate(value);
 }
 
 function dayCountLabel(days: number | null): string {

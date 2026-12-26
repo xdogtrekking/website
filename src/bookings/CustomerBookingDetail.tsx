@@ -260,14 +260,14 @@ export function CustomerBookingDetail() {
             <div className={styles.dateCard}>
               <div className={styles.datePoint}>
                 <span className={styles.dateLabel}>{legs.start}</span>
-                <span className={styles.dateValue}>{bookingWhen(booking.deliveryDate)}</span>
+                <span className={`${styles.dateValue} ${styles.whenCell}`}>{bookingWhen(booking.deliveryDate)}</span>
               </div>
               <span className={styles.dateJoin} aria-hidden="true">
                 →
               </span>
               <div className={styles.datePoint}>
                 <span className={styles.dateLabel}>{legs.end}</span>
-                <span className={styles.dateValue}>{bookingWhen(booking.pickupDate)}</span>
+                <span className={`${styles.dateValue} ${styles.whenCell}`}>{bookingWhen(booking.pickupDate)}</span>
               </div>
             </div>
             {booking.handover ? <p className={styles.hitMeta}>{bookingHandoverLabel(booking.handover)}</p> : null}

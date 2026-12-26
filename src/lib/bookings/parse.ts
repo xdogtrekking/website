@@ -1,4 +1,4 @@
-import { formatClock12FromStamp } from "@/lib/clock";
+import { formatClock12FromStamp, formatOrdinalDate, formatTableWhen } from "@/lib/clock";
 import {
   AUDIT_EVENT_TYPES,
   BOOKING_STATUSES,
@@ -279,11 +279,7 @@ export function bookingDay(iso: string): string {
   const date = iso.slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return iso || "—";
   const [year, month, day] = date.split("-").map(Number);
-  return new Date(year, (month ?? 1) - 1, day ?? 1).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatOrdinalDate(year ?? 0, month ?? 0, day ?? 0) || iso || "—";
 }
 
 /** Clock time from a booking ISO-8601 stamp. Date stays the stored calendar day. */
@@ -292,7 +288,8 @@ export function bookingTime(iso: string): string {
 }
 
 export function bookingWhen(iso: string): string {
-  const day = bookingDay(iso);
-  const time = bookingTime(iso);
-  return time ? `${day}, ${time}` : day;
+  const date = iso.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return iso || "—";
+  const [year, month, day] = date.split("-").map(Number);
+  return formatTableWhen(year ?? 0, month ?? 0, day ?? 0, Number(iso.slice(11, 13)), Number(iso.slice(14, 16))) || bookingDay(iso);
 }

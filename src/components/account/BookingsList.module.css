@@ -14,48 +14,76 @@
   font-size: var(--font-size-14);
 }
 
-.list {
+.listTable {
+  container-type: inline-size;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  background: var(--bg-card);
+}
+
+.listHead {
+  display: none;
+}
+
+.listRows {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
 }
 
-.card {
+.listRow {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-4);
+  min-width: 0;
   padding: var(--space-12);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-bottom: 1px solid var(--border-color);
   background: var(--bg-card);
-}
-
-.heading {
-  margin: 0;
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-semibold);
   color: var(--text-dark);
-}
-
-.heading a {
-  color: inherit;
   text-decoration: none;
 }
 
-.meta {
-  margin: 0;
+.listRows li:last-child .listRow {
+  border-bottom: 0;
+}
+
+.listRow:hover {
+  background: var(--bg-main);
+}
+
+.listRow:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.cellLabel {
+  margin-right: var(--space-4);
   color: var(--text-gray);
-  font-size: var(--font-size-14);
+}
+
+.idCell,
+.daysCell,
+.totalCell,
+.statusCell,
+.whenCell {
+  white-space: nowrap;
+}
+
+.customerCell {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .split {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  margin: 0;
+  margin: var(--space-8) 0 0;
 }
 
 .split div {
@@ -76,8 +104,47 @@
   margin: 0;
 }
 
-.total dt,
-.total dd {
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-dark);
+/* Grid only when the table can keep 27th Dec, 10:00 AM on one line and still show Days and Total. */
+@container (min-width: 40rem) {
+  .listHead,
+  .listRow {
+    display: grid;
+    grid-template-columns:
+      max-content
+      minmax(0, 8rem)
+      max-content
+      max-content
+      max-content
+      max-content
+      max-content;
+    align-items: center;
+    column-gap: var(--space-8);
+    row-gap: var(--space-8);
+    font-size: var(--font-size-14);
+  }
+
+  .listHead {
+    padding: var(--space-8) var(--space-12);
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-main);
+    color: var(--text-gray);
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .cellLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .split {
+    grid-column: 1 / -1;
+  }
 }
