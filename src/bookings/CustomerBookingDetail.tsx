@@ -19,7 +19,7 @@ import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
 import { useCatalog } from "@/products/CatalogProvider";
 import { asBookingSection } from "./bookingSections";
-import { CustomerBookingAuditTrail } from "./CustomerBookingAudits";
+import { CustomerBookingAuditTrail, loadBookingAuditTrail, type BookingAuditTrailData } from "./CustomerBookingAudits";
 import { CustomerBookingHold } from "./CustomerBookingHold";
 import { CustomerBookingStatus } from "./CustomerBookingStatus";
 import styles from "./CustomerBooking.module.css";
@@ -123,6 +123,7 @@ export function CustomerBookingDetail() {
   const [customer, setCustomer] = useState<ChosenCustomer | null>(null);
   const [lines, setLines] = useState<LineView[]>([]);
   const [invoiceHref, setInvoiceHref] = useState<string | null>(null);
+  const [trail, setTrail] = useState<BookingAuditTrailData | null>(null);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -179,15 +180,17 @@ export function CustomerBookingDetail() {
           } satisfies LineView;
         });
         const canOpenInvoice = next.status !== "pending" && next.status !== "requested";
-        const [chosen, invoice] = await Promise.all([
+        const [chosen, invoice, nextTrail] = await Promise.all([
           loadCustomer(next.customerId),
           canOpenInvoice ? invoiceUrl(invoiceStoragePath(next)) : Promise.resolve(null),
+          loadBookingAuditTrail(next.id),
         ]);
         if (!alive) return;
         setBooking(next);
         setCustomer(chosen);
         setLines(nextLines);
         setInvoiceHref(invoice);
+        setTrail(nextTrail);
         setMessage("");
         setStatus("ready");
       } catch (error) {
@@ -214,7 +217,7 @@ export function CustomerBookingDetail() {
     return () => cancelAnimationFrame(frame);
   }, [section, status, booking?.payment, invoiceHref]);
 
-  if (!account.ready || status === "loading") {
+  if (!account.ready || status === "loading" || (status === "ready" && !trail)) {
     return <CustomerBookingHold id={id} />;
   }
 
@@ -393,7 +396,7 @@ export function CustomerBookingDetail() {
       </div>
 
       <Section id="events" title="Events">
-        <CustomerBookingAuditTrail bookingId={booking.id} />
+        <CustomerBookingAuditTrail bookingId={booking.id} trail={trail ?? undefined} />
       </Section>
     </div>
   );

@@ -142,6 +142,50 @@ function RecorderPhoto({ stored }: { stored: string }) {
   return <img className={styles.photo} src={stored} alt="" />;
 }
 
+export type BookingAuditTrailData = {
+  audits: BookingAudit[];
+  recorders: Record<string, { name: string; photo: string }>;
+  error: string;
+};
+
+function auditTrailError(error: unknown): string {
+  const code = error && typeof error === "object" && "code" in error ? String((error as { code: unknown }).code) : "";
+  return code.includes("permission-denied") ? "This phone cannot read these audits." : "Could not load these audits.";
+}
+
+/** Loads the booking audit trail and recorder names for the detail desk. */
+export async function loadBookingAuditTrail(bookingId: string): Promise<BookingAuditTrailData> {
+  try {
+    const auditSnap = await getDocs(collection(getFirebaseFirestore(), "bookings", bookingId, "audits"));
+    const nextAudits = auditSnap.docs
+      .flatMap((row) => {
+        const audit = auditFromData(row.id, row.data() as Record<string, unknown>);
+        return audit ? [audit] : [];
+      })
+      .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+    const people: Record<string, { name: string; photo: string }> = {};
+    await Promise.all(
+      [...new Set(nextAudits.map((audit) => audit.customerId))].map(async (customerId) => {
+        try {
+          const customer = await getDoc(doc(getFirebaseFirestore(), "customers", customerId));
+          const data = customer.exists() ? customer.data() : {};
+          const billingName = data.billingName;
+          const photo = data.photo;
+          people[customerId] = {
+            name: typeof billingName === "string" && billingName.trim() ? billingName.trim() : "Unnamed customer",
+            photo: typeof photo === "string" ? photo : "",
+          };
+        } catch {
+          people[customerId] = { name: "Unnamed customer", photo: "" };
+        }
+      }),
+    );
+    return { audits: attachStatusAssets(nextAudits), recorders: people, error: "" };
+  } catch (error) {
+    return { audits: [], recorders: {}, error: auditTrailError(error) };
+  }
+}
+
 function AuditTrailHold() {
   return (
     <div className={styles.listTable} aria-busy="true">
@@ -170,60 +214,42 @@ function AuditTrailHold() {
 }
 
 /** Full customer audit trail. Same fields and photos as the former audits page. */
-export function CustomerBookingAuditTrail({ bookingId }: { bookingId: string }) {
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [audits, setAudits] = useState<BookingAudit[]>([]);
-  const [recorders, setRecorders] = useState<Record<string, { name: string; photo: string }>>({});
+export function CustomerBookingAuditTrail({
+  bookingId,
+  trail,
+}: {
+  bookingId: string;
+  trail?: BookingAuditTrailData;
+}) {
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(trail ? (trail.error ? "error" : "ready") : "loading");
+  const [audits, setAudits] = useState<BookingAudit[]>(trail?.audits ?? []);
+  const [recorders, setRecorders] = useState<Record<string, { name: string; photo: string }>>(trail?.recorders ?? {});
   const [preview, setPreview] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(trail?.error ?? "");
 
   useEffect(() => {
+    if (trail) {
+      setAudits(trail.audits);
+      setRecorders(trail.recorders);
+      setMessage(trail.error);
+      setStatus(trail.error ? "error" : "ready");
+      return;
+    }
     let alive = true;
     async function load() {
       setStatus("loading");
-      try {
-        const auditSnap = await getDocs(collection(getFirebaseFirestore(), "bookings", bookingId, "audits"));
-        if (!alive) return;
-        const nextAudits = auditSnap.docs
-          .flatMap((row) => {
-            const audit = auditFromData(row.id, row.data() as Record<string, unknown>);
-            return audit ? [audit] : [];
-          })
-          .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
-        const people: Record<string, { name: string; photo: string }> = {};
-        await Promise.all(
-          [...new Set(nextAudits.map((audit) => audit.customerId))].map(async (customerId) => {
-            try {
-              const customer = await getDoc(doc(getFirebaseFirestore(), "customers", customerId));
-              const data = customer.exists() ? customer.data() : {};
-              const billingName = data.billingName;
-              const photo = data.photo;
-              people[customerId] = {
-                name: typeof billingName === "string" && billingName.trim() ? billingName.trim() : "Unnamed customer",
-                photo: typeof photo === "string" ? photo : "",
-              };
-            } catch {
-              people[customerId] = { name: "Unnamed customer", photo: "" };
-            }
-          }),
-        );
-        if (!alive) return;
-        setAudits(attachStatusAssets(nextAudits));
-        setRecorders(people);
-        setMessage("");
-        setStatus("ready");
-      } catch (error) {
-        if (!alive) return;
-        const code = error && typeof error === "object" && "code" in error ? String((error as { code: unknown }).code) : "";
-        setStatus("error");
-        setMessage(code.includes("permission-denied") ? "This phone cannot read these audits." : "Could not load these audits.");
-      }
+      const next = await loadBookingAuditTrail(bookingId);
+      if (!alive) return;
+      setAudits(next.audits);
+      setRecorders(next.recorders);
+      setMessage(next.error);
+      setStatus(next.error ? "error" : "ready");
     }
     void load();
     return () => {
       alive = false;
     };
-  }, [bookingId]);
+  }, [bookingId, trail]);
 
   if (status === "loading") return <AuditTrailHold />;
 

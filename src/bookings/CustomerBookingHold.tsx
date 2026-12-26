@@ -65,6 +65,7 @@ export function CustomerBookingHold({ id }: { id: string }) {
                 <Shimmer className={styles.holdDate} />
               </div>
             </div>
+            <Shimmer width="6.5rem" />
           </Section>
 
           <Section id="customer" title="Customer">
