@@ -6,12 +6,14 @@ import { createRequestedInquiry } from "@/bookings/requestedInquiry";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Shimmer } from "@/components/Shimmer";
 import { useCatalog } from "@/products/CatalogProvider";
+import { type EnquiryHandover } from "@/lib/newCustomerForm";
 import frame from "@/components/account/AccountTabs.module.css";
 import { useCart } from "./CartProvider";
 import { clearCustomerCartLines } from "./firestoreCart";
 import { officeHourLabel, officeHourRangeOk, officeHourTimes, officeHoursRangeLabel } from "./officeHours";
 import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import { useRentalDates } from "./RentalDatesProvider";
+import { TimeMenu } from "./TimeMenu";
 import styles from "./CartLines.module.css";
 
 const PROFILE_CHECKOUT_ERROR = "Complete your profile before checkout.";
@@ -25,11 +27,12 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [requested, setRequested] = useState(false);
+  const [handover, setHandover] = useState<EnquiryHandover | "">("");
   const times = officeHourTimes();
 
   const blocked = Boolean(account.ready && account.signedIn && (!account.completion || !account.completion.complete));
   const timesReady = officeHourRangeOk(cart.deliveryDate, cart.deliveryTime, cart.pickupDate, cart.pickupTime);
-  const datesReady = Boolean(cart.deliveryDate && cart.pickupDate && timesReady);
+  const datesReady = Boolean(cart.deliveryDate && cart.pickupDate && timesReady && handover);
 
   if (!account.ready || !cart.ready) {
     return (
@@ -42,7 +45,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   if (!account.signedIn || cart.lines.length === 0) return null;
 
   async function onCheckout() {
-    if (!datesReady || sending || requested) return;
+    if (!datesReady || sending || requested || !handover) return;
     if (!account.completion?.complete) {
       setError(PROFILE_CHECKOUT_ERROR);
       router.replace("/profile/");
@@ -64,6 +67,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
         pickupDate: cart.pickupDate,
         deliveryTime: cart.deliveryTime,
         pickupTime: cart.pickupTime,
+        handover,
         catalog,
       });
       if ("error" in result) {
@@ -90,37 +94,60 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
       </h2>
       <div className={styles.breakdown}>
         <p className={styles.breakdownDays}>{days ? `${days} days` : "Choose an end date after the start date."}</p>
+        <fieldset className={styles.handover}>
+          <legend>Handover</legend>
+          <label className={styles.handoverChoice}>
+            <input
+              type="radio"
+              name="handover"
+              value="home_delivery"
+              checked={handover === "home_delivery"}
+              onChange={() => setHandover("home_delivery")}
+            />
+            Home delivery
+          </label>
+          <label className={styles.handoverChoice}>
+            <input
+              type="radio"
+              name="handover"
+              value="store_pickup"
+              checked={handover === "store_pickup"}
+              onChange={() => setHandover("store_pickup")}
+            />
+            Store Pickup
+          </label>
+        </fieldset>
         <div className={styles.times}>
-          <label className={styles.timeField}>
-            Delivery time
-            <select
-              name="deliveryTime"
-              value={cart.deliveryTime}
-              onChange={(event) => dates.chooseTimes({ startTime: event.target.value, endTime: cart.pickupTime })}
-            >
-              <option value="">Select time</option>
-              {times.map((time) => (
-                <option key={time} value={time}>
-                  {officeHourLabel(time)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={styles.timeField}>
-            Pickup time
-            <select
-              name="pickupTime"
-              value={cart.pickupTime}
-              onChange={(event) => dates.chooseTimes({ startTime: cart.deliveryTime, endTime: event.target.value })}
-            >
-              <option value="">Select time</option>
-              {times.map((time) => (
-                <option key={time} value={time}>
-                  {officeHourLabel(time)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className={styles.timeRow}>
+            <div className={styles.timeField}>
+              <label id="delivery-time-label" htmlFor="delivery-time">
+                Delivery
+              </label>
+              <TimeMenu
+                id="delivery-time"
+                labelledBy="delivery-time-label"
+                value={cart.deliveryTime}
+                options={times}
+                placeholder="9:30…"
+                formatOption={officeHourLabel}
+                onChange={(startTime) => dates.chooseTimes({ startTime, endTime: cart.pickupTime })}
+              />
+            </div>
+            <div className={styles.timeField}>
+              <label id="pickup-time-label" htmlFor="pickup-time">
+                Pickup
+              </label>
+              <TimeMenu
+                id="pickup-time"
+                labelledBy="pickup-time-label"
+                value={cart.pickupTime}
+                options={times}
+                placeholder="9:30…"
+                formatOption={officeHourLabel}
+                onChange={(endTime) => dates.chooseTimes({ startTime: cart.deliveryTime, endTime })}
+              />
+            </div>
+          </div>
           <p className={styles.meta}>Office hours {officeHoursRangeLabel()}.</p>
           {cart.deliveryDate &&
           cart.pickupDate &&

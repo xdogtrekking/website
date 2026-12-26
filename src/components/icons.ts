@@ -34,6 +34,7 @@ export const glyphs = {
   "chevron-left": "<path d=\"M17 7l-7 7 7 7\" />",
   /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
   "chevron-right": "<path d=\"M11 7l7 7-7 7\" />",
+  "chevron-down": "<path d=\"M7 11l7 7 7-7\" />",
   "arrow-right": "<path d=\"M5.5 14h17M16.5 8l6 6-6 6\" />",
   "calendar": "<rect x=\"4.5\" y=\"6\" width=\"19\" height=\"17.5\" rx=\"2.5\" /><path d=\"M4.5 11.5h19M9.5 4v4M18.5 4v4\" />",
   /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */

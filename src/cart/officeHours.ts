@@ -30,6 +30,60 @@ export function isOfficeHourTime(value: string): boolean {
   return officeHourTimes().includes(value);
 }
 
+/** True when typed text such as `930` or `9:30` matches this office-hour slot. */
+export function officeHourMatchesQuery(time: string, query: string): boolean {
+  const raw = query.trim().toLowerCase();
+  if (!raw) return true;
+  const label = officeHourLabel(time).toLowerCase();
+  if (label.includes(raw)) return true;
+
+  const wantsPm = raw.includes("pm");
+  const wantsAm = raw.includes("am");
+  if (wantsPm && !label.includes("pm")) return false;
+  if (wantsAm && !label.includes("am")) return false;
+
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return wantsPm || wantsAm;
+
+  const minutes = clockMinutes(time);
+  if (minutes == null) return false;
+  const hour24 = Math.floor(minutes / 60);
+  const minute = String(minutes % 60).padStart(2, "0");
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  const hour12Text = String(hour12);
+  const hour24Text = String(hour24);
+  const hour24Pad = String(hour24).padStart(2, "0");
+
+  const hourValue = Number(digits);
+  const hourQuery = digits.length <= 2 && hourValue >= 9 && hourValue <= 22;
+
+  if (digits.length === 1) {
+    return hour12Text === digits || hour12Text.startsWith(digits) || hour24Text === digits;
+  }
+
+  if (digits.length === 2) {
+    if (hourQuery) {
+      return hour12Text === digits || hour24Text === digits || hour24Pad === digits || hour12Text.padStart(2, "0") === digits;
+    }
+    return hour12 < 10 && digits[0] === hour12Text && minute.startsWith(digits[1] ?? "");
+  }
+
+  if (digits.length === 3) {
+    const tail = digits.slice(1);
+    if ((tail === "00" || tail === "30") && hour12 < 10 && digits[0] === hour12Text) {
+      return minute === tail;
+    }
+    const head = Number(digits.slice(0, 2));
+    if (head >= 10 && head <= 22) {
+      const hourHit = hour12 === head || hour24 === head;
+      return hourHit && minute.startsWith(digits[2] ?? "");
+    }
+    return false;
+  }
+
+  return `${hour24Pad}${minute}` === digits || `${hour12Text.padStart(2, "0")}${minute}` === digits;
+}
+
 /** 12-hour IST label for a stored shop clock. */
 export function officeHourLabel(time: string): string {
   const minutes = clockMinutes(time);

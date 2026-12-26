@@ -236,9 +236,41 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.handover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.handover legend {
+  padding: 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-dark);
+}
+
+.handoverChoice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--space-48);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-dark);
+}
+
 .times {
   display: flex;
   flex-direction: column;
+  gap: var(--space-12);
+}
+
+.timeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-12);
 }
 
@@ -246,31 +278,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+  min-width: 0;
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-semibold);
   color: var(--text-dark);
-}
-
-.timeField select {
-  min-height: var(--space-48);
-  padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  font: inherit;
-  font-size: var(--font-size-16);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-dark);
-}
-
-.timeField select:hover {
-  border-color: var(--border-hover);
-}
-
-.timeField select:focus-visible {
-  outline: none;
-  border-color: var(--border-focus);
-  box-shadow: var(--shadow-focus);
 }
 
 .breakdown {

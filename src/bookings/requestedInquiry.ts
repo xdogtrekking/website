@@ -5,6 +5,7 @@ import { officeHourRangeOk, officeHoursRangeLabel } from "@/cart/officeHours";
 import { cartSecurityDeposit, quoteCart, type RentalCatalog } from "@/cart/rentalPrice";
 import type { BookingDayPrice, BookingItem, BookingTotalPrices } from "@/lib/bookings";
 import { getFirebaseFirestore } from "@/lib/firebase";
+import { handoverLabel, type EnquiryHandover } from "@/lib/newCustomerForm";
 
 export type RequestedInquiryInput = {
   customerId: string;
@@ -14,6 +15,7 @@ export type RequestedInquiryInput = {
   pickupDate: string;
   deliveryTime: string;
   pickupTime: string;
+  handover: EnquiryHandover;
   catalog: RentalCatalog;
 };
 
@@ -39,6 +41,7 @@ export type RequestedAuditWrite = {
   audience: ["customer", "admin"];
   customerId: string;
   at: string;
+  customerNotes: string;
 };
 
 function inquiryTimestamp(): string {
@@ -90,6 +93,9 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
   if (input.lines.length > 8) return { error: "A booking can hold at most 8 lines." };
   const days = quoteCart(input.lines, input.deliveryDate, input.pickupDate, input.catalog);
   if (!days.complete || days.days == null) return { error: "Every cart line needs a rental price for these dates." };
+  if (input.handover !== "home_delivery" && input.handover !== "store_pickup") {
+    return { error: "Choose Home delivery or Store Pickup." };
+  }
   if (!officeHourRangeOk(input.deliveryDate, input.deliveryTime, input.pickupDate, input.pickupTime)) {
     return { error: `Choose delivery and pickup times during office hours, ${officeHoursRangeLabel()}.` };
   }
@@ -133,6 +139,7 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
       audience: ["customer", "admin"],
       customerId: input.customerId,
       at,
+      customerNotes: handoverLabel(input.handover),
     },
   };
 }
