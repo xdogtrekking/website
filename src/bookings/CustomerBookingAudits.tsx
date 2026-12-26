@@ -47,7 +47,7 @@ function isBookingStatus(value: AuditEventType): value is BookingStatus {
   return value !== "others";
 }
 
-/** Older writes put confirm photos or invoice-forfeit notes on a following others row. */
+/** Older writes put confirm photos or customer notes on a following others row. */
 function attachStatusAssets(audits: BookingAudit[]): BookingAudit[] {
   const skip = new Set<string>();
   const folded = new Map<string, BookingAudit>();
@@ -57,15 +57,15 @@ function attachStatusAssets(audits: BookingAudit[]): BookingAudit[] {
     const older = audits[index + 1];
     if (!older || older.eventType !== "others" || older.customerId !== audit.customerId) continue;
     const photoFold = !(audit.assets && audit.assets.length > 0) && Boolean(older.assets && older.assets.length > 0);
-    const forfeitFold = audit.eventType === "cancelled" && Boolean(older.notes?.includes("invoice forfeited"));
-    if (!photoFold && !forfeitFold) continue;
-    const notes =
-      audit.notes && older.notes && audit.notes === older.notes
-        ? audit.notes
-        : [audit.notes, older.notes].filter(Boolean).join(". ");
+    const notesFold = !(audit.customerNotes) && Boolean(older.customerNotes);
+    if (!photoFold && !notesFold) continue;
+    const customerNotes =
+      audit.customerNotes && older.customerNotes && audit.customerNotes === older.customerNotes
+        ? audit.customerNotes
+        : [audit.customerNotes, older.customerNotes].filter(Boolean).join(". ");
     folded.set(audit.id, {
       ...audit,
-      ...(notes ? { notes } : {}),
+      ...(customerNotes ? { customerNotes } : {}),
       ...(photoFold && older.assets ? { assets: older.assets } : {}),
     });
     skip.add(older.id);
@@ -296,7 +296,7 @@ export function CustomerBookingAudits() {
                     ) : (
                       <span className={styles.auditEmpty} />
                     )}
-                    {audit.notes ? <p className={styles.auditNotes}>{audit.notes}</p> : null}
+                    {audit.customerNotes ? <p className={styles.auditNotes}>{audit.customerNotes}</p> : null}
                     {audit.assets && audit.assets.length > 0 ? (
                       <div className={styles.auditAssets}>
                         {audit.assets.map((asset) => (
