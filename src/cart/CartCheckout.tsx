@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 import { createRequestedInquiry } from "@/bookings/requestedInquiry";
 import { handoverLegLabels } from "@/lib/bookings";
 import { useAccountStatus } from "@/components/account/accountStatus";
-import { Shimmer } from "@/components/Shimmer";
 import { useCatalog } from "@/products/CatalogProvider";
 import { NavDates } from "@/nav/NavDates";
-import frame from "@/components/account/AccountTabs.module.css";
 import { useCart } from "./CartProvider";
 import { clearCustomerCartLines } from "./firestoreCart";
 import { officeHourLabel, officeHourRangeOk, officeHourTimes, officeHoursRangeLabel } from "./officeHours";
@@ -36,15 +34,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const timesReady = officeHourRangeOk(cart.deliveryDate, cart.deliveryTime, cart.pickupDate, cart.pickupTime);
   const datesReady = Boolean(cart.deliveryDate && cart.pickupDate && timesReady && handover);
 
-  if (!account.ready || !cart.ready) {
-    return (
-      <div className={frame.status} aria-busy="true">
-        <Shimmer className={frame.sentence} />
-      </div>
-    );
-  }
-
-  if (!account.signedIn || cart.lines.length === 0) return null;
+  if (!account.ready || !cart.ready || !account.signedIn || cart.lines.length === 0) return null;
 
   async function onCheckout() {
     if (!datesReady || sending || requested || !handover) return;
@@ -96,79 +86,83 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
           Dates
         </h2>
         <NavDates place="cart" />
+        <div className={styles.times}>
+          <div className={styles.timeRow}>
+            <div className={styles.timeField}>
+              <label id="delivery-time-label" htmlFor="delivery-time">
+                {legs.start}
+              </label>
+              <TimeMenu
+                id="delivery-time"
+                labelledBy="delivery-time-label"
+                value={cart.deliveryTime}
+                options={times}
+                placeholder="9:30…"
+                formatOption={officeHourLabel}
+                onChange={(startTime) => dates.chooseTimes({ startTime, endTime: cart.pickupTime })}
+              />
+            </div>
+            <div className={styles.timeField}>
+              <label id="pickup-time-label" htmlFor="pickup-time">
+                {legs.end}
+              </label>
+              <TimeMenu
+                id="pickup-time"
+                labelledBy="pickup-time-label"
+                value={cart.pickupTime}
+                options={times}
+                placeholder="9:30…"
+                formatOption={officeHourLabel}
+                onChange={(endTime) => dates.chooseTimes({ startTime: cart.deliveryTime, endTime })}
+              />
+            </div>
+          </div>
+          <p className={styles.meta}>Office hours {officeHoursRangeLabel()}.</p>
+          {cart.deliveryDate &&
+          cart.pickupDate &&
+          cart.deliveryTime &&
+          cart.pickupTime &&
+          cart.deliveryDate === cart.pickupDate &&
+          cart.pickupTime < cart.deliveryTime ? (
+            <p className={styles.error} role="alert">
+              {legs.end} time must be on or after {legs.start.toLowerCase()} time.
+            </p>
+          ) : null}
+        </div>
+        <p className={styles.breakdownDays}>{days ? `${days} days` : "Choose an end date after the start date."}</p>
       </section>
-      <section className={styles.checkout} aria-labelledby="cart-checkout">
-        <h2 id="cart-checkout" className={styles.checkoutTitle}>
-          Request Booking
+      <section className={styles.checkout} aria-labelledby="cart-handover">
+        <h2 id="cart-handover" className={styles.checkoutTitle}>
+          Handover
+        </h2>
+        <fieldset className={styles.handover} aria-labelledby="cart-handover">
+          <label className={styles.handoverChoice}>
+            <input
+              type="radio"
+              name="handover"
+              value="home_delivery"
+              checked={handover === "home_delivery"}
+              onChange={() => cart.chooseHandover("home_delivery")}
+            />
+            Home delivery
+          </label>
+          <label className={styles.handoverChoice}>
+            <input
+              type="radio"
+              name="handover"
+              value="store_pickup"
+              checked={handover === "store_pickup"}
+              onChange={() => cart.chooseHandover("store_pickup")}
+            />
+            Store Pickup
+          </label>
+        </fieldset>
+      </section>
+      <section className={styles.checkout} aria-labelledby="cart-total">
+        <h2 id="cart-total" className={styles.checkoutTitle}>
+          Total
         </h2>
         <div className={styles.breakdown}>
-          <p className={styles.breakdownDays}>{days ? `${days} days` : "Choose an end date after the start date."}</p>
-          <fieldset className={styles.handover}>
-            <legend>Handover</legend>
-            <label className={styles.handoverChoice}>
-              <input
-                type="radio"
-                name="handover"
-                value="home_delivery"
-                checked={handover === "home_delivery"}
-                onChange={() => cart.chooseHandover("home_delivery")}
-              />
-              Home delivery
-            </label>
-            <label className={styles.handoverChoice}>
-              <input
-                type="radio"
-                name="handover"
-                value="store_pickup"
-                checked={handover === "store_pickup"}
-                onChange={() => cart.chooseHandover("store_pickup")}
-              />
-              Store Pickup
-            </label>
-          </fieldset>
-          <div className={styles.times}>
-            <div className={styles.timeRow}>
-              <div className={styles.timeField}>
-                <label id="delivery-time-label" htmlFor="delivery-time">
-                  {legs.start}
-                </label>
-                <TimeMenu
-                  id="delivery-time"
-                  labelledBy="delivery-time-label"
-                  value={cart.deliveryTime}
-                  options={times}
-                  placeholder="9:30…"
-                  formatOption={officeHourLabel}
-                  onChange={(startTime) => dates.chooseTimes({ startTime, endTime: cart.pickupTime })}
-                />
-              </div>
-              <div className={styles.timeField}>
-                <label id="pickup-time-label" htmlFor="pickup-time">
-                  {legs.end}
-                </label>
-                <TimeMenu
-                  id="pickup-time"
-                  labelledBy="pickup-time-label"
-                  value={cart.pickupTime}
-                  options={times}
-                  placeholder="9:30…"
-                  formatOption={officeHourLabel}
-                  onChange={(endTime) => dates.chooseTimes({ startTime: cart.deliveryTime, endTime })}
-                />
-              </div>
-            </div>
-            <p className={styles.meta}>Office hours {officeHoursRangeLabel()}.</p>
-            {cart.deliveryDate &&
-            cart.pickupDate &&
-            cart.deliveryTime &&
-            cart.pickupTime &&
-            cart.deliveryDate === cart.pickupDate &&
-            cart.pickupTime < cart.deliveryTime ? (
-              <p className={styles.error} role="alert">
-                {legs.end} time must be on or after {legs.start.toLowerCase()} time.
-              </p>
-            ) : null}
-          </div>
           <ul className={styles.breakdownList}>
             {cart.lines.map((line) => {
               const name = cartLineCatalogName(line, catalog);
@@ -208,6 +202,11 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
           </p>
         </div>
         {quote.total == null ? <p className={styles.meta}>The total shows when every line has a rental price.</p> : null}
+      </section>
+      <section className={styles.checkout} aria-labelledby="cart-checkout">
+        <h2 id="cart-checkout" className={styles.checkoutTitle}>
+          Request Booking
+        </h2>
         {blocked ? (
           <>
             <p className={styles.error} role="alert">

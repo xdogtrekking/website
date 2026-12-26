@@ -8,7 +8,6 @@ import { CartCheckout } from "./CartCheckout";
 import { CartLines } from "./CartLines";
 import { writeCustomerCartConfig } from "./firestoreCart";
 import { quoteCart } from "./rentalPrice";
-import styles from "./CartLines.module.css";
 
 /** Cart listing and locked checkout. Dates stay off the line and write to cart/config. */
 export function CartBoard() {
@@ -16,7 +15,6 @@ export function CartBoard() {
   const catalog = useCatalog();
   const account = useAccountStatus();
 
-  const ready = account.ready && cart.ready && account.signedIn;
   const quote = useMemo(
     () => quoteCart(cart.lines, cart.deliveryDate, cart.pickupDate, catalog),
     [cart.lines, cart.deliveryDate, cart.pickupDate, catalog],
@@ -49,7 +47,6 @@ export function CartBoard() {
   return (
     <>
       <CartLines quote={quote} />
-      {ready && quote.days ? <p className={styles.meta}>{quote.days} rental days</p> : null}
       <CartCheckout quote={quote} />
     </>
   );
