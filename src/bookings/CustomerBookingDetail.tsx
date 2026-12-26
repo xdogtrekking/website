@@ -12,6 +12,7 @@ import {
   bookingWhen,
   isBookingId,
   type BookingDoc,
+  type BookingStatus,
 } from "@/lib/bookings";
 import { getFirebaseFirestore, getFirebaseStorage } from "@/lib/firebase";
 import { gstOnAmount, rentalAmountForDays, rupees } from "@/cart/rentalPrice";
@@ -83,6 +84,11 @@ function invoiceStoragePath(booking: BookingDoc): string {
   const stored = booking.invoice ?? "";
   if (stored.startsWith("bookings/") && stored.endsWith("/invoice.pdf")) return stored;
   return `bookings/${booking.id}/invoice.pdf`;
+}
+
+/** Invoice PDF is written on confirm. Later statuses keep it; cancelled forfeits it. */
+function canFetchInvoice(status: BookingStatus): boolean {
+  return status === "confirmed" || status === "delivered" || status === "returned" || status === "completed";
 }
 
 async function invoiceUrl(path: string): Promise<string | null> {
@@ -179,10 +185,9 @@ export function CustomerBookingDetail() {
             photo: photo?.listingUrl || photo?.url || record?.ogImageUrl || "",
           } satisfies LineView;
         });
-        const canOpenInvoice = next.status !== "pending" && next.status !== "requested";
         const [chosen, invoice, nextTrail] = await Promise.all([
           loadCustomer(next.customerId),
-          canOpenInvoice ? invoiceUrl(invoiceStoragePath(next)) : Promise.resolve(null),
+          canFetchInvoice(next.status) ? invoiceUrl(invoiceStoragePath(next)) : Promise.resolve(null),
           loadBookingAuditTrail(next.id),
         ]);
         if (!alive) return;
