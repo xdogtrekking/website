@@ -141,6 +141,18 @@ export function handoverLegLabels(handover: BookingHandover | "" | null | undefi
   };
 }
 
+/** Chevron labels. Store pickup shows Pickup and Dropoff. Stored statuses stay delivered and returned. */
+export function bookingStatusChevronLabel(
+  status: BookingStatus,
+  handover: BookingHandover | "" | null | undefined,
+): string {
+  if (handover === "store_pickup") {
+    if (status === "delivered") return "Pickup";
+    if (status === "returned") return "Dropoff";
+  }
+  return status;
+}
+
 function paymentFrom(value: unknown): BookingPayment | undefined {
   if (!value || typeof value !== "object") return undefined;
   const row = value as Record<string, unknown>;

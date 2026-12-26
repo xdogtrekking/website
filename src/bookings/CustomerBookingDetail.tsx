@@ -239,7 +239,12 @@ export function CustomerBookingDetail() {
 
   return (
     <div className={styles.desk}>
-      <CustomerBookingStatus type={booking.type} status={booking.status} paid={Boolean(booking.payment)} />
+      <CustomerBookingStatus
+        type={booking.type}
+        status={booking.status}
+        paid={Boolean(booking.payment)}
+        handover={booking.handover}
+      />
       <div className={styles.identityStrip}>
         <span className={styles.hitName}>{booking.id}</span>
         <span className={styles.hitMeta}>{booking.type}</span>
