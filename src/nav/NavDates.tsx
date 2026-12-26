@@ -2,9 +2,11 @@
 
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
+import { useCart } from "@/cart/CartProvider";
 import { displayRentalDate, useRentalDates } from "@/cart/RentalDatesProvider";
 import { rentalDayAllowed, rentalDays, rentalWithinLimit } from "@/cart/rentalPrice";
 import { Icon } from "@/components/Icon";
+import { handoverLegLabels } from "@/lib/bookings";
 import { RentalCalendar } from "./RentalCalendar";
 import styles from "./NavDates.module.css";
 
@@ -28,6 +30,8 @@ function orderedRange(first: string, second: string): { start: string; end: stri
 /** The only date control. Draft taps stay in the panel until confirm writes the shared dates. A second tap on the selected start clears the draft. Same-day pickup needs the Pickup field, then that same date. */
 export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
   const dates = useRentalDates();
+  const cart = useCart();
+  const legs = handoverLegLabels(cart.handover);
   const [open, setOpen] = useState(false);
   const [draftStart, setDraftStart] = useState("");
   const [draftEnd, setDraftEnd] = useState("");
@@ -117,15 +121,15 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
   }
 
   const hint = !draftStart
-    ? "Tap your delivery date."
+    ? `Tap your ${legs.start.toLowerCase()} date.`
     : !draftEnd
-      ? "Tap your pickup date."
+      ? `Tap your ${legs.end.toLowerCase()} date.`
       : `${dayCountLabel(draftDays)} rental.`;
 
   const confirmLabel = !draftStart
-    ? "Select delivery date"
+    ? `Select ${legs.start.toLowerCase()} date`
     : !draftEnd
-      ? "Select pickup date"
+      ? `Select ${legs.end.toLowerCase()} date`
       : dayCountLabel(draftDays);
 
   const panel = open ? (
@@ -151,7 +155,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
               setSameDayArmed(false);
             }}
           >
-            <span className={styles.cardLabel}>Delivery date</span>
+            <span className={styles.cardLabel}>{legs.startDate}</span>
             <span className={styles.cardValue}>{shortDate(draftStart)}</span>
           </button>
           <span className={styles.rangeArrow} aria-hidden>
@@ -167,7 +171,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
               setSameDayArmed(true);
             }}
           >
-            <span className={styles.cardLabel}>Pickup date</span>
+            <span className={styles.cardLabel}>{legs.endDate}</span>
             <span className={styles.cardValue}>{shortDate(draftEnd)}</span>
           </button>
         </div>
@@ -206,7 +210,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
         onClick={openPanel}
       >
         <span className={styles.slot}>
-          <span className={styles.slotLabel}>Delivery date</span>
+          <span className={styles.slotLabel}>{legs.startDate}</span>
           <span className={styles.slotValue} data-rental-date="delivery" suppressHydrationWarning>
             {dates.start ? shortDate(dates.start) : delivery}
           </span>
@@ -215,7 +219,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
           <Icon name="chevron-right" size={18} />
         </span>
         <span className={styles.slot}>
-          <span className={styles.slotLabel}>Pickup date</span>
+          <span className={styles.slotLabel}>{legs.endDate}</span>
           <span className={styles.slotValue} data-rental-date="pickup" suppressHydrationWarning>
             {dates.end ? shortDate(dates.end) : pickup}
           </span>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createRequestedInquiry } from "@/bookings/requestedInquiry";
+import { handoverLegLabels } from "@/lib/bookings";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Shimmer } from "@/components/Shimmer";
 import { useCatalog } from "@/products/CatalogProvider";
@@ -27,6 +28,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const [sending, setSending] = useState(false);
   const [requested, setRequested] = useState(false);
   const handover = cart.handover;
+  const legs = handoverLegLabels(handover);
   const times = officeHourTimes();
 
   const blocked = Boolean(account.ready && account.signedIn && (!account.completion || !account.completion.complete));
@@ -120,7 +122,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
           <div className={styles.timeRow}>
             <div className={styles.timeField}>
               <label id="delivery-time-label" htmlFor="delivery-time">
-                Delivery
+                {legs.start}
               </label>
               <TimeMenu
                 id="delivery-time"
@@ -134,7 +136,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             </div>
             <div className={styles.timeField}>
               <label id="pickup-time-label" htmlFor="pickup-time">
-                Pickup
+                {legs.end}
               </label>
               <TimeMenu
                 id="pickup-time"
@@ -155,7 +157,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
           cart.deliveryDate === cart.pickupDate &&
           cart.pickupTime < cart.deliveryTime ? (
             <p className={styles.error} role="alert">
-              Pickup time must be on or after delivery time.
+              {legs.end} time must be on or after {legs.start.toLowerCase()} time.
             </p>
           ) : null}
         </div>

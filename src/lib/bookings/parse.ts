@@ -115,6 +115,32 @@ export function bookingHandoverLabel(value: BookingHandover): "Home delivery" | 
   return value === "home_delivery" ? "Home delivery" : "Store Pickup";
 }
 
+/** Customer-facing start and end names. Store pickup uses Pickup and Dropoff. Field names stay delivery and pickup. */
+export function handoverLegLabels(handover: BookingHandover | "" | null | undefined): {
+  start: "Delivery" | "Pickup";
+  end: "Pickup" | "Dropoff";
+  pair: "Delivery & Pickup" | "Pickup & Dropoff";
+  startDate: "Delivery date" | "Pickup date";
+  endDate: "Pickup date" | "Dropoff date";
+} {
+  if (handover === "store_pickup") {
+    return {
+      start: "Pickup",
+      end: "Dropoff",
+      pair: "Pickup & Dropoff",
+      startDate: "Pickup date",
+      endDate: "Dropoff date",
+    };
+  }
+  return {
+    start: "Delivery",
+    end: "Pickup",
+    pair: "Delivery & Pickup",
+    startDate: "Delivery date",
+    endDate: "Pickup date",
+  };
+}
+
 function paymentFrom(value: unknown): BookingPayment | undefined {
   if (!value || typeof value !== "object") return undefined;
   const row = value as Record<string, unknown>;

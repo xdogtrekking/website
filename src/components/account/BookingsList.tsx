@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { collection, getDocs, orderBy, query, where } from "firebase/firestore";
-import { bookingDetailHref, bookingFromData, bookingHandoverLabel, bookingWhen, type BookingDoc } from "@/lib/bookings";
+import { bookingDetailHref, bookingFromData, bookingHandoverLabel, bookingWhen, handoverLegLabels, type BookingDoc } from "@/lib/bookings";
 import { getFirebaseFirestore } from "@/lib/firebase";
 import { rupees } from "@/cart/rentalPrice";
 import { Shimmer } from "@/components/Shimmer";
@@ -93,47 +93,52 @@ export function BookingsList() {
 
   return (
     <ul className={styles.list}>
-      {rows.map((row) => (
-        <li key={row.id} className={styles.card}>
-          <p className={styles.heading}>
-            <Link href={bookingDetailHref(row.id)}>
-              {row.type === "offline" ? "In-store" : "Online"} · {row.status}
-            </Link>
-          </p>
-          <p className={styles.meta}>Delivery {bookingWhen(row.deliveryDate)}</p>
-          <p className={styles.meta}>
-            Pickup {bookingWhen(row.pickupDate)} · {row.days} days
-          </p>
-          {row.handover ? <p className={styles.meta}>{bookingHandoverLabel(row.handover)}</p> : null}
-          <p className={styles.meta}>{row.id}</p>
-          <dl className={styles.split}>
-            <div>
-              <dt>Rental</dt>
-              <dd>{rupees(row.totalPrices.rental)}</dd>
-            </div>
-            {row.totalPrices.delivery > 0 ? (
+      {rows.map((row) => {
+        const legs = handoverLegLabels(row.handover);
+        return (
+          <li key={row.id} className={styles.card}>
+            <p className={styles.heading}>
+              <Link href={bookingDetailHref(row.id)}>
+                {row.type === "offline" ? "In-store" : "Online"} · {row.status}
+              </Link>
+            </p>
+            <p className={styles.meta}>
+              {legs.start} {bookingWhen(row.deliveryDate)}
+            </p>
+            <p className={styles.meta}>
+              {legs.end} {bookingWhen(row.pickupDate)} · {row.days} days
+            </p>
+            {row.handover ? <p className={styles.meta}>{bookingHandoverLabel(row.handover)}</p> : null}
+            <p className={styles.meta}>{row.id}</p>
+            <dl className={styles.split}>
               <div>
-                <dt>Delivery</dt>
-                <dd>{rupees(row.totalPrices.delivery)}</dd>
+                <dt>Rental</dt>
+                <dd>{rupees(row.totalPrices.rental)}</dd>
               </div>
-            ) : null}
-            {row.totalPrices.pickup > 0 ? (
+              {row.totalPrices.delivery > 0 ? (
+                <div>
+                  <dt>{legs.start}</dt>
+                  <dd>{rupees(row.totalPrices.delivery)}</dd>
+                </div>
+              ) : null}
+              {row.totalPrices.pickup > 0 ? (
+                <div>
+                  <dt>{legs.end}</dt>
+                  <dd>{rupees(row.totalPrices.pickup)}</dd>
+                </div>
+              ) : null}
               <div>
-                <dt>Pickup</dt>
-                <dd>{rupees(row.totalPrices.pickup)}</dd>
+                <dt>Security deposit</dt>
+                <dd>{rupees(row.totalPrices.security)}</dd>
               </div>
-            ) : null}
-            <div>
-              <dt>Security deposit</dt>
-              <dd>{rupees(row.totalPrices.security)}</dd>
-            </div>
-            <div className={styles.total}>
-              <dt>Total</dt>
-              <dd>{rupees(row.totalPrices.amount)}</dd>
-            </div>
-          </dl>
-        </li>
-      ))}
+              <div className={styles.total}>
+                <dt>Total</dt>
+                <dd>{rupees(row.totalPrices.amount)}</dd>
+              </div>
+            </dl>
+          </li>
+        );
+      })}
     </ul>
   );
 }

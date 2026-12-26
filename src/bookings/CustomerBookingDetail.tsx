@@ -7,6 +7,7 @@ import { getDownloadURL, ref } from "firebase/storage";
 import {
   bookingFromData,
   bookingHandoverLabel,
+  handoverLegLabels,
   bookingDetailHref,
   bookingWhen,
   isBookingId,
@@ -226,6 +227,7 @@ export function CustomerBookingDetail() {
   }
 
   const gstPreview = quotedGst(lines, booking.days);
+  const legs = handoverLegLabels(booking.handover);
 
   return (
     <div className={styles.desk}>
@@ -244,14 +246,14 @@ export function CustomerBookingDetail() {
           <Section id="dates" title="Dates">
             <div className={styles.dateCard}>
               <div className={styles.datePoint}>
-                <span className={styles.dateLabel}>Delivery</span>
+                <span className={styles.dateLabel}>{legs.start}</span>
                 <span className={styles.dateValue}>{bookingWhen(booking.deliveryDate)}</span>
               </div>
               <span className={styles.dateJoin} aria-hidden="true">
                 →
               </span>
               <div className={styles.datePoint}>
-                <span className={styles.dateLabel}>Pickup</span>
+                <span className={styles.dateLabel}>{legs.end}</span>
                 <span className={styles.dateValue}>{bookingWhen(booking.pickupDate)}</span>
               </div>
             </div>
@@ -358,14 +360,14 @@ export function CustomerBookingDetail() {
             </div>
           </Section>
 
-          <Section id="delivery_pickup" title="Delivery & Pickup">
+          <Section id="delivery_pickup" title={legs.pair}>
             <div className={styles.handoverPrices}>
               <p className={styles.row}>
-                <span>Delivery</span>
+                <span>{legs.start}</span>
                 <span>{rupees(booking.totalPrices.delivery)}</span>
               </p>
               <p className={styles.row}>
-                <span>Pickup</span>
+                <span>{legs.end}</span>
                 <span>{rupees(booking.totalPrices.pickup)}</span>
               </p>
             </div>
