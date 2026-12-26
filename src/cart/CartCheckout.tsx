@@ -6,7 +6,6 @@ import { createRequestedInquiry } from "@/bookings/requestedInquiry";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Shimmer } from "@/components/Shimmer";
 import { useCatalog } from "@/products/CatalogProvider";
-import { type BookingHandover } from "@/lib/bookings";
 import frame from "@/components/account/AccountTabs.module.css";
 import { useCart } from "./CartProvider";
 import { clearCustomerCartLines } from "./firestoreCart";
@@ -27,7 +26,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [requested, setRequested] = useState(false);
-  const [handover, setHandover] = useState<BookingHandover | "">("");
+  const handover = cart.handover;
   const times = officeHourTimes();
 
   const blocked = Boolean(account.ready && account.signedIn && (!account.completion || !account.completion.complete));
@@ -102,7 +101,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
               name="handover"
               value="home_delivery"
               checked={handover === "home_delivery"}
-              onChange={() => setHandover("home_delivery")}
+              onChange={() => cart.chooseHandover("home_delivery")}
             />
             Home delivery
           </label>
@@ -112,7 +111,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
               name="handover"
               value="store_pickup"
               checked={handover === "store_pickup"}
-              onChange={() => setHandover("store_pickup")}
+              onChange={() => cart.chooseHandover("store_pickup")}
             />
             Store Pickup
           </label>

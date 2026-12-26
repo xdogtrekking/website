@@ -11,6 +11,7 @@ import {
   type Unsubscribe,
 } from "firebase/firestore";
 import { getFirebaseFirestore } from "@/lib/firebase";
+import type { BookingHandover } from "@/lib/bookings";
 import {
   CART_CONFIG_ID,
   cartCollectionPath,
@@ -19,6 +20,7 @@ import {
   cartUpdatedAt,
   mintNanoId,
   quantityOk,
+  readCartConfigHandover,
   readCartLine,
   sameCartLine,
   sameComboCartLine,
@@ -39,7 +41,7 @@ function configRef(customerId: string) {
 
 export function watchCustomerCart(
   customerId: string,
-  onLines: (lines: CartLine[]) => void,
+  onCart: (cart: { lines: CartLine[]; handover: BookingHandover | "" }) => void,
   onError: () => void,
 ): Unsubscribe {
   return onSnapshot(
@@ -48,7 +50,11 @@ export function watchCustomerCart(
       const lines = snap.docs
         .map((row) => readCartLine(row.id, row.data() as Record<string, unknown>))
         .filter((line): line is CartLine => Boolean(line));
-      onLines(lines);
+      const config = snap.docs.find((row) => row.id === CART_CONFIG_ID);
+      onCart({
+        lines,
+        handover: readCartConfigHandover(config?.data() as Record<string, unknown> | undefined),
+      });
     },
     () => onError(),
   );
@@ -153,7 +159,7 @@ export async function clearCustomerCartLines(customerId: string): Promise<void> 
   );
 }
 
-/** Writes rental dates to customers/{customerId}/cart/config. Does not touch cart lines. */
+/** Writes rental dates and handover to customers/{customerId}/cart/config. Does not touch cart lines. */
 export async function writeCustomerCartConfig(
   customerId: string,
   dates: {
@@ -161,6 +167,7 @@ export async function writeCustomerCartConfig(
     pickupDate: string;
     deliveryTime: string;
     pickupTime: string;
+    handover: string;
     days: number | null;
   },
 ): Promise<void> {
@@ -170,6 +177,7 @@ export async function writeCustomerCartConfig(
     pickupDate: dates.pickupDate,
     deliveryTime: dates.deliveryTime,
     pickupTime: dates.pickupTime,
+    handover: dates.handover,
     days: dates.days,
     updatedAt: cartUpdatedAt(),
   });

@@ -1,4 +1,5 @@
 import type { Combo, Product } from "@/config/catalog";
+import type { BookingHandover } from "@/lib/bookings";
 import { cartDateTimeTimestamp } from "./officeHours";
 
 export type CartLine = {
@@ -54,36 +55,48 @@ export type CartConfigWrite = {
   customerId: string;
   deliveryDate: string;
   pickupDate: string;
+  handover: BookingHandover;
   updatedAt: string;
   days?: number;
 };
+
+export function isCartHandover(value: unknown): value is BookingHandover {
+  return value === "home_delivery" || value === "store_pickup";
+}
 
 /** Cart page days are YYYY-MM-DD. Config stores the same ISO-8601 stamp as booking dates, with the IST clock. */
 export function cartDayTimestamp(day: string, time: string): string {
   return cartDateTimeTimestamp(day, time);
 }
 
-/** Config stores only customerId, the two dates, updatedAt, and days when the cart already has them. */
+/** Config stores customerId, the two ISO datetimes, handover, updatedAt, and days when the cart already has them. */
 export function cartConfigWrite(input: {
   customerId: string;
   deliveryDate: string;
   pickupDate: string;
   deliveryTime: string;
   pickupTime: string;
+  handover: string;
   days: number | null;
   updatedAt: string;
 }): CartConfigWrite | null {
   const deliveryDate = cartDayTimestamp(input.deliveryDate, input.deliveryTime);
   const pickupDate = cartDayTimestamp(input.pickupDate, input.pickupTime);
-  if (!deliveryDate || !pickupDate) return null;
+  if (!deliveryDate || !pickupDate || !isCartHandover(input.handover)) return null;
   const payload: CartConfigWrite = {
     customerId: input.customerId,
     deliveryDate,
     pickupDate,
+    handover: input.handover,
     updatedAt: input.updatedAt,
   };
   if (input.days != null) payload.days = input.days;
   return payload;
+}
+
+/** Reads handover from cart/config. Missing or unknown values stay empty. */
+export function readCartConfigHandover(data: Record<string, unknown> | undefined): BookingHandover | "" {
+  return data && isCartHandover(data.handover) ? data.handover : "";
 }
 
 const NANO_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

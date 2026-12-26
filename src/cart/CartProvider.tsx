@@ -3,7 +3,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { useCatalog } from "@/products/CatalogProvider";
-import { itemCount, isComboAdd, validateAdd, validateComboAdd, type AddDraft, type CartLine } from "./cart";
+import type { BookingHandover } from "@/lib/bookings";
+import { isCartHandover, itemCount, isComboAdd, validateAdd, validateComboAdd, type AddDraft, type CartLine } from "./cart";
 import {
   addCustomerCartLine,
   removeCustomerCartLine,
@@ -21,6 +22,8 @@ type CartApi = {
   deliveryTime: string;
   pickupTime: string;
   days: number | null;
+  handover: BookingHandover | "";
+  chooseHandover: (handover: BookingHandover) => void;
   add: (draft: AddDraft) => Promise<{ error: string | null }>;
   setQuantity: (lineId: string, quantity: number) => void;
   remove: (lineId: string) => void;
@@ -42,8 +45,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const account = useAccountStatus();
   const dates = useRentalDates();
   const [lines, setLines] = useState<CartLine[]>([]);
+  const [handover, setHandover] = useState<BookingHandover | "">("");
   const [ready, setReady] = useState(false);
   const customerRef = useRef<string | null>(null);
+  const handoverPicked = useRef(false);
 
   useEffect(() => {
     if (!account.ready) {
@@ -54,14 +59,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
     customerRef.current = customerId;
     if (!customerId) {
       setLines([]);
+      setHandover("");
+      handoverPicked.current = false;
       setReady(true);
       return;
     }
     setReady(false);
+    setHandover("");
+    handoverPicked.current = false;
     return watchCustomerCart(
       customerId,
       (next) => {
-        setLines(next);
+        setLines(next.lines);
+        if (!handoverPicked.current) setHandover(next.handover);
         setReady(true);
       },
       () => {
@@ -114,6 +124,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     void removeCustomerCartLine(customerId, lineId);
   }
 
+  function chooseHandover(next: BookingHandover) {
+    if (!isCartHandover(next)) return;
+    handoverPicked.current = true;
+    setHandover(next);
+  }
+
   return (
     <CartContext.Provider
       value={{
@@ -125,6 +141,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         deliveryTime: dates.startTime,
         pickupTime: dates.endTime,
         days: dates.days,
+        handover,
+        chooseHandover,
         add,
         setQuantity,
         remove,

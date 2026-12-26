@@ -25,12 +25,13 @@ export function CartBoard() {
   useEffect(() => {
     const customerId = account.customerId;
     if (!account.ready || !account.signedIn || !customerId) return;
-    if (!cart.deliveryDate || !cart.pickupDate || !cart.deliveryTime || !cart.pickupTime) return;
+    if (!cart.deliveryDate || !cart.pickupDate || !cart.deliveryTime || !cart.pickupTime || !cart.handover) return;
     void writeCustomerCartConfig(customerId, {
       deliveryDate: cart.deliveryDate,
       pickupDate: cart.pickupDate,
       deliveryTime: cart.deliveryTime,
       pickupTime: cart.pickupTime,
+      handover: cart.handover,
       days: cart.days,
     });
   }, [
@@ -41,6 +42,7 @@ export function CartBoard() {
     cart.pickupDate,
     cart.deliveryTime,
     cart.pickupTime,
+    cart.handover,
     cart.days,
   ]);
 
