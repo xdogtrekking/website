@@ -217,7 +217,7 @@ export function bookingDetailHref(id: string, section?: string): string {
 }
 
 export function bookingAuditsHref(id: string): string {
-  return bookingDetailHref(id, "audit_events");
+  return bookingDetailHref(id, "events");
 }
 
 export function isBookingId(value: string): boolean {

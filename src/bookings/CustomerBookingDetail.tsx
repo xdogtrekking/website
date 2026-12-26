@@ -7,6 +7,7 @@ import { getDownloadURL, ref } from "firebase/storage";
 import {
   bookingFromData,
   bookingHandoverLabel,
+  bookingDetailHref,
   bookingWhen,
   isBookingId,
   type BookingDoc,
@@ -112,7 +113,8 @@ export function CustomerBookingDetail() {
   const router = useRouter();
   const params = useSearchParams();
   const id = params.get("id") ?? "";
-  const section = asBookingSection(params.get("section"));
+  const rawSection = params.get("section");
+  const section = asBookingSection(rawSection);
   const account = useAccountStatus();
   const catalog = useCatalog();
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "denied" | "error">("loading");
@@ -123,6 +125,10 @@ export function CustomerBookingDetail() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    if (rawSection === "audit_events" && isBookingId(id)) {
+      router.replace(bookingDetailHref(id, "events"));
+      return;
+    }
     if (!account.ready) return;
     if (!account.signedIn) {
       router.replace("/login/");
@@ -194,7 +200,7 @@ export function CustomerBookingDetail() {
     return () => {
       alive = false;
     };
-  }, [account.ready, account.signedIn, account.customerId, catalog.combos, catalog.products, id, router]);
+  }, [account.ready, account.signedIn, account.customerId, catalog.combos, catalog.products, id, rawSection, router]);
 
   useEffect(() => {
     if (status !== "ready" || !section) return;
@@ -337,18 +343,6 @@ export function CustomerBookingDetail() {
                 <span>Rental</span>
                 <span>{rupees(booking.totalPrices.rental)}</span>
               </p>
-              {booking.totalPrices.delivery > 0 ? (
-                <p className={styles.row}>
-                  <span>Delivery</span>
-                  <span>{rupees(booking.totalPrices.delivery)}</span>
-                </p>
-              ) : null}
-              {booking.totalPrices.pickup > 0 ? (
-                <p className={styles.row}>
-                  <span>Pickup</span>
-                  <span>{rupees(booking.totalPrices.pickup)}</span>
-                </p>
-              ) : null}
               <p className={styles.row}>
                 <span>Security deposit</span>
                 <span>{rupees(booking.totalPrices.security)}</span>
@@ -360,6 +354,19 @@ export function CustomerBookingDetail() {
               <p className={styles.total}>
                 <span>Total</span>
                 <span>{rupees(booking.totalPrices.amount)}</span>
+              </p>
+            </div>
+          </Section>
+
+          <Section id="delivery_pickup" title="Delivery & Pickup">
+            <div className={styles.handoverPrices}>
+              <p className={styles.row}>
+                <span>Delivery</span>
+                <span>{rupees(booking.totalPrices.delivery)}</span>
+              </p>
+              <p className={styles.row}>
+                <span>Pickup</span>
+                <span>{rupees(booking.totalPrices.pickup)}</span>
               </p>
             </div>
           </Section>
@@ -383,7 +390,7 @@ export function CustomerBookingDetail() {
         </div>
       </div>
 
-      <Section id="audit_events" title="Audit Events">
+      <Section id="events" title="Events">
         <CustomerBookingAuditTrail bookingId={booking.id} />
       </Section>
     </div>

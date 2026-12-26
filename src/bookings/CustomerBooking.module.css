@@ -516,6 +516,12 @@
   gap: var(--space-4);
 }
 
+.handoverPrices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
 .row,
 .total {
   display: flex;

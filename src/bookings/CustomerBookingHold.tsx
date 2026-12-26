@@ -118,10 +118,23 @@ export function CustomerBookingHold({ id }: { id: string }) {
               </p>
             </div>
           </Section>
+
+          <Section id="delivery_pickup" title="Delivery & Pickup">
+            <div className={styles.handoverPrices}>
+              <p className={styles.row}>
+                <span>Delivery</span>
+                <Shimmer width="4.5rem" />
+              </p>
+              <p className={styles.row}>
+                <span>Pickup</span>
+                <Shimmer width="4.5rem" />
+              </p>
+            </div>
+          </Section>
         </div>
       </div>
 
-      <Section id="audit_events" title="Audit Events">
+      <Section id="events" title="Events">
         <AuditTrailHold />
       </Section>
     </div>
