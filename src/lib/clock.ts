@@ -1,9 +1,9 @@
-/** 12-hour clock with lowercase am/pm, for example `9:00 am`. */
+/** 12-hour clock with capital AM/PM, for example `9:00 AM`. */
 export function formatClock12(hour24: number, minute: number): string {
   if (!Number.isInteger(hour24) || !Number.isInteger(minute) || hour24 < 0 || hour24 > 23 || minute < 0 || minute > 59) {
     return "";
   }
-  const suffix = hour24 >= 12 ? "pm" : "am";
+  const suffix = hour24 >= 12 ? "PM" : "AM";
   const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
   return `${hour12}:${String(minute).padStart(2, "0")} ${suffix}`;
 }

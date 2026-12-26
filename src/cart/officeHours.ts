@@ -85,7 +85,7 @@ export function officeHourMatchesQuery(time: string, query: string): boolean {
   return `${hour24Pad}${minute}` === digits || `${hour12Text.padStart(2, "0")}${minute}` === digits;
 }
 
-/** 12-hour label for a stored shop clock, for example `9:00 am`. */
+/** 12-hour label for a stored shop clock, for example `9:00 AM`. */
 export function officeHourLabel(time: string): string {
   return formatClock12FromStamp(time) || time;
 }
