@@ -352,14 +352,18 @@ export function CustomerBookingDetail() {
                 <span>Rental</span>
                 <span>{rupees(booking.totalPrices.rental)}</span>
               </p>
-              <p className={styles.row}>
-                <span>Delivery</span>
-                <span>{rupees(booking.totalPrices.delivery)}</span>
-              </p>
-              <p className={styles.row}>
-                <span>Pickup</span>
-                <span>{rupees(booking.totalPrices.pickup)}</span>
-              </p>
+              {booking.totalPrices.delivery > 0 ? (
+                <p className={styles.row}>
+                  <span>Delivery</span>
+                  <span>{rupees(booking.totalPrices.delivery)}</span>
+                </p>
+              ) : null}
+              {booking.totalPrices.pickup > 0 ? (
+                <p className={styles.row}>
+                  <span>Pickup</span>
+                  <span>{rupees(booking.totalPrices.pickup)}</span>
+                </p>
+              ) : null}
               <p className={styles.row}>
                 <span>Security deposit</span>
                 <span>{rupees(booking.totalPrices.security)}</span>

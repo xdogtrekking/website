@@ -4,7 +4,7 @@ import { Shimmer } from "@/components/Shimmer";
 import styles from "./CustomerBooking.module.css";
 
 const HOLD_CRUMBS = ["pending", "confirmed", "delivered", "returned", "completed"] as const;
-const HOLD_AMOUNTS = ["Rental", "Delivery", "Pickup", "Security deposit", "GST"] as const;
+const HOLD_AMOUNTS = ["Rental", "Security deposit", "GST"] as const;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

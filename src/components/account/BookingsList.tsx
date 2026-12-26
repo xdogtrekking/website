@@ -110,14 +110,18 @@ export function BookingsList() {
               <dt>Rental</dt>
               <dd>{rupees(row.totalPrices.rental)}</dd>
             </div>
-            <div>
-              <dt>Delivery</dt>
-              <dd>{rupees(row.totalPrices.delivery)}</dd>
-            </div>
-            <div>
-              <dt>Pickup</dt>
-              <dd>{rupees(row.totalPrices.pickup)}</dd>
-            </div>
+            {row.totalPrices.delivery > 0 ? (
+              <div>
+                <dt>Delivery</dt>
+                <dd>{rupees(row.totalPrices.delivery)}</dd>
+              </div>
+            ) : null}
+            {row.totalPrices.pickup > 0 ? (
+              <div>
+                <dt>Pickup</dt>
+                <dd>{rupees(row.totalPrices.pickup)}</dd>
+              </div>
+            ) : null}
             <div>
               <dt>Security deposit</dt>
               <dd>{rupees(row.totalPrices.security)}</dd>
