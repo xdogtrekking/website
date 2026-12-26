@@ -1,4 +1,13 @@
-export { auditFromData, bookingAuditsHref, bookingDay, bookingDetailHref, bookingFromData, isBookingId } from "./parse";
+export {
+  auditFromData,
+  bookingAuditsHref,
+  bookingDay,
+  bookingDetailHref,
+  bookingFromData,
+  bookingTime,
+  bookingWhen,
+  isBookingId,
+} from "./parse";
 export { AUDIT_EVENT_TYPES, BOOKING_STATUSES, BOOKING_TYPES } from "./types";
 export type {
   AuditEventType,
