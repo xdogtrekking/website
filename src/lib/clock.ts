@@ -14,3 +14,20 @@ export function formatClock12FromStamp(value: string): string {
   if (!match) return "";
   return formatClock12(Number(match[1]), Number(match[2]));
 }
+
+function ordinalDay(day: number): string {
+  const teen = day % 100;
+  const suffix = teen >= 11 && teen <= 13 ? "th" : day % 10 === 1 ? "st" : day % 10 === 2 ? "nd" : day % 10 === 3 ? "rd" : "th";
+  return `${day}${suffix}`;
+}
+
+/** Table datetime, for example `27th Dec, 10:00 AM`. */
+export function formatTableWhen(year: number, month: number, day: number, hour24: number, minute: number): string {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day) || month < 1 || month > 12 || day < 1 || day > 31) {
+    return "";
+  }
+  const monthName = new Intl.DateTimeFormat("en-IN", { month: "short" }).format(new Date(year, month - 1, day));
+  const date = `${ordinalDay(day)} ${monthName}`;
+  const time = formatClock12(hour24, minute);
+  return time ? `${date}, ${time}` : date;
+}

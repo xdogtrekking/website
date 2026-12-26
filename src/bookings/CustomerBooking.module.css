@@ -595,6 +595,10 @@
   margin-right: var(--space-4);
 }
 
+.whenCell {
+  white-space: nowrap;
+}
+
 .statusMark {
   display: inline-flex;
   align-items: center;
@@ -718,7 +722,7 @@
 
   .auditHead,
   .auditRow {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.7fr) minmax(0, 0.7fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) max-content minmax(0, 0.6fr) minmax(0, 0.6fr);
   }
 
   .auditEmpty {

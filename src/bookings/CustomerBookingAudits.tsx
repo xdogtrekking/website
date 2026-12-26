@@ -14,16 +14,15 @@ import { rupees } from "@/cart/rentalPrice";
 import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
 import { siteConfig } from "@/config/site";
-import { formatClock12 } from "@/lib/clock";
+import { formatTableWhen } from "@/lib/clock";
 import { STATUS_ICONS } from "./statusFlow";
 import styles from "./CustomerBooking.module.css";
 
 function auditWhen(iso: string): string {
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) {
-    const date = iso.slice(0, 10);
-    const time = formatClock12(Number(iso.slice(11, 13)), Number(iso.slice(14, 16)));
-    return time ? `${date} ${time}` : date;
+    const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
+    return formatTableWhen(year ?? 0, month ?? 0, day ?? 0, Number(iso.slice(11, 13)), Number(iso.slice(14, 16))) || iso;
   }
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: siteConfig.officeHours.timeZone,
@@ -35,8 +34,15 @@ function auditWhen(iso: string): string {
     hourCycle: "h23",
   }).formatToParts(parsed);
   const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
-  const time = formatClock12(Number(value("hour")), Number(value("minute")));
-  return time ? `${value("year")}-${value("month")}-${value("day")} ${time}` : `${value("year")}-${value("month")}-${value("day")}`;
+  return (
+    formatTableWhen(
+      Number(value("year")),
+      Number(value("month")),
+      Number(value("day")),
+      Number(value("hour")),
+      Number(value("minute")),
+    ) || iso
+  );
 }
 
 function isBookingStatus(value: AuditEventType): value is BookingStatus {
@@ -293,7 +299,7 @@ export function CustomerBookingAuditTrail({
                     <span className={styles.cellLabel}>Event</span>
                     <span className={styles.listId}>{audit.eventType}</span>
                   </span>
-                  <span>
+                  <span className={styles.whenCell}>
                     <span className={styles.cellLabel}>When</span>
                     {auditWhen(audit.at)}
                   </span>
