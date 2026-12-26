@@ -5,8 +5,6 @@ export {
   bookingDetailHref,
   bookingFromData,
   bookingHandoverLabel,
-  bookingStatusChevronLabel,
-  handoverLegLabels,
   bookingTime,
   bookingWhen,
   isBookingId,

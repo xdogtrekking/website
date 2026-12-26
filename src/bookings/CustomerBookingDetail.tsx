@@ -7,7 +7,6 @@ import { getDownloadURL, ref } from "firebase/storage";
 import {
   bookingFromData,
   bookingHandoverLabel,
-  handoverLegLabels,
   bookingDetailHref,
   bookingWhen,
   isBookingId,
@@ -235,16 +234,9 @@ export function CustomerBookingDetail() {
   }
 
   const gstPreview = quotedGst(lines, booking.days);
-  const legs = handoverLegLabels(booking.handover);
-
   return (
     <div className={styles.desk}>
-      <CustomerBookingStatus
-        type={booking.type}
-        status={booking.status}
-        paid={Boolean(booking.payment)}
-        handover={booking.handover}
-      />
+      <CustomerBookingStatus type={booking.type} status={booking.status} paid={Boolean(booking.payment)} />
       <div className={styles.identityStrip}>
         <span className={styles.hitName}>{booking.id}</span>
         <span className={styles.hitMeta}>{booking.type}</span>
@@ -259,14 +251,14 @@ export function CustomerBookingDetail() {
           <Section id="dates" title="Dates">
             <div className={styles.dateCard}>
               <div className={styles.datePoint}>
-                <span className={styles.dateLabel}>{legs.start}</span>
+                <span className={styles.dateLabel}>Delivery Time</span>
                 <span className={`${styles.dateValue} ${styles.whenCell}`}>{bookingWhen(booking.deliveryDate)}</span>
               </div>
               <span className={styles.dateJoin} aria-hidden="true">
                 →
               </span>
               <div className={styles.datePoint}>
-                <span className={styles.dateLabel}>{legs.end}</span>
+                <span className={styles.dateLabel}>Pickup Time</span>
                 <span className={`${styles.dateValue} ${styles.whenCell}`}>{bookingWhen(booking.pickupDate)}</span>
               </div>
             </div>
@@ -373,14 +365,14 @@ export function CustomerBookingDetail() {
             </div>
           </Section>
 
-          <Section id="delivery_pickup" title={legs.pair}>
+          <Section id="delivery_pickup" title="Delivery & Pickup">
             <div className={styles.handoverPrices}>
               <p className={styles.row}>
-                <span>{legs.start}</span>
+                <span>Delivery</span>
                 <span>{rupees(booking.totalPrices.delivery)}</span>
               </p>
               <p className={styles.row}>
-                <span>{legs.end}</span>
+                <span>Pickup</span>
                 <span>{rupees(booking.totalPrices.pickup)}</span>
               </p>
             </div>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { collection, doc, getDoc, getDocs, orderBy, query, where } from "firebase/firestore";
-import { bookingDetailHref, bookingFromData, bookingWhen, handoverLegLabels, type BookingDoc } from "@/lib/bookings";
+import { bookingDetailHref, bookingFromData, bookingWhen, type BookingDoc } from "@/lib/bookings";
 import { getFirebaseFirestore } from "@/lib/firebase";
 import { rupees } from "@/cart/rentalPrice";
 import { Shimmer } from "@/components/Shimmer";
@@ -110,15 +110,13 @@ export function BookingsList() {
           <span>ID</span>
           <span>Customer</span>
           <span>Status</span>
-          <span>Delivery</span>
-          <span>Pickup</span>
+          <span>Delivery Time</span>
+          <span>Pickup Time</span>
           <span>Days</span>
           <span>Total</span>
         </div>
         <ul className={styles.listRows}>
-          {rows.map((row) => {
-            const legs = handoverLegLabels(row.handover);
-            return (
+          {rows.map((row) => (
               <li key={row.id}>
                 <Link href={bookingDetailHref(row.id)} className={styles.listRow}>
                   <span className={styles.idCell}>
@@ -134,11 +132,11 @@ export function BookingsList() {
                     {row.type === "offline" ? "In-store" : "Online"} · {row.status}
                   </span>
                   <span className={styles.whenCell}>
-                    <span className={styles.cellLabel}>{legs.start}</span>
+                    <span className={styles.cellLabel}>Delivery Time</span>
                     {bookingWhen(row.deliveryDate)}
                   </span>
                   <span className={styles.whenCell}>
-                    <span className={styles.cellLabel}>{legs.end}</span>
+                    <span className={styles.cellLabel}>Pickup Time</span>
                     {bookingWhen(row.pickupDate)}
                   </span>
                   <span className={styles.daysCell}>
@@ -156,13 +154,13 @@ export function BookingsList() {
                     </div>
                     {row.totalPrices.delivery > 0 ? (
                       <div>
-                        <dt>{legs.start}</dt>
+                        <dt>Delivery</dt>
                         <dd>{rupees(row.totalPrices.delivery)}</dd>
                       </div>
                     ) : null}
                     {row.totalPrices.pickup > 0 ? (
                       <div>
-                        <dt>{legs.end}</dt>
+                        <dt>Pickup</dt>
                         <dd>{rupees(row.totalPrices.pickup)}</dd>
                       </div>
                     ) : null}
@@ -173,8 +171,7 @@ export function BookingsList() {
                   </dl>
                 </Link>
               </li>
-            );
-          })}
+          ))}
         </ul>
       </div>
     </div>

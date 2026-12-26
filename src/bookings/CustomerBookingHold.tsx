@@ -54,14 +54,14 @@ export function CustomerBookingHold({ id }: { id: string }) {
           <Section id="dates" title="Dates">
             <div className={styles.dateCard}>
               <div className={styles.datePoint}>
-                <span className={styles.dateLabel}>Delivery</span>
+                <span className={styles.dateLabel}>Delivery Time</span>
                 <Shimmer className={styles.holdDate} />
               </div>
               <span className={styles.dateJoin} aria-hidden="true">
                 →
               </span>
               <div className={styles.datePoint}>
-                <span className={styles.dateLabel}>Pickup</span>
+                <span className={styles.dateLabel}>Pickup Time</span>
                 <Shimmer className={styles.holdDate} />
               </div>
             </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { bookingStatusChevronLabel, type BookingHandover, type BookingStatus, type BookingType } from "@/lib/bookings";
+import { type BookingStatus, type BookingType } from "@/lib/bookings";
 import { Icon } from "@/components/Icon";
 import { STATUS_ICONS } from "./statusFlow";
 import styles from "./CustomerBooking.module.css";
@@ -91,12 +91,10 @@ export function CustomerBookingStatus({
   type,
   status,
   paid = true,
-  handover,
 }: {
   type: BookingType;
   status: BookingStatus;
   paid?: boolean;
-  handover?: BookingHandover;
 }) {
   const steps = statusSteps(type, status, paid);
   const navRef = useRef<HTMLElement>(null);
@@ -119,7 +117,7 @@ export function CustomerBookingStatus({
     reveal();
     const frame = requestAnimationFrame(reveal);
     return () => cancelAnimationFrame(frame);
-  }, [status, type, paid, handover]);
+  }, [status, type, paid]);
 
   return (
     <div className={styles.statusTrack} id="status">
@@ -141,7 +139,7 @@ export function CustomerBookingStatus({
                   <span className={styles.crumbShape}>
                     <span data-crumb-label className={styles.crumbLabel} aria-current={current ? "step" : undefined}>
                       <Icon name={STATUS_ICONS[step]} size={16} />
-                      <span>{bookingStatusChevronLabel(step, handover)}</span>
+                      <span>{step}</span>
                     </span>
                   </span>
                 </li>
