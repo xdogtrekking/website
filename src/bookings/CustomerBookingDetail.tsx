@@ -8,8 +8,8 @@ import { getDownloadURL, ref } from "firebase/storage";
 import {
   auditFromData,
   bookingAuditsHref,
-  bookingDay,
   bookingFromData,
+  bookingWhen,
   isBookingId,
   type BookingAudit,
   type BookingDoc,
@@ -255,14 +255,14 @@ export function CustomerBookingDetail() {
             <div className={styles.dateCard}>
               <div className={styles.datePoint}>
                 <span className={styles.dateLabel}>Delivery</span>
-                <span className={styles.dateValue}>{bookingDay(booking.deliveryDate)}</span>
+                <span className={styles.dateValue}>{bookingWhen(booking.deliveryDate)}</span>
               </div>
               <span className={styles.dateJoin} aria-hidden="true">
                 →
               </span>
               <div className={styles.datePoint}>
                 <span className={styles.dateLabel}>Pickup</span>
-                <span className={styles.dateValue}>{bookingDay(booking.pickupDate)}</span>
+                <span className={styles.dateValue}>{bookingWhen(booking.pickupDate)}</span>
               </div>
             </div>
           </Section>

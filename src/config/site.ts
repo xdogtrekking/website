@@ -38,6 +38,13 @@ export const siteConfig = {
     /** wa.me allows digits only. Same shop number as phoneTel, with no spaces. */
     whatsappE164: shopPhoneDigits,
   },
+  /** Shop office hours. Delivery and pickup clocks are these IST times, not UTC. */
+  officeHours: {
+    open: "09:00",
+    close: "22:00",
+    timeZone: "Asia/Kolkata",
+    label: "IST",
+  },
   nav: [
     { label: "Rent", href: "/#categories" },
     { label: "Buy", href: "/products/" },

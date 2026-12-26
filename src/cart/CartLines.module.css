@@ -236,6 +236,43 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.times {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.timeField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-dark);
+}
+
+.timeField select {
+  min-height: var(--space-48);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  font: inherit;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-dark);
+}
+
+.timeField select:hover {
+  border-color: var(--border-hover);
+}
+
+.timeField select:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+
 .breakdown {
   display: flex;
   flex-direction: column;

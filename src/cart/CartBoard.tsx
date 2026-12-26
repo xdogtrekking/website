@@ -25,13 +25,24 @@ export function CartBoard() {
   useEffect(() => {
     const customerId = account.customerId;
     if (!account.ready || !account.signedIn || !customerId) return;
-    if (!cart.deliveryDate || !cart.pickupDate) return;
+    if (!cart.deliveryDate || !cart.pickupDate || !cart.deliveryTime || !cart.pickupTime) return;
     void writeCustomerCartConfig(customerId, {
       deliveryDate: cart.deliveryDate,
       pickupDate: cart.pickupDate,
+      deliveryTime: cart.deliveryTime,
+      pickupTime: cart.pickupTime,
       days: cart.days,
     });
-  }, [account.ready, account.signedIn, account.customerId, cart.deliveryDate, cart.pickupDate, cart.days]);
+  }, [
+    account.ready,
+    account.signedIn,
+    account.customerId,
+    cart.deliveryDate,
+    cart.pickupDate,
+    cart.deliveryTime,
+    cart.pickupTime,
+    cart.days,
+  ]);
 
   return (
     <>

@@ -1,6 +1,7 @@
 import { doc, setDoc } from "firebase/firestore";
 import type { DayPrice } from "@/config/catalog";
 import { cartDayTimestamp, mintNanoId, productSizes, type CartLine } from "@/cart/cart";
+import { officeHourRangeOk, officeHoursRangeLabel } from "@/cart/officeHours";
 import { cartSecurityDeposit, quoteCart, type RentalCatalog } from "@/cart/rentalPrice";
 import type { BookingDayPrice, BookingItem, BookingTotalPrices } from "@/lib/bookings";
 import { getFirebaseFirestore } from "@/lib/firebase";
@@ -11,6 +12,8 @@ export type RequestedInquiryInput = {
   lines: CartLine[];
   deliveryDate: string;
   pickupDate: string;
+  deliveryTime: string;
+  pickupTime: string;
   catalog: RentalCatalog;
 };
 
@@ -87,8 +90,11 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
   if (input.lines.length > 8) return { error: "A booking can hold at most 8 lines." };
   const days = quoteCart(input.lines, input.deliveryDate, input.pickupDate, input.catalog);
   if (!days.complete || days.days == null) return { error: "Every cart line needs a rental price for these dates." };
-  const deliveryDate = cartDayTimestamp(input.deliveryDate);
-  const pickupDate = cartDayTimestamp(input.pickupDate);
+  if (!officeHourRangeOk(input.deliveryDate, input.deliveryTime, input.pickupDate, input.pickupTime)) {
+    return { error: `Choose delivery and pickup times during office hours, ${officeHoursRangeLabel()}.` };
+  }
+  const deliveryDate = cartDayTimestamp(input.deliveryDate, input.deliveryTime);
+  const pickupDate = cartDayTimestamp(input.pickupDate, input.pickupTime);
   if (!deliveryDate || !pickupDate) return { error: "Choose delivery and pickup dates." };
   const items = input.lines.map((line) => lockedItem(line, input.catalog));
   if (items.some((item) => item == null)) return { error: "A cart line is missing from the catalogue." };

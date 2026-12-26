@@ -1,4 +1,5 @@
 import type { Combo, Product } from "@/config/catalog";
+import { cartDateTimeTimestamp } from "./officeHours";
 
 export type CartLine = {
   id: string;
@@ -57,9 +58,9 @@ export type CartConfigWrite = {
   days?: number;
 };
 
-/** Cart page days are YYYY-MM-DD. Config stores the same ISO-8601 UTC form as booking dates. */
-export function cartDayTimestamp(day: string): string {
-  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? `${day}T00:00:00.000Z` : "";
+/** Cart page days are YYYY-MM-DD. Config stores the same ISO-8601 stamp as booking dates, with the IST clock. */
+export function cartDayTimestamp(day: string, time: string): string {
+  return cartDateTimeTimestamp(day, time);
 }
 
 /** Config stores only customerId, the two dates, updatedAt, and days when the cart already has them. */
@@ -67,11 +68,13 @@ export function cartConfigWrite(input: {
   customerId: string;
   deliveryDate: string;
   pickupDate: string;
+  deliveryTime: string;
+  pickupTime: string;
   days: number | null;
   updatedAt: string;
 }): CartConfigWrite | null {
-  const deliveryDate = cartDayTimestamp(input.deliveryDate);
-  const pickupDate = cartDayTimestamp(input.pickupDate);
+  const deliveryDate = cartDayTimestamp(input.deliveryDate, input.deliveryTime);
+  const pickupDate = cartDayTimestamp(input.pickupDate, input.pickupTime);
   if (!deliveryDate || !pickupDate) return null;
   const payload: CartConfigWrite = {
     customerId: input.customerId,

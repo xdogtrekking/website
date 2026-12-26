@@ -18,6 +18,8 @@ type CartApi = {
   ready: boolean;
   deliveryDate: string;
   pickupDate: string;
+  deliveryTime: string;
+  pickupTime: string;
   days: number | null;
   add: (draft: AddDraft) => Promise<{ error: string | null }>;
   setQuantity: (lineId: string, quantity: number) => void;
@@ -120,6 +122,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ready,
         deliveryDate: dates.start,
         pickupDate: dates.end,
+        deliveryTime: dates.startTime,
+        pickupTime: dates.endTime,
         days: dates.days,
         add,
         setQuantity,

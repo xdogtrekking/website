@@ -156,12 +156,20 @@ export async function clearCustomerCartLines(customerId: string): Promise<void> 
 /** Writes rental dates to customers/{customerId}/cart/config. Does not touch cart lines. */
 export async function writeCustomerCartConfig(
   customerId: string,
-  dates: { deliveryDate: string; pickupDate: string; days: number | null },
+  dates: {
+    deliveryDate: string;
+    pickupDate: string;
+    deliveryTime: string;
+    pickupTime: string;
+    days: number | null;
+  },
 ): Promise<void> {
   const payload = cartConfigWrite({
     customerId,
     deliveryDate: dates.deliveryDate,
     pickupDate: dates.pickupDate,
+    deliveryTime: dates.deliveryTime,
+    pickupTime: dates.pickupTime,
     days: dates.days,
     updatedAt: cartUpdatedAt(),
   });

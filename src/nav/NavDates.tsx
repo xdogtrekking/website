@@ -102,13 +102,18 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" }) {
 
   function confirm() {
     if (!draftStart || !draftEnd || !draftDays || !rentalWithinLimit(draftStart, draftEnd)) return;
-    dates.chooseDates({ start: draftStart, end: draftEnd });
+    dates.chooseDates({
+      start: draftStart,
+      end: draftEnd,
+      startTime: dates.startTime,
+      endTime: dates.endTime,
+    });
     setOpen(false);
   }
 
   function clearRange() {
     clearDraft();
-    dates.chooseDates({ start: "", end: "" });
+    dates.chooseDates({ start: "", end: "", startTime: "", endTime: "" });
   }
 
   const hint = !draftStart
