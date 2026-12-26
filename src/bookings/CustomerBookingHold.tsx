@@ -122,19 +122,6 @@ export function CustomerBookingHold({ id }: { id: string }) {
         </div>
       </div>
 
-      <Section title="Status changes">
-        <ul className={styles.statusAuditList}>
-          <li className={styles.statusAuditRow}>
-            <Shimmer className={styles.holdPill} />
-            <Shimmer width="8rem" />
-          </li>
-          <li className={styles.statusAuditRow}>
-            <Shimmer className={styles.holdPill} />
-            <Shimmer width="8rem" />
-          </li>
-        </ul>
-      </Section>
-
       <div className={styles.eventsAction}>
         <Link className={styles.ghost} href={auditsHref}>
           Audit Events

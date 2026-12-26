@@ -3,16 +3,14 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { collection, doc, getDoc, getDocs } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import { getDownloadURL, ref } from "firebase/storage";
 import {
-  auditFromData,
   bookingAuditsHref,
   bookingFromData,
   bookingHandoverLabel,
   bookingWhen,
   isBookingId,
-  type BookingAudit,
   type BookingDoc,
 } from "@/lib/bookings";
 import { getFirebaseFirestore, getFirebaseStorage } from "@/lib/firebase";
@@ -68,20 +66,6 @@ function mapUrlFrom(value: unknown): string {
   return `https://www.google.com/maps/search/?api=1&query=${point.latitude},${point.longitude}`;
 }
 
-function auditWhen(iso: string): string {
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) {
-    const date = iso.slice(0, 10);
-    return date || iso;
-  }
-  return parsed.toLocaleDateString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 function quotedGst(lines: LineView[], days: number): number | null {
   if (lines.length === 0 || days < 1) return null;
   let total = 0;
@@ -123,16 +107,6 @@ async function loadCustomer(id: string): Promise<ChosenCustomer | null> {
   };
 }
 
-async function loadStatusAudits(bookingId: string): Promise<BookingAudit[]> {
-  const snap = await getDocs(collection(getFirebaseFirestore(), "bookings", bookingId, "audits"));
-  return snap.docs
-    .flatMap((row) => {
-      const audit = auditFromData(row.id, row.data() as Record<string, unknown>);
-      return audit && audit.eventType !== "others" && audit.audience.includes("customer") ? [audit] : [];
-    })
-    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
-}
-
 /** Read-only customer booking desk. No status actions and no invoice generate. */
 export function CustomerBookingDetail() {
   const router = useRouter();
@@ -145,7 +119,6 @@ export function CustomerBookingDetail() {
   const [customer, setCustomer] = useState<ChosenCustomer | null>(null);
   const [lines, setLines] = useState<LineView[]>([]);
   const [invoiceHref, setInvoiceHref] = useState<string | null>(null);
-  const [statusAudits, setStatusAudits] = useState<BookingAudit[]>([]);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -198,17 +171,15 @@ export function CustomerBookingDetail() {
           } satisfies LineView;
         });
         const canOpenInvoice = next.status !== "pending" && next.status !== "requested";
-        const [chosen, invoice, audits] = await Promise.all([
+        const [chosen, invoice] = await Promise.all([
           loadCustomer(next.customerId),
           canOpenInvoice ? invoiceUrl(invoiceStoragePath(next)) : Promise.resolve(null),
-          loadStatusAudits(next.id),
         ]);
         if (!alive) return;
         setBooking(next);
         setCustomer(chosen);
         setLines(nextLines);
         setInvoiceHref(invoice);
-        setStatusAudits(audits);
         setMessage("");
         setStatus("ready");
       } catch (error) {
@@ -399,23 +370,6 @@ export function CustomerBookingDetail() {
           ) : null}
         </div>
       </div>
-
-      <Section title="Status changes">
-        {statusAudits.length === 0 ? (
-          <p className={styles.hitMeta}>No status changes.</p>
-        ) : (
-          <ul className={styles.statusAuditList}>
-            {statusAudits.map((audit) => (
-              <li key={audit.id} className={styles.statusAuditRow}>
-                <span className={styles.statusPill} data-status={audit.eventType}>
-                  {audit.eventType}
-                </span>
-                <span className={styles.hitMeta}>{auditWhen(audit.at)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
 
       <div className={styles.eventsAction}>
         <Link className={styles.ghost} href={bookingAuditsHref(booking.id)}>
