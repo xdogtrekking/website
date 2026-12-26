@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { collection, doc, getDoc, getDocs } from "firebase/firestore";
 import { getDownloadURL, ref } from "firebase/storage";
 import {
@@ -79,7 +79,7 @@ async function auditPhotoUrl(stored: string): Promise<string> {
   return getDownloadURL(ref(getFirebaseStorage(), value.replace(/^\/+/, "")));
 }
 
-function AuditAsset({ stored }: { stored: string }) {
+function AuditAsset({ stored, onOpen }: { stored: string; onOpen: (src: string) => void }) {
   const [src, setSrc] = useState("");
   useEffect(() => {
     let alive = true;
@@ -95,7 +95,40 @@ function AuditAsset({ stored }: { stored: string }) {
     };
   }, [stored]);
   if (!src) return <Shimmer width="40%" />;
-  return <img className={styles.evidenceImg} src={src} alt="" />;
+  return (
+    <button type="button" className={styles.evidenceBtn} aria-label="View audit photo" onClick={() => onOpen(src)}>
+      <img className={styles.evidenceImg} src={src} alt="" />
+    </button>
+  );
+}
+
+function AuditLightbox({ src, onClose }: { src: string; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={dialogRef}
+      className={styles.auditLightbox}
+      aria-label="Audit photo"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <img className={styles.auditLightboxImg} src={src} alt="Audit photo" />
+      <button type="button" className={styles.auditLightboxClose} onClick={onClose}>
+        <Icon name="close" size={18} />
+        Close
+      </button>
+    </dialog>
+  );
 }
 
 function RecorderPhoto({ stored }: { stored: string }) {
@@ -141,6 +174,7 @@ export function CustomerBookingAuditTrail({ bookingId }: { bookingId: string }) 
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [audits, setAudits] = useState<BookingAudit[]>([]);
   const [recorders, setRecorders] = useState<Record<string, { name: string; photo: string }>>({});
+  const [preview, setPreview] = useState("");
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -206,66 +240,69 @@ export function CustomerBookingAuditTrail({ bookingId }: { bookingId: string }) 
   }
 
   return (
-    <div className={styles.listTable}>
-      <div className={`${styles.listHead} ${styles.auditHead}`}>
-        <span>Reported by</span>
-        <span>Event</span>
-        <span>When</span>
-        <span>Refund</span>
-        <span>Amount</span>
+    <>
+      <div className={styles.listTable}>
+        <div className={`${styles.listHead} ${styles.auditHead}`}>
+          <span>Reported by</span>
+          <span>Event</span>
+          <span>When</span>
+          <span>Refund</span>
+          <span>Amount</span>
+        </div>
+        <ul className={styles.listRows}>
+          {audits.map((audit) => {
+            const person = recorders[audit.customerId] ?? { name: "Unnamed customer", photo: "" };
+            return (
+              <li key={audit.id}>
+                <div className={styles.auditRow}>
+                  <span className={styles.identity}>
+                    <RecorderPhoto stored={person.photo} />
+                    <span>
+                      <span className={styles.cellLabel}>Reported by</span>
+                      <span className={styles.hitName}>{person.name}</span>
+                    </span>
+                  </span>
+                  <span className={styles.statusMark} data-status={audit.eventType}>
+                    {isBookingStatus(audit.eventType) ? <Icon name={STATUS_ICONS[audit.eventType]} size={16} /> : null}
+                    <span className={styles.cellLabel}>Event</span>
+                    <span className={styles.listId}>{audit.eventType}</span>
+                  </span>
+                  <span>
+                    <span className={styles.cellLabel}>When</span>
+                    {auditWhen(audit.at)}
+                  </span>
+                  {audit.refundType ? (
+                    <span>
+                      <span className={styles.cellLabel}>Refund</span>
+                      {audit.refundType}
+                    </span>
+                  ) : (
+                    <span className={styles.auditEmpty} />
+                  )}
+                  {audit.refundAmount != null ? (
+                    <span>
+                      <span className={styles.cellLabel}>Amount</span>
+                      {rupees(audit.refundAmount)}
+                    </span>
+                  ) : (
+                    <span className={styles.auditEmpty} />
+                  )}
+                  {audit.customerNotes ? <p className={styles.auditNotes}>{audit.customerNotes}</p> : null}
+                  {audit.assets && audit.assets.length > 0 ? (
+                    <div className={styles.auditAssets}>
+                      {audit.assets.map((asset) => (
+                        <AuditAsset key={asset.url} stored={asset.url} onOpen={setPreview} />
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-      <ul className={styles.listRows}>
-        {audits.map((audit) => {
-          const person = recorders[audit.customerId] ?? { name: "Unnamed customer", photo: "" };
-          return (
-            <li key={audit.id}>
-              <div className={styles.auditRow}>
-                <span className={styles.identity}>
-                  <RecorderPhoto stored={person.photo} />
-                  <span>
-                    <span className={styles.cellLabel}>Reported by</span>
-                    <span className={styles.hitName}>{person.name}</span>
-                  </span>
-                </span>
-                <span className={styles.statusMark} data-status={audit.eventType}>
-                  {isBookingStatus(audit.eventType) ? <Icon name={STATUS_ICONS[audit.eventType]} size={16} /> : null}
-                  <span className={styles.cellLabel}>Event</span>
-                  <span className={styles.listId}>{audit.eventType}</span>
-                </span>
-                <span>
-                  <span className={styles.cellLabel}>When</span>
-                  {auditWhen(audit.at)}
-                </span>
-                {audit.refundType ? (
-                  <span>
-                    <span className={styles.cellLabel}>Refund</span>
-                    {audit.refundType}
-                  </span>
-                ) : (
-                  <span className={styles.auditEmpty} />
-                )}
-                {audit.refundAmount != null ? (
-                  <span>
-                    <span className={styles.cellLabel}>Amount</span>
-                    {rupees(audit.refundAmount)}
-                  </span>
-                ) : (
-                  <span className={styles.auditEmpty} />
-                )}
-                {audit.customerNotes ? <p className={styles.auditNotes}>{audit.customerNotes}</p> : null}
-                {audit.assets && audit.assets.length > 0 ? (
-                  <div className={styles.auditAssets}>
-                    {audit.assets.map((asset) => (
-                      <AuditAsset key={asset.url} stored={asset.url} />
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+      {preview ? <AuditLightbox src={preview} onClose={() => setPreview("")} /> : null}
+    </>
   );
 }
 

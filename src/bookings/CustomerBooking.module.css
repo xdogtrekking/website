@@ -628,6 +628,20 @@
   max-width: 7.5rem;
 }
 
+.evidenceBtn {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.evidenceBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-md);
+}
+
 .evidenceImg {
   display: block;
   width: 100%;
@@ -637,6 +651,53 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--bg-main);
+}
+
+.auditLightbox {
+  /* Global * { margin: 0 } clears the native dialog margin: auto. */
+  margin: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-16);
+  background: var(--bg-card);
+  width: min(var(--content-max), calc(100% - var(--space-32)));
+  max-height: calc(100dvh - var(--space-32));
+  overflow: auto;
+}
+
+.auditLightbox::backdrop {
+  background: var(--overlay-scrim);
+}
+
+.auditLightboxImg {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - var(--space-32) - var(--space-48) - var(--space-16));
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  background: var(--bg-main);
+}
+
+.auditLightboxClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: var(--space-48);
+  margin-top: var(--space-16);
+  padding-inline: var(--space-16);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-dark);
+  font: inherit;
+  font-size: var(--font-size-14);
+  cursor: pointer;
+}
+
+.auditLightboxClose:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
 @media (min-width: 744px) {
