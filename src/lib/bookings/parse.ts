@@ -209,12 +209,14 @@ export function auditFromData(id: string, data: Record<string, unknown>): Bookin
   return audit;
 }
 
-export function bookingDetailHref(id: string): string {
-  return `/bookings/detail/?id=${encodeURIComponent(id)}`;
+export function bookingDetailHref(id: string, section?: string): string {
+  const params = new URLSearchParams({ id });
+  if (section) params.set("section", section);
+  return `/bookings/detail/?${params.toString()}`;
 }
 
 export function bookingAuditsHref(id: string): string {
-  return `/bookings/audits/?id=${encodeURIComponent(id)}`;
+  return bookingDetailHref(id, "audit_events");
 }
 
 export function isBookingId(value: string): boolean {

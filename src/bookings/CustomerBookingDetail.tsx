@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { doc, getDoc } from "firebase/firestore";
 import { getDownloadURL, ref } from "firebase/storage";
 import {
-  bookingAuditsHref,
   bookingFromData,
   bookingHandoverLabel,
   bookingWhen,
@@ -18,6 +16,8 @@ import { gstOnAmount, rentalAmountForDays, rupees } from "@/cart/rentalPrice";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
 import { useCatalog } from "@/products/CatalogProvider";
+import { asBookingSection } from "./bookingSections";
+import { CustomerBookingAuditTrail } from "./CustomerBookingAudits";
 import { CustomerBookingHold } from "./CustomerBookingHold";
 import { CustomerBookingStatus } from "./CustomerBookingStatus";
 import styles from "./CustomerBooking.module.css";
@@ -45,9 +45,9 @@ type LineView = {
   photo: string;
 };
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section className={styles.section}>
+    <section className={styles.section} id={id}>
       <h2 className={styles.sectionTitle}>{title}</h2>
       {children}
     </section>
@@ -112,6 +112,7 @@ export function CustomerBookingDetail() {
   const router = useRouter();
   const params = useSearchParams();
   const id = params.get("id") ?? "";
+  const section = asBookingSection(params.get("section"));
   const account = useAccountStatus();
   const catalog = useCatalog();
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "denied" | "error">("loading");
@@ -195,6 +196,17 @@ export function CustomerBookingDetail() {
     };
   }, [account.ready, account.signedIn, account.customerId, catalog.combos, catalog.products, id, router]);
 
+  useEffect(() => {
+    if (status !== "ready" || !section) return;
+    const target = document.getElementById(section);
+    if (!target) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [section, status, booking?.payment, invoiceHref]);
+
   if (!account.ready || status === "loading") {
     return <CustomerBookingHold id={id} />;
   }
@@ -223,7 +235,7 @@ export function CustomerBookingDetail() {
 
       <div className={styles.deskGrid}>
         <div className={styles.deskFacts}>
-          <Section title="Dates">
+          <Section id="dates" title="Dates">
             <div className={styles.dateCard}>
               <div className={styles.datePoint}>
                 <span className={styles.dateLabel}>Delivery</span>
@@ -240,7 +252,7 @@ export function CustomerBookingDetail() {
             {booking.handover ? <p className={styles.hitMeta}>{bookingHandoverLabel(booking.handover)}</p> : null}
           </Section>
 
-          <Section title="Customer">
+          <Section id="customer" title="Customer">
             {customer ? (
               <div className={customer.mapUrl ? `${styles.chosen} ${styles.chosenMap}` : styles.chosen}>
                 <div className={styles.identity}>
@@ -276,7 +288,7 @@ export function CustomerBookingDetail() {
             )}
           </Section>
 
-          <Section title="Products">
+          <Section id="products" title="Products">
             <ul className={styles.items}>
               {lines.map((line) => (
                 <li key={line.key} className={styles.item}>
@@ -297,7 +309,7 @@ export function CustomerBookingDetail() {
         </div>
 
         <div className={styles.deskMoney}>
-          <Section title="Prices & Total">
+          <Section id="prices_total" title="Prices & Total">
             <div className={styles.breakdown}>
               <p className={styles.breakdownDays}>{booking.days} days</p>
               <ul className={styles.breakdownList}>
@@ -353,7 +365,7 @@ export function CustomerBookingDetail() {
           </Section>
 
           {booking.payment ? (
-            <Section title="Payment">
+            <Section id="payment" title="Payment">
               <p className={styles.hitMeta}>
                 {booking.payment.method} · {rupees(booking.payment.amount)}
               </p>
@@ -362,7 +374,7 @@ export function CustomerBookingDetail() {
           ) : null}
 
           {invoiceHref ? (
-            <Section title="Invoice">
+            <Section id="invoice" title="Invoice">
               <a className={styles.ghost} href={invoiceHref} target="_blank" rel="noopener noreferrer">
                 Open
               </a>
@@ -371,11 +383,9 @@ export function CustomerBookingDetail() {
         </div>
       </div>
 
-      <div className={styles.eventsAction}>
-        <Link className={styles.ghost} href={bookingAuditsHref(booking.id)}>
-          Audit Events
-        </Link>
-      </div>
+      <Section id="audit_events" title="Audit Events">
+        <CustomerBookingAuditTrail bookingId={booking.id} />
+      </Section>
     </div>
   );
 }

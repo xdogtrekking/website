@@ -1,36 +1,22 @@
 import { Suspense } from "react";
-import { AccountTabs } from "@/components/account/AccountTabs";
-import { BookingAuditsTitle, BookingPageTitle } from "@/bookings/BookingPageTitle";
-import { CustomerBookingAudits } from "@/bookings/CustomerBookingAudits";
-import { Shimmer } from "@/components/Shimmer";
-import frame from "@/components/account/AccountTabs.module.css";
+import { BookingAuditsRedirect } from "@/bookings/BookingAuditsRedirect";
 import styles from "../../listing.module.css";
 
-export const metadata = { title: "Booking audits" };
+export const metadata = { title: "Booking" };
 
-/** Read-only customer audit list. Query id keeps the static export independent of live booking ids. */
+/** Static export cannot emit an HTTP redirect, so the old audits path sends the browser to the booking desk. */
 export default function BookingAuditsPage() {
   return (
     <div className={`container ${styles.page}`}>
-      <div className={frame.frame}>
-        <AccountTabs current="bookings" />
-        <div className={frame.body}>
-          <Suspense
-            fallback={<BookingPageTitle title="Audit Events" href="/bookings/" label="Back to bookings" />}
-          >
-            <BookingAuditsTitle />
-          </Suspense>
-          <Suspense
-            fallback={
-              <div aria-busy="true">
-                <Shimmer width="40%" />
-              </div>
-            }
-          >
-            <CustomerBookingAudits />
-          </Suspense>
-        </div>
-      </div>
+      <Suspense
+        fallback={
+          <p>
+            <a href="/bookings/">Continue</a>
+          </p>
+        }
+      >
+        <BookingAuditsRedirect />
+      </Suspense>
     </div>
   );
 }

@@ -120,7 +120,7 @@ export function CustomerBookingStatus({
   }, [status, type, paid]);
 
   return (
-    <div className={styles.statusTrack}>
+    <div className={styles.statusTrack} id="status">
       <nav ref={navRef} aria-label="Booking status">
         <div ref={flowRef} className={styles.crumbFlow}>
           <ol className={styles.breadcrumb}>

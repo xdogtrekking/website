@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Shimmer } from "@/components/Shimmer";
+import { AuditTrailHold } from "./CustomerBookingAudits";
 import styles from "./CustomerBooking.module.css";
 
 const HOLD_CRUMBS = ["pending", "confirmed", "delivered", "returned", "completed"] as const;
 const HOLD_AMOUNTS = ["Rental", "Security deposit", "GST"] as const;
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section className={styles.section}>
+    <section className={styles.section} id={id}>
       <h2 className={styles.sectionTitle}>{title}</h2>
       {children}
     </section>
@@ -17,10 +17,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /** Layout-matched desk hold. Same chrome as the loaded booking, so the swap does not flicker. */
 export function CustomerBookingHold({ id }: { id: string }) {
-  const auditsHref = id ? `/bookings/audits/?id=${encodeURIComponent(id)}` : "/bookings/";
   return (
     <div className={styles.desk} aria-busy="true">
-      <div className={styles.statusTrack}>
+      <div className={styles.statusTrack} id="status">
         <nav aria-label="Booking status">
           <div className={styles.crumbFlow}>
             <ol className={styles.breadcrumb}>
@@ -52,7 +51,7 @@ export function CustomerBookingHold({ id }: { id: string }) {
 
       <div className={styles.deskGrid}>
         <div className={styles.deskFacts}>
-          <Section title="Dates">
+          <Section id="dates" title="Dates">
             <div className={styles.dateCard}>
               <div className={styles.datePoint}>
                 <span className={styles.dateLabel}>Delivery</span>
@@ -68,7 +67,7 @@ export function CustomerBookingHold({ id }: { id: string }) {
             </div>
           </Section>
 
-          <Section title="Customer">
+          <Section id="customer" title="Customer">
             <div className={styles.chosen}>
               <div className={styles.identity}>
                 <Shimmer className={styles.holdPhoto} />
@@ -81,7 +80,7 @@ export function CustomerBookingHold({ id }: { id: string }) {
             </div>
           </Section>
 
-          <Section title="Products">
+          <Section id="products" title="Products">
             <ul className={styles.items}>
               <li className={styles.item}>
                 <div className={styles.itemHead}>
@@ -97,7 +96,7 @@ export function CustomerBookingHold({ id }: { id: string }) {
         </div>
 
         <div className={styles.deskMoney}>
-          <Section title="Prices & Total">
+          <Section id="prices_total" title="Prices & Total">
             <div className={styles.breakdown}>
               <Shimmer width="4.5rem" />
               <ul className={styles.breakdownList}>
@@ -122,11 +121,9 @@ export function CustomerBookingHold({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className={styles.eventsAction}>
-        <Link className={styles.ghost} href={auditsHref}>
-          Audit Events
-        </Link>
-      </div>
+      <Section id="audit_events" title="Audit Events">
+        <AuditTrailHold />
+      </Section>
     </div>
   );
 }
