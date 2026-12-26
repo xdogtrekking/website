@@ -14,8 +14,11 @@
   font-size: var(--font-size-14);
 }
 
-.listTable {
+.listWrap {
   container-type: inline-size;
+}
+
+.listTable {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   overflow-x: auto;
@@ -106,8 +109,7 @@
 
 /* Grid only when the table can keep 27th Dec, 10:00 AM on one line and still show Days and Total. */
 @container (min-width: 40rem) {
-  .listHead,
-  .listRow {
+  .listTable {
     display: grid;
     grid-template-columns:
       max-content
@@ -117,8 +119,22 @@
       max-content
       max-content
       max-content;
-    align-items: center;
     column-gap: var(--space-8);
+  }
+
+  .listRows,
+  .listRows > li {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+
+  .listHead,
+  .listRow {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
     row-gap: var(--space-8);
     font-size: var(--font-size-14);
   }

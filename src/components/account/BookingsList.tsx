@@ -104,77 +104,79 @@ export function BookingsList() {
   }
 
   return (
-    <div className={styles.listTable}>
-      <div className={styles.listHead}>
-        <span>ID</span>
-        <span>Customer</span>
-        <span>Status</span>
-        <span>Delivery</span>
-        <span>Pickup</span>
-        <span>Days</span>
-        <span>Total</span>
+    <div className={styles.listWrap}>
+      <div className={styles.listTable}>
+        <div className={styles.listHead}>
+          <span>ID</span>
+          <span>Customer</span>
+          <span>Status</span>
+          <span>Delivery</span>
+          <span>Pickup</span>
+          <span>Days</span>
+          <span>Total</span>
+        </div>
+        <ul className={styles.listRows}>
+          {rows.map((row) => {
+            const legs = handoverLegLabels(row.handover);
+            return (
+              <li key={row.id}>
+                <Link href={bookingDetailHref(row.id)} className={styles.listRow}>
+                  <span className={styles.idCell}>
+                    <span className={styles.cellLabel}>ID</span>
+                    {row.id}
+                  </span>
+                  <span className={styles.customerCell} title={customerName}>
+                    <span className={styles.cellLabel}>Customer</span>
+                    {customerName}
+                  </span>
+                  <span className={styles.statusCell}>
+                    <span className={styles.cellLabel}>Status</span>
+                    {row.type === "offline" ? "In-store" : "Online"} · {row.status}
+                  </span>
+                  <span className={styles.whenCell}>
+                    <span className={styles.cellLabel}>{legs.start}</span>
+                    {bookingWhen(row.deliveryDate)}
+                  </span>
+                  <span className={styles.whenCell}>
+                    <span className={styles.cellLabel}>{legs.end}</span>
+                    {bookingWhen(row.pickupDate)}
+                  </span>
+                  <span className={styles.daysCell}>
+                    <span className={styles.cellLabel}>Days</span>
+                    {row.days}
+                  </span>
+                  <span className={styles.totalCell}>
+                    <span className={styles.cellLabel}>Total</span>
+                    {rupees(row.totalPrices.amount)}
+                  </span>
+                  <dl className={styles.split}>
+                    <div>
+                      <dt>Rental</dt>
+                      <dd>{rupees(row.totalPrices.rental)}</dd>
+                    </div>
+                    {row.totalPrices.delivery > 0 ? (
+                      <div>
+                        <dt>{legs.start}</dt>
+                        <dd>{rupees(row.totalPrices.delivery)}</dd>
+                      </div>
+                    ) : null}
+                    {row.totalPrices.pickup > 0 ? (
+                      <div>
+                        <dt>{legs.end}</dt>
+                        <dd>{rupees(row.totalPrices.pickup)}</dd>
+                      </div>
+                    ) : null}
+                    <div>
+                      <dt>Security deposit</dt>
+                      <dd>{rupees(row.totalPrices.security)}</dd>
+                    </div>
+                  </dl>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-      <ul className={styles.listRows}>
-        {rows.map((row) => {
-          const legs = handoverLegLabels(row.handover);
-          return (
-            <li key={row.id}>
-              <Link href={bookingDetailHref(row.id)} className={styles.listRow}>
-                <span className={styles.idCell}>
-                  <span className={styles.cellLabel}>ID</span>
-                  {row.id}
-                </span>
-                <span className={styles.customerCell} title={customerName}>
-                  <span className={styles.cellLabel}>Customer</span>
-                  {customerName}
-                </span>
-                <span className={styles.statusCell}>
-                  <span className={styles.cellLabel}>Status</span>
-                  {row.type === "offline" ? "In-store" : "Online"} · {row.status}
-                </span>
-                <span className={styles.whenCell}>
-                  <span className={styles.cellLabel}>{legs.start}</span>
-                  {bookingWhen(row.deliveryDate)}
-                </span>
-                <span className={styles.whenCell}>
-                  <span className={styles.cellLabel}>{legs.end}</span>
-                  {bookingWhen(row.pickupDate)}
-                </span>
-                <span className={styles.daysCell}>
-                  <span className={styles.cellLabel}>Days</span>
-                  {row.days}
-                </span>
-                <span className={styles.totalCell}>
-                  <span className={styles.cellLabel}>Total</span>
-                  {rupees(row.totalPrices.amount)}
-                </span>
-                <dl className={styles.split}>
-                  <div>
-                    <dt>Rental</dt>
-                    <dd>{rupees(row.totalPrices.rental)}</dd>
-                  </div>
-                  {row.totalPrices.delivery > 0 ? (
-                    <div>
-                      <dt>{legs.start}</dt>
-                      <dd>{rupees(row.totalPrices.delivery)}</dd>
-                    </div>
-                  ) : null}
-                  {row.totalPrices.pickup > 0 ? (
-                    <div>
-                      <dt>{legs.end}</dt>
-                      <dd>{rupees(row.totalPrices.pickup)}</dd>
-                    </div>
-                  ) : null}
-                  <div>
-                    <dt>Security deposit</dt>
-                    <dd>{rupees(row.totalPrices.security)}</dd>
-                  </div>
-                </dl>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
     </div>
   );
 }
