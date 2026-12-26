@@ -1,5 +1,6 @@
 export type BookingType = "online" | "offline";
 export type BookingSource = "cart" | "bookings" | "payment gateway";
+export type BookingHandover = "home_delivery" | "store_pickup";
 export type BookingStatus =
   | "requested"
   | "pending"
@@ -64,6 +65,7 @@ export type BookingDoc = {
   id: string;
   type: BookingType;
   source: BookingSource;
+  handover?: BookingHandover;
   customerId: string;
   items: BookingItem[];
   deliveryDate: string;

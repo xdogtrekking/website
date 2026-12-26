@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { collection, getDocs, orderBy, query, where } from "firebase/firestore";
-import { bookingDetailHref, bookingFromData, bookingWhen, type BookingDoc } from "@/lib/bookings";
+import { bookingDetailHref, bookingFromData, bookingHandoverLabel, bookingWhen, type BookingDoc } from "@/lib/bookings";
 import { getFirebaseFirestore } from "@/lib/firebase";
 import { rupees } from "@/cart/rentalPrice";
 import { Shimmer } from "@/components/Shimmer";
@@ -104,6 +104,7 @@ export function BookingsList() {
           <p className={styles.meta}>
             Pickup {bookingWhen(row.pickupDate)} · {row.days} days
           </p>
+          {row.handover ? <p className={styles.meta}>{bookingHandoverLabel(row.handover)}</p> : null}
           <p className={styles.meta}>{row.id}</p>
           <dl className={styles.split}>
             <div>

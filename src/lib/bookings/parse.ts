@@ -6,6 +6,7 @@ import {
   type BookingAuditAsset,
   type BookingDayPrice,
   type BookingDoc,
+  type BookingHandover,
   type BookingItem,
   type BookingPayment,
   type BookingRefund,
@@ -18,6 +19,7 @@ import {
 
 const TYPES: BookingType[] = ["online", "offline"];
 const SOURCES: BookingSource[] = ["cart", "bookings", "payment gateway"];
+const HANDOVERS: BookingHandover[] = ["home_delivery", "store_pickup"];
 const STATUSES: BookingStatus[] = BOOKING_STATUSES;
 
 function text(value: unknown): string {
@@ -72,6 +74,7 @@ function itemFrom(value: unknown): BookingItem | null {
 export function bookingFromData(id: string, data: Record<string, unknown>): BookingDoc | null {
   const type = TYPES.includes(data.type as BookingType) ? (data.type as BookingType) : null;
   const source = SOURCES.includes(data.source as BookingSource) ? (data.source as BookingSource) : null;
+  const handover = HANDOVERS.includes(data.handover as BookingHandover) ? (data.handover as BookingHandover) : null;
   const status = STATUSES.includes(data.status as BookingStatus) ? (data.status as BookingStatus) : null;
   const customerId = text(data.customerId);
   const items = Array.isArray(data.items) ? data.items.flatMap((row) => {
@@ -103,7 +106,12 @@ export function bookingFromData(id: string, data: Record<string, unknown>): Book
   if (payment) booking.payment = payment;
   if (refund) booking.refund = refund;
   if (invoice) booking.invoice = invoice;
+  if (handover) booking.handover = handover;
   return booking;
+}
+
+export function bookingHandoverLabel(value: BookingHandover): "Home delivery" | "Store Pickup" {
+  return value === "home_delivery" ? "Home delivery" : "Store Pickup";
 }
 
 function paymentFrom(value: unknown): BookingPayment | undefined {

@@ -3,9 +3,8 @@ import type { DayPrice } from "@/config/catalog";
 import { cartDayTimestamp, mintNanoId, productSizes, type CartLine } from "@/cart/cart";
 import { officeHourRangeOk, officeHoursRangeLabel } from "@/cart/officeHours";
 import { cartSecurityDeposit, quoteCart, type RentalCatalog } from "@/cart/rentalPrice";
-import type { BookingDayPrice, BookingItem, BookingTotalPrices } from "@/lib/bookings";
+import type { BookingDayPrice, BookingHandover, BookingItem, BookingTotalPrices } from "@/lib/bookings";
 import { getFirebaseFirestore } from "@/lib/firebase";
-import { handoverLabel, type EnquiryHandover } from "@/lib/newCustomerForm";
 
 export type RequestedInquiryInput = {
   customerId: string;
@@ -15,7 +14,7 @@ export type RequestedInquiryInput = {
   pickupDate: string;
   deliveryTime: string;
   pickupTime: string;
-  handover: EnquiryHandover;
+  handover: BookingHandover;
   catalog: RentalCatalog;
 };
 
@@ -23,6 +22,7 @@ export type RequestedBookingWrite = {
   id: string;
   type: "online";
   source: "payment gateway";
+  handover: BookingHandover;
   customerId: string;
   items: BookingItem[];
   deliveryDate: string;
@@ -41,7 +41,6 @@ export type RequestedAuditWrite = {
   audience: ["customer", "admin"];
   customerId: string;
   at: string;
-  customerNotes: string;
 };
 
 function inquiryTimestamp(): string {
@@ -116,6 +115,7 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
       id: bookingId,
       type: "online",
       source: "payment gateway",
+      handover: input.handover,
       customerId: input.customerId,
       items: items as BookingItem[],
       deliveryDate,
@@ -139,7 +139,6 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
       audience: ["customer", "admin"],
       customerId: input.customerId,
       at,
-      customerNotes: handoverLabel(input.handover),
     },
   };
 }

@@ -9,6 +9,7 @@ import {
   auditFromData,
   bookingAuditsHref,
   bookingFromData,
+  bookingHandoverLabel,
   bookingWhen,
   isBookingId,
   type BookingAudit,
@@ -265,6 +266,7 @@ export function CustomerBookingDetail() {
                 <span className={styles.dateValue}>{bookingWhen(booking.pickupDate)}</span>
               </div>
             </div>
+            {booking.handover ? <p className={styles.hitMeta}>{bookingHandoverLabel(booking.handover)}</p> : null}
           </Section>
 
           <Section title="Customer">

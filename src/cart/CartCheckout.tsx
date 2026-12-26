@@ -6,7 +6,7 @@ import { createRequestedInquiry } from "@/bookings/requestedInquiry";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Shimmer } from "@/components/Shimmer";
 import { useCatalog } from "@/products/CatalogProvider";
-import { type EnquiryHandover } from "@/lib/newCustomerForm";
+import { type BookingHandover } from "@/lib/bookings";
 import frame from "@/components/account/AccountTabs.module.css";
 import { useCart } from "./CartProvider";
 import { clearCustomerCartLines } from "./firestoreCart";
@@ -27,7 +27,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [requested, setRequested] = useState(false);
-  const [handover, setHandover] = useState<EnquiryHandover | "">("");
+  const [handover, setHandover] = useState<BookingHandover | "">("");
   const times = officeHourTimes();
 
   const blocked = Boolean(account.ready && account.signedIn && (!account.completion || !account.completion.complete));
