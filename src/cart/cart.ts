@@ -18,7 +18,21 @@ export type AddProductDraft = {
   quantity: number;
   size: string;
   collectionId?: string;
+  /** Chosen cart offer. Required when the product allows both buy and rent. */
+  offer?: BookingOffer;
 };
+
+/** Offers the catalogue allows for this product. */
+export function productOffers(product: Product): BookingOffer[] {
+  const offers: BookingOffer[] = [];
+  if (product.buy) offers.push("buy");
+  if (product.rent) offers.push("rent");
+  return offers;
+}
+
+export function productAllowsOffer(product: Product, offer: BookingOffer): boolean {
+  return offer === "buy" ? product.buy : product.rent;
+}
 
 export type AddComboDraft = {
   comboId: string;
@@ -73,10 +87,18 @@ export function cartOfferMismatch(stored: BookingOffer | "", next: BookingOffer)
     : "This cart is for buy. Remove those items before adding a rent item.";
 }
 
-/** Mode chosen for this add. A combo is rent. A product uses catalogue mode. */
+/**
+ * Mode chosen for this add. A combo is rent.
+ * A product uses the customer choice when both offers are allowed, otherwise the one allowed offer.
+ */
 export function addOffer(draft: AddDraft, products: Product[], combos: Combo[]): BookingOffer | null {
   if (isComboAdd(draft)) return combos.some((combo) => combo.id === draft.comboId) ? "rent" : null;
-  return products.find((product) => product.id === draft.productId)?.mode ?? null;
+  const product = products.find((item) => item.id === draft.productId);
+  if (!product) return null;
+  const allowed = productOffers(product);
+  if (allowed.length === 0) return null;
+  if (draft.offer) return productAllowsOffer(product, draft.offer) ? draft.offer : null;
+  return allowed.length === 1 ? allowed[0] : null;
 }
 
 export function isCartHandover(value: unknown): value is BookingHandover {

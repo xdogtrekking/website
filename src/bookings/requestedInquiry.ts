@@ -1,6 +1,6 @@
 import { doc, setDoc } from "firebase/firestore";
 import type { DayPrice } from "@/config/catalog";
-import { cartDayTimestamp, mintNanoId, productSizes, type CartLine } from "@/cart/cart";
+import { cartDayTimestamp, mintNanoId, productAllowsOffer, productSizes, type CartLine } from "@/cart/cart";
 import { officeHourDeliveryOk, officeHourRangeOk, officeHoursRangeLabel } from "@/cart/officeHours";
 import { cartSecurityDeposit, quoteCart, type RentalCatalog } from "@/cart/rentalPrice";
 import type { BookingDayPrice, BookingHandover, BookingItem, BookingOffer, BuyTotalPrices, RentTotalPrices } from "@/lib/bookings";
@@ -82,7 +82,7 @@ function lockedItem(line: CartLine, catalog: RentalCatalog, offer: BookingOffer)
   }
   if (!line.productId) return null;
   const product = catalog.products.find((item) => item.id === line.productId);
-  if (!product || product.mode !== offer) return null;
+  if (!product || !productAllowsOffer(product, offer)) return null;
   const sizes = productSizes(product);
   if (sizes.length > 0 && (!line.size || !sizes.includes(line.size))) return null;
   const item: BookingItem = { productId: product.id, qty: line.quantity, offer };

@@ -73,6 +73,7 @@ export function CollectionCartAdds({
         quantity: 1,
         size: needsSize ? (sizes[product.id] ?? "") : "",
         collectionId,
+        offer: product.rent ? "rent" : "buy",
       });
       if (result.error) {
         setPending(false);

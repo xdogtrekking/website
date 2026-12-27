@@ -94,6 +94,10 @@ export type Product = {
   /** One tag document id. Omitted when the product has no tag. */
   tagId?: string;
   mode: GearMode;
+  /** Catalogue buy flag. A product may allow buy, rent, or both. */
+  buy: boolean;
+  /** Catalogue rent flag. A product may allow buy, rent, or both. */
+  rent: boolean;
   priceBand: string;
   keywords: string[];
   destinations: string[];
@@ -160,6 +164,8 @@ export const products: Product[] = [
     name: "65L trekking backpack",
     categoryId: "backpacks",
     mode: "rent",
+    buy: false,
+    rent: true,
     priceBand: "From ₹120 / day",
     keywords: ["backpack", "rucksack", "65l"],
     destinations: ["Kedarnath", "Roopkund"],
@@ -175,6 +181,8 @@ export const products: Product[] = [
     name: "2-person dome tent",
     categoryId: "tents",
     mode: "rent",
+    buy: false,
+    rent: true,
     priceBand: "From ₹250 / day",
     keywords: ["tent", "dome"],
     destinations: ["Triund", "Hampta Pass"],
@@ -190,6 +198,8 @@ export const products: Product[] = [
     name: "−10°C sleeping bag",
     categoryId: "sleeping",
     mode: "rent",
+    buy: false,
+    rent: true,
     priceBand: "From ₹180 / day",
     keywords: ["sleeping bag", "winter"],
     destinations: ["Roopkund"],
@@ -203,6 +213,8 @@ export const products: Product[] = [
     name: "Waterproof hiking boots",
     categoryId: "footwear",
     mode: "rent",
+    buy: false,
+    rent: true,
     priceBand: "From ₹150 / day",
     keywords: ["boots", "shoes", "hiking"],
     destinations: ["Valley of Flowers", "Kedarnath"],
@@ -216,6 +228,8 @@ export const products: Product[] = [
     name: "Rain shell jacket",
     categoryId: "jackets",
     mode: "rent",
+    buy: false,
+    rent: true,
     priceBand: "From ₹90 / day",
     keywords: ["jacket", "rain", "shell"],
     destinations: ["Hampta Pass", "Triund"],
@@ -228,6 +242,8 @@ export const products: Product[] = [
     name: "Collapsible trek poles",
     categoryId: "poles",
     mode: "rent",
+    buy: false,
+    rent: true,
     priceBand: "From ₹40 / day",
     keywords: ["poles", "sticks"],
     destinations: ["Kedarnath", "Triund"],
@@ -240,6 +256,8 @@ export const products: Product[] = [
     name: "Tripole dry bag",
     categoryId: "backpacks",
     mode: "buy",
+    buy: true,
+    rent: false,
     priceBand: "₹450",
     buyPrice: { price: 450 },
     keywords: ["dry bag", "tripole", "retail"],

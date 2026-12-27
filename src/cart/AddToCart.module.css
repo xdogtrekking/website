@@ -10,6 +10,32 @@
   color: var(--text-dark);
 }
 
+.offer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.offer legend {
+  padding: 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-dark);
+}
+
+.offerChoice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--space-48);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-dark);
+}
+
 .facts {
   display: flex;
   flex-direction: column;

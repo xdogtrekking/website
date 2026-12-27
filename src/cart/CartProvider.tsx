@@ -103,7 +103,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!account.signedIn || !customerRef.current) return { error: "Log in to add this to the cart." };
     if (!ready) return { error: "The cart is still loading." };
     const nextOffer = addOffer(draft, catalog.products, catalog.combos);
-    if (!nextOffer) return { error: "That item is not in the catalogue." };
+    if (!nextOffer) {
+      if (!isComboAdd(draft)) {
+        const product = catalog.products.find((item) => item.id === draft.productId);
+        if (product && product.buy && product.rent && draft.offer !== "buy" && draft.offer !== "rent") {
+          return { error: "Choose Buy or Rent." };
+        }
+      }
+      return { error: "That item is not in the catalogue." };
+    }
     const stored = offer || (lines.length > 0 ? cartOffer(lines, catalog) : "");
     const locked = stored === "buy" || stored === "rent" ? stored : "";
     const mismatch = cartOfferMismatch(locked, nextOffer);

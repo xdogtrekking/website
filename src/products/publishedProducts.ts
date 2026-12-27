@@ -55,7 +55,7 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
   const description = asString(seo?.description) || asString(data.description);
   const brand = asString(data.brand);
   const keywords = [name, brand, ...categoryIds].filter((item) => item.length > 0);
-  const sizes = mode === "rent" ? sizesFromAttributes(data.attributes) : [];
+  const sizes = rent ? sizesFromAttributes(data.attributes) : [];
   const dayPrices = dayPricesFrom(data.dayPrices);
   const buyPrice = buyPriceFrom(data.buyPrice);
   const securityDeposit = securityDepositFrom(data.securityDeposit);
@@ -70,6 +70,8 @@ export function productFromPublishedDoc(id: string, data: Record<string, unknown
     collectionIds: collectionIds.length > 0 ? collectionIds : undefined,
     tagId: tagId || undefined,
     mode,
+    buy,
+    rent,
     priceBand: priceBand(mode, data.sortPrice, buyPrice),
     keywords,
     destinations: [],

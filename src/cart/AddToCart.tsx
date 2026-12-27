@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Product } from "@/config/catalog";
+import type { BookingOffer } from "@/lib/bookings";
 import { useAccountStatus } from "@/components/account/accountStatus";
-import { productSizes } from "./cart";
+import { productOffers, productSizes } from "./cart";
 import { useCart } from "./CartProvider";
 import { BuyPriceOption } from "./BuyPriceOption";
 import { displayRentalDate, useRentalDates } from "./RentalDatesProvider";
@@ -16,14 +17,24 @@ function dayLabel(days: number): string {
   return days === 1 ? "1 day" : `${days} days`;
 }
 
+function soleOffer(product: Product): BookingOffer | "" {
+  const offers = productOffers(product);
+  return offers.length === 1 ? offers[0] : "";
+}
+
 export function AddToCart({ product, collectionId }: { product: Product; collectionId?: string }) {
   const cart = useCart();
   const account = useAccountStatus();
   const dates = useRentalDates();
   const router = useRouter();
-  const rent = product.mode === "rent";
+  const offers = productOffers(product);
+  const both = offers.length > 1;
   const sizes = productSizes(product);
-  const dayRows = rent ? offeredDayPrices(product.dayPrices) : [];
+  const [choice, setChoice] = useState<BookingOffer | "">(soleOffer(product));
+  const offer = both ? choice : soleOffer(product);
+  const rent = offer === "rent";
+  const buy = offer === "buy";
+  const dayRows = product.rent ? offeredDayPrices(product.dayPrices) : [];
   const billedDays = dates.days ?? 1;
   const datedAmount = rent ? rentalAmountForDays(dayRows, billedDays) : null;
   const [size, setSize] = useState("");
@@ -34,8 +45,23 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   const dateRange =
     dates.start && dates.end ? `${displayRentalDate(dates.start)} – ${displayRentalDate(dates.end)}` : "";
 
+  useEffect(() => {
+    if (!both || choice) return;
+    if (cart.offer === "buy" || cart.offer === "rent") setChoice(cart.offer);
+  }, [both, cart.offer, choice]);
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (offer !== "buy" && offer !== "rent") {
+      setError("Choose Buy or Rent.");
+      setAdded(false);
+      return;
+    }
+    if (rent && dates.days == null) {
+      setError("Select dates to see pricing.");
+      setAdded(false);
+      return;
+    }
     if (!account.ready) {
       setError("The cart is still loading.");
       setAdded(false);
@@ -47,16 +73,12 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
       router.push("/login/");
       return;
     }
-    if (rent && dates.days == null) {
-      setError("Select dates to see pricing.");
-      setAdded(false);
-      return;
-    }
     setPending(true);
     const result = await cart.add({
       productId: product.id,
       quantity,
       size: sizes.length > 0 ? size : "",
+      offer,
       ...(collectionId ? { collectionId } : {}),
     });
     setPending(false);
@@ -72,7 +94,39 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
 
   return (
     <form className={styles.form} onSubmit={(event) => void onSubmit(event)}>
-      <p className={styles.mode}>{rent ? "Rent" : "Buy"}</p>
+      {both ? (
+        <fieldset className={styles.offer}>
+          <legend>Buy or Rent</legend>
+          <label className={styles.offerChoice}>
+            <input
+              type="radio"
+              name="offer"
+              value="buy"
+              checked={choice === "buy"}
+              onChange={() => {
+                setChoice("buy");
+                setError("");
+              }}
+            />
+            Buy
+          </label>
+          <label className={styles.offerChoice}>
+            <input
+              type="radio"
+              name="offer"
+              value="rent"
+              checked={choice === "rent"}
+              onChange={() => {
+                setChoice("rent");
+                setError("");
+              }}
+            />
+            Rent
+          </label>
+        </fieldset>
+      ) : (
+        <p className={styles.mode}>{rent ? "Rent" : "Buy"}</p>
+      )}
       {rent ? (
         <dl className={styles.facts}>
           <div className={styles.fact}>
@@ -101,7 +155,8 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
         <p className={styles.note}>Security deposit applies for this product</p>
       ) : null}
       {rent && datedAmount == null ? <p className={styles.note}>No rental price is set for these dates.</p> : null}
-      {product.buyPrice ? <BuyPriceOption buyPrice={product.buyPrice} /> : null}
+      {buy && product.buyPrice ? <BuyPriceOption buyPrice={product.buyPrice} /> : null}
+      {buy && !product.buyPrice ? <p className={styles.note}>No buy price is set for this product.</p> : null}
       {sizes.length > 0 ? (
         <label className={styles.field}>
           Size
