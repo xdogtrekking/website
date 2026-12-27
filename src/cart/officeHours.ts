@@ -103,6 +103,11 @@ export function cartDateTimeTimestamp(day: string, time: string): string {
   return `${day}T${time}:00.000Z`;
 }
 
+/** Buy checkout needs a delivery clock inside office hours. */
+export function officeHourDeliveryOk(deliveryTime: string): boolean {
+  return isOfficeHourTime(deliveryTime);
+}
+
 /** Same-day pickup must be on or after delivery, both inside office hours. */
 export function officeHourRangeOk(
   deliveryDate: string,

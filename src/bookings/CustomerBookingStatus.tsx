@@ -2,25 +2,33 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { type BookingStatus, type BookingType } from "@/lib/bookings";
+import { type BookingOffer, type BookingStatus, type BookingType } from "@/lib/bookings";
 import { Icon } from "@/components/Icon";
 import { STATUS_ICONS } from "./statusFlow";
 import styles from "./CustomerBooking.module.css";
 
 const OFFLINE_PATH: BookingStatus[] = ["pending", "confirmed", "delivered", "returned", "completed"];
 const ONLINE_PATH: BookingStatus[] = ["requested", "pending", "confirmed", "delivered", "returned", "completed"];
+const BUY_OFFLINE_PATH: BookingStatus[] = ["pending", "confirmed", "delivered", "completed"];
+const BUY_ONLINE_PATH: BookingStatus[] = ["requested", "pending", "confirmed", "delivered", "completed"];
 
-function fulfillmentPath(type: BookingType): BookingStatus[] {
+function fulfillmentPath(type: BookingType, offer: BookingOffer): BookingStatus[] {
+  if (offer === "buy") return type === "online" ? BUY_ONLINE_PATH : BUY_OFFLINE_PATH;
   return type === "online" ? ONLINE_PATH : OFFLINE_PATH;
 }
 
-/** Same trail as admin. Cancelled is the current crumb only. */
-export function statusSteps(type: BookingType, status: BookingStatus, paid = true): BookingStatus[] {
+/** Same trail as admin. Cancelled is the current crumb only. Buy never shows returned. */
+export function statusSteps(
+  type: BookingType,
+  status: BookingStatus,
+  paid = true,
+  offer: BookingOffer = "rent",
+): BookingStatus[] {
   if (status === "cancelled") {
     if (type === "online") return paid ? ["requested", "pending", "confirmed", "cancelled"] : ["requested", "pending", "cancelled"];
     return paid ? ["pending", "confirmed", "cancelled"] : ["pending", "cancelled"];
   }
-  return fulfillmentPath(type);
+  return fulfillmentPath(type, offer);
 }
 
 export type CrumbPlace = "only" | "start" | "mid" | "end";
@@ -81,8 +89,8 @@ function CrumbOutline({ place }: { place: CrumbPlace }) {
   );
 }
 
-function statusesHref(status: BookingStatus, type: BookingType): string {
-  const params = new URLSearchParams({ status, type });
+function statusesHref(status: BookingStatus, type: BookingType, offer: BookingOffer): string {
+  const params = new URLSearchParams({ status, type, offer });
   return `/bookings/statuses/?${params.toString()}`;
 }
 
@@ -91,12 +99,14 @@ export function CustomerBookingStatus({
   type,
   status,
   paid = true,
+  offer = "rent",
 }: {
   type: BookingType;
   status: BookingStatus;
   paid?: boolean;
+  offer?: BookingOffer;
 }) {
-  const steps = statusSteps(type, status, paid);
+  const steps = statusSteps(type, status, paid, offer);
   const navRef = useRef<HTMLElement>(null);
   const flowRef = useRef<HTMLDivElement>(null);
 
@@ -148,7 +158,7 @@ export function CustomerBookingStatus({
           </ol>
         </div>
       </nav>
-      <Link className={styles.statusDetails} href={statusesHref(status, type)}>
+      <Link className={styles.statusDetails} href={statusesHref(status, type, offer)}>
         status details
       </Link>
     </div>

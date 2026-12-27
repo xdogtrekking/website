@@ -9,13 +9,15 @@ import {
   type BookingDoc,
   type BookingHandover,
   type BookingItem,
+  type BookingOffer,
   type BookingPayment,
   type BookingRefund,
   type BookingSource,
   type BookingStatus,
-  type BookingTotalPrices,
   type BookingType,
+  type BuyTotalPrices,
   type RefundChoice,
+  type RentTotalPrices,
 } from "./types";
 
 const TYPES: BookingType[] = ["online", "offline"];
@@ -52,7 +54,11 @@ function dayPricesFrom(value: unknown): BookingDayPrice[] | undefined {
   return rows.length > 0 ? rows : undefined;
 }
 
-function itemFrom(value: unknown): BookingItem | null {
+function offerFrom(value: unknown): BookingOffer | null {
+  return value === "buy" || value === "rent" ? value : null;
+}
+
+function itemFrom(value: unknown, bookingOffer: BookingOffer): BookingItem | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
   const qty = row.qty;
@@ -60,15 +66,22 @@ function itemFrom(value: unknown): BookingItem | null {
   const productId = text(row.productId);
   const comboId = text(row.comboId);
   if (Boolean(productId) === Boolean(comboId)) return null;
-  const item: BookingItem = { qty };
+  const storedOffer = offerFrom(row.offer);
+  // Bookings written before offer was required are rent. A stored line offer must match the booking.
+  const offer = storedOffer ?? (bookingOffer === "rent" && row.offer == null ? "rent" : null);
+  if (offer !== bookingOffer) return null;
+  if (bookingOffer === "buy" && (row.securityDeposit != null || row.dayPrices != null)) return null;
+  const item: BookingItem = { qty, offer };
   if (productId) item.productId = productId;
   else item.comboId = comboId;
   const size = text(row.size);
   if (size) item.size = size;
-  const securityDeposit = money(row.securityDeposit);
-  if (securityDeposit != null) item.securityDeposit = securityDeposit;
-  const dayPrices = dayPricesFrom(row.dayPrices);
-  if (dayPrices) item.dayPrices = dayPrices;
+  if (bookingOffer === "rent") {
+    const securityDeposit = money(row.securityDeposit);
+    if (securityDeposit != null) item.securityDeposit = securityDeposit;
+    const dayPrices = dayPricesFrom(row.dayPrices);
+    if (dayPrices) item.dayPrices = dayPrices;
+  }
   return item;
 }
 
@@ -78,32 +91,62 @@ export function bookingFromData(id: string, data: Record<string, unknown>): Book
   const handover = HANDOVERS.includes(data.handover as BookingHandover) ? (data.handover as BookingHandover) : null;
   const status = STATUSES.includes(data.status as BookingStatus) ? (data.status as BookingStatus) : null;
   const customerId = text(data.customerId);
+  const storedOffer = offerFrom(data.offer);
+  const offer = storedOffer ?? (data.offer == null ? "rent" : null);
+  if (!type || !source || !status || !customerId || !offer) return null;
+  if (offer === "buy" && status === "returned") return null;
   const items = Array.isArray(data.items) ? data.items.flatMap((row) => {
-    const item = itemFrom(row);
+    const item = itemFrom(row, offer);
     return item ? [item] : [];
   }) : [];
+  if (items.length === 0 || items.length !== (Array.isArray(data.items) ? data.items.length : 0)) return null;
+  const deliveryDate = text(data.deliveryDate);
+  if (!deliveryDate) return null;
+  const payment = paymentFrom(data.payment);
+  const refund = refundFrom(data.refund);
+  const invoice = text(data.invoice);
+  if (offer === "buy") {
+    const totalPrices = buyTotalPricesFrom(data.totalPrices);
+    if (!totalPrices) return null;
+    const booking: BookingDoc = {
+      id: text(data.id) || id,
+      type,
+      source,
+      offer: "buy",
+      customerId,
+      items,
+      deliveryDate,
+      totalPrices,
+      status,
+      createdAt: text(data.createdAt),
+      updatedAt: text(data.updatedAt),
+    };
+    if (payment) booking.payment = payment;
+    if (refund) booking.refund = refund;
+    if (invoice) booking.invoice = invoice;
+    if (handover) booking.handover = handover;
+    return booking;
+  }
   const days = data.days;
-  const totalPrices = totalPricesFrom(data.totalPrices);
-  if (!type || !source || !status || !customerId || items.length === 0) return null;
+  const totalPrices = rentTotalPricesFrom(data.totalPrices);
+  const pickupDate = text(data.pickupDate);
   if (typeof days !== "number" || !Number.isInteger(days) || days < 1) return null;
-  if (!totalPrices) return null;
+  if (!totalPrices || !pickupDate) return null;
   const booking: BookingDoc = {
     id: text(data.id) || id,
     type,
     source,
+    offer: "rent",
     customerId,
     items,
-    deliveryDate: text(data.deliveryDate),
-    pickupDate: text(data.pickupDate),
+    deliveryDate,
+    pickupDate,
     days,
     totalPrices,
     status,
     createdAt: text(data.createdAt),
     updatedAt: text(data.updatedAt),
   };
-  const payment = paymentFrom(data.payment);
-  const refund = refundFrom(data.refund);
-  const invoice = text(data.invoice);
   if (payment) booking.payment = payment;
   if (refund) booking.refund = refund;
   if (invoice) booking.invoice = invoice;
@@ -224,7 +267,7 @@ export function isBookingId(value: string): boolean {
   return /^[A-Za-z0-9]+$/.test(value);
 }
 
-function totalPricesFrom(value: unknown): BookingTotalPrices | null {
+function rentTotalPricesFrom(value: unknown): RentTotalPrices | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
   const amount = money(row.amount);
@@ -235,6 +278,18 @@ function totalPricesFrom(value: unknown): BookingTotalPrices | null {
   if (amount == null || delivery == null || pickup == null || rental == null || security == null) return null;
   if (amount !== rental + delivery + pickup + security) return null;
   return { amount, delivery, pickup, rental, security };
+}
+
+function buyTotalPricesFrom(value: unknown): BuyTotalPrices | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const amount = money(row.amount);
+  const delivery = money(row.delivery);
+  const sale = money(row.sale);
+  if (amount == null || delivery == null || sale == null) return null;
+  if (row.pickup != null || row.rental != null || row.security != null) return null;
+  if (amount !== sale + delivery) return null;
+  return { amount, delivery, sale };
 }
 
 export function bookingDay(iso: string): string {

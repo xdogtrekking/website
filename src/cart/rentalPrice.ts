@@ -1,4 +1,6 @@
 import type { Combo, DayPrice, GearCollection, Product } from "@/config/catalog";
+import type { BookingOffer } from "@/lib/bookings";
+import { buyPayableAmount } from "@/products/buyPrice";
 import type { CartLine } from "./cart";
 
 export type RentalCatalog = {
@@ -14,15 +16,34 @@ export type LineQuote = {
 };
 
 export type CartQuote = {
+  offer: BookingOffer | "mixed" | null;
   days: number | null;
   lines: LineQuote[];
   /** Sum of stored product and combo deposits. Null when none of those records store an amount. */
   securityDeposit: number | null;
-  /** GST on rental lines from each product or combo percent. Null until every line has a rental price. */
+  /** GST on priced lines from each product or combo percent. Null until every line has a price. */
   gst: number | null;
   total: number | null;
   complete: boolean;
 };
+
+/** Cart lines do not store offer. Product mode is the offer. A combo line is rent. */
+export function cartLineOffer(line: CartLine, catalog: RentalCatalog): BookingOffer | null {
+  if (line.comboId) return catalog.combos.some((combo) => combo.id === line.comboId) ? "rent" : null;
+  if (!line.productId) return null;
+  const product = catalog.products.find((item) => item.id === line.productId);
+  return product?.mode ?? null;
+}
+
+/** One booking is buy or rent. Mixed lines, or a line missing from the catalogue, stay unset. */
+export function cartOffer(lines: CartLine[], catalog: RentalCatalog): BookingOffer | "mixed" | null {
+  if (lines.length === 0) return null;
+  const offers = lines.map((line) => cartLineOffer(line, catalog));
+  if (offers.some((offer) => offer == null)) return null;
+  const unique = new Set(offers);
+  if (unique.size > 1) return "mixed";
+  return offers[0] ?? null;
+}
 
 /** Payable for a day option: discountedPrice when the field is present, otherwise price. */
 export function payableAmount(row: DayPrice): number {
@@ -150,7 +171,15 @@ export function cartLineCatalogName(line: CartLine, catalog: RentalCatalog): str
   return "Cart line";
 }
 
+function quoteBuyLine(line: CartLine, catalog: RentalCatalog): LineQuote {
+  if (!line.productId) return { lineId: line.id, amount: null, note: "This line has no buy price." };
+  const product = catalog.products.find((item) => item.id === line.productId);
+  if (!product?.buyPrice) return { lineId: line.id, amount: null, note: "No buy price is set for this product." };
+  return { lineId: line.id, amount: buyPayableAmount(product.buyPrice) * line.quantity, note: "" };
+}
+
 export function quoteCartLine(line: CartLine, days: number | null, catalog: RentalCatalog): LineQuote {
+  if (cartLineOffer(line, catalog) === "buy") return quoteBuyLine(line, catalog);
   if (days == null) {
     return { lineId: line.id, amount: null, note: "Choose an end date after the start date." };
   }
@@ -208,6 +237,23 @@ export function cartGst(lines: CartLine[], quoted: LineQuote[], catalog: RentalC
 }
 
 export function quoteCart(lines: CartLine[], start: string, end: string, catalog: RentalCatalog): CartQuote {
+  const offer = cartOffer(lines, catalog);
+  if (offer === "mixed") {
+    const quoted = lines.map((line) => ({
+      lineId: line.id,
+      amount: null,
+      note: "A booking cannot mix buy and rent.",
+    }));
+    return { offer, days: null, lines: quoted, securityDeposit: null, gst: null, total: null, complete: false };
+  }
+  if (offer === "buy") {
+    const quoted = lines.map((line) => quoteBuyLine(line, catalog));
+    const complete = quoted.length > 0 && quoted.every((line) => line.amount != null);
+    const sale = complete ? quoted.reduce((sum, line) => sum + (line.amount ?? 0), 0) : null;
+    const gst = cartGst(lines, quoted, catalog);
+    const total = sale == null ? null : sale + (gst ?? 0);
+    return { offer, days: null, lines: quoted, securityDeposit: null, gst, total, complete };
+  }
   const days = rentalDays(start, end);
   const quoted = lines.map((line) => quoteCartLine(line, days, catalog));
   const complete = quoted.length > 0 && quoted.every((line) => line.amount != null);
@@ -215,7 +261,7 @@ export function quoteCart(lines: CartLine[], start: string, end: string, catalog
   const securityDeposit = cartSecurityDeposit(lines, catalog);
   const gst = cartGst(lines, quoted, catalog);
   const total = rental == null ? null : rental + (securityDeposit ?? 0) + (gst ?? 0);
-  return { days, lines: quoted, securityDeposit, gst, total, complete };
+  return { offer, days, lines: quoted, securityDeposit, gst, total, complete };
 }
 
 /** Shortest rental length that every current line can price exactly. */

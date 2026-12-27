@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { BOOKING_STATUSES, type BookingStatus, type BookingType } from "@/lib/bookings";
+import { BOOKING_STATUSES, type BookingOffer, type BookingStatus, type BookingType } from "@/lib/bookings";
 import { Icon } from "@/components/Icon";
 import {
+  BUY_OFFLINE_TRAIL,
+  BUY_ONLINE_TRAIL,
   CONFIRMED_CANCEL_TRAIL,
   OFFLINE_TRAIL,
   ONLINE_TRAIL,
@@ -12,6 +14,7 @@ import {
   REQUESTED_CANCEL_TRAIL,
   STATUS_GUIDE,
   STATUS_ICONS,
+  asBookingOffer,
   asBookingStatus,
   asBookingType,
 } from "./statusFlow";
@@ -77,12 +80,29 @@ function StatusTrail({
 }
 
 /** Display-only status map. Does not change booking transitions. */
-export function BookingStatusFlow({ status, type }: { status: BookingStatus | ""; type: BookingType | "" }) {
+export function BookingStatusFlow({
+  status,
+  type,
+  offer = "",
+}: {
+  status: BookingStatus | "";
+  type: BookingType | "";
+  offer?: BookingOffer | "";
+}) {
+  const buy = offer === "buy";
   const fallback: BookingStatus = type === "offline" ? "pending" : "requested";
   const [selected, setSelected] = useState<BookingStatus>(status || fallback);
-  const detail = STATUS_GUIDE[selected];
+  const guide = STATUS_GUIDE[selected];
+  const detail =
+    buy && selected === "delivered"
+      ? { ...guide, outbound: ["completed"] }
+      : buy && selected === "completed"
+        ? { ...guide, meaning: "Terminal. The purchase is finished.", inbound: ["delivered"] }
+        : guide;
   const showOnline = type !== "offline";
   const showOffline = type !== "online";
+  const onlineTrail = buy ? BUY_ONLINE_TRAIL : ONLINE_TRAIL;
+  const offlineTrail = buy ? BUY_OFFLINE_TRAIL : OFFLINE_TRAIL;
 
   return (
     <div className={styles.wrap}>
@@ -96,7 +116,7 @@ export function BookingStatusFlow({ status, type }: { status: BookingStatus | ""
           <h2 className={styles.sectionTitle}>Online</h2>
           <StatusTrail
             label="Online booking status trail"
-            steps={ONLINE_TRAIL}
+            steps={onlineTrail}
             selected={selected}
             onSelect={setSelected}
           />
@@ -128,7 +148,7 @@ export function BookingStatusFlow({ status, type }: { status: BookingStatus | ""
           <p className={styles.note}>Offline bookings skip requested. pending goes to confirmed.</p>
           <StatusTrail
             label="Offline booking status trail"
-            steps={OFFLINE_TRAIL}
+            steps={offlineTrail}
             selected={selected}
             onSelect={setSelected}
           />
@@ -158,7 +178,9 @@ export function BookingStatusFlow({ status, type }: { status: BookingStatus | ""
         <p className={styles.note}>{detail.meaning}</p>
         <p className={styles.note}>In: {detail.inbound.join("; ")}</p>
         <p className={styles.note}>Out: {detail.outbound.join("; ")}</p>
-        <p className={styles.sr}>{BOOKING_STATUSES.join(", ")}</p>
+        <p className={styles.sr}>
+          {(buy ? BOOKING_STATUSES.filter((status) => status !== "returned") : BOOKING_STATUSES).join(", ")}
+        </p>
       </section>
     </div>
   );
@@ -169,5 +191,6 @@ export function BookingStatusFlowFromQuery() {
   const params = useSearchParams();
   const status = asBookingStatus(params.get("status"));
   const type = asBookingType(params.get("type"));
-  return <BookingStatusFlow key={`${status}:${type}`} status={status} type={type} />;
+  const offer = asBookingOffer(params.get("offer"));
+  return <BookingStatusFlow key={`${status}:${type}:${offer}`} status={status} type={type} offer={offer} />;
 }

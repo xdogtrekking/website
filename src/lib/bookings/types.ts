@@ -1,5 +1,6 @@
 export type BookingType = "online" | "offline";
 export type BookingSource = "cart" | "bookings" | "payment gateway";
+export type BookingOffer = "buy" | "rent";
 export type BookingHandover = "home_delivery" | "store_pickup";
 export type BookingStatus =
   | "requested"
@@ -33,18 +34,27 @@ export type BookingItem = {
   productId?: string;
   comboId?: string;
   qty: number;
+  offer: BookingOffer;
   size?: string;
   securityDeposit?: number;
   dayPrices?: BookingDayPrice[];
 };
 
-export type BookingTotalPrices = {
+export type RentTotalPrices = {
   amount: number;
   delivery: number;
   pickup: number;
   rental: number;
   security: number;
 };
+
+export type BuyTotalPrices = {
+  amount: number;
+  delivery: number;
+  sale: number;
+};
+
+export type BookingTotalPrices = RentTotalPrices | BuyTotalPrices;
 
 export type BookingPayment = {
   method: "offline" | "upi" | "credit_card" | "debit_card" | "online";
@@ -61,7 +71,7 @@ export type BookingRefund = {
   auditId?: string;
 };
 
-export type BookingDoc = {
+type BookingDocBase = {
   id: string;
   type: BookingType;
   source: BookingSource;
@@ -69,9 +79,6 @@ export type BookingDoc = {
   customerId: string;
   items: BookingItem[];
   deliveryDate: string;
-  pickupDate: string;
-  days: number;
-  totalPrices: BookingTotalPrices;
   payment?: BookingPayment;
   refund?: BookingRefund;
   invoice?: string;
@@ -79,6 +86,20 @@ export type BookingDoc = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type RentBookingDoc = BookingDocBase & {
+  offer: "rent";
+  pickupDate: string;
+  days: number;
+  totalPrices: RentTotalPrices;
+};
+
+export type BuyBookingDoc = BookingDocBase & {
+  offer: "buy";
+  totalPrices: BuyTotalPrices;
+};
+
+export type BookingDoc = RentBookingDoc | BuyBookingDoc;
 
 export const AUDIT_EVENT_TYPES = [
   "requested",

@@ -1,9 +1,9 @@
 import { doc, setDoc } from "firebase/firestore";
 import type { DayPrice } from "@/config/catalog";
 import { cartDayTimestamp, mintNanoId, productSizes, type CartLine } from "@/cart/cart";
-import { officeHourRangeOk, officeHoursRangeLabel } from "@/cart/officeHours";
-import { cartSecurityDeposit, quoteCart, type RentalCatalog } from "@/cart/rentalPrice";
-import type { BookingDayPrice, BookingHandover, BookingItem, BookingTotalPrices } from "@/lib/bookings";
+import { officeHourDeliveryOk, officeHourRangeOk, officeHoursRangeLabel } from "@/cart/officeHours";
+import { cartOffer, cartSecurityDeposit, quoteCart, type RentalCatalog } from "@/cart/rentalPrice";
+import type { BookingDayPrice, BookingHandover, BookingItem, BookingOffer, BuyTotalPrices, RentTotalPrices } from "@/lib/bookings";
 import { getFirebaseFirestore } from "@/lib/firebase";
 
 export type RequestedInquiryInput = {
@@ -18,22 +18,34 @@ export type RequestedInquiryInput = {
   catalog: RentalCatalog;
 };
 
-export type RequestedBookingWrite = {
+type RequestedBookingBase = {
   id: string;
   type: "online";
   source: "payment gateway";
+  offer: BookingOffer;
   handover: BookingHandover;
   customerId: string;
   items: BookingItem[];
   deliveryDate: string;
-  pickupDate: string;
-  days: number;
-  totalPrices: BookingTotalPrices;
   status: "requested";
   createdBy: string;
   createdAt: string;
   updatedAt: string;
 };
+
+export type RequestedRentWrite = RequestedBookingBase & {
+  offer: "rent";
+  pickupDate: string;
+  days: number;
+  totalPrices: RentTotalPrices;
+};
+
+export type RequestedBuyWrite = RequestedBookingBase & {
+  offer: "buy";
+  totalPrices: BuyTotalPrices;
+};
+
+export type RequestedBookingWrite = RequestedRentWrite | RequestedBuyWrite;
 
 export type RequestedAuditWrite = {
   id: string;
@@ -56,11 +68,12 @@ function lockedDayPrices(rows: DayPrice[] | undefined): BookingDayPrice[] | unde
   );
 }
 
-function lockedItem(line: CartLine, catalog: RentalCatalog): BookingItem | null {
+function lockedItem(line: CartLine, catalog: RentalCatalog, offer: BookingOffer): BookingItem | null {
   if (line.comboId) {
+    if (offer !== "rent") return null;
     const combo = catalog.combos.find((item) => item.id === line.comboId);
     if (!combo) return null;
-    const item: BookingItem = { comboId: combo.id, qty: line.quantity };
+    const item: BookingItem = { comboId: combo.id, qty: line.quantity, offer: "rent" };
     if (typeof combo.securityDeposit === "number") item.securityDeposit = combo.securityDeposit;
     const dayPrices = lockedDayPrices(combo.dayPrices);
     if (dayPrices) item.dayPrices = dayPrices;
@@ -68,20 +81,23 @@ function lockedItem(line: CartLine, catalog: RentalCatalog): BookingItem | null 
   }
   if (!line.productId) return null;
   const product = catalog.products.find((item) => item.id === line.productId);
-  if (!product) return null;
+  if (!product || product.mode !== offer) return null;
   const sizes = productSizes(product);
   if (sizes.length > 0 && (!line.size || !sizes.includes(line.size))) return null;
-  const item: BookingItem = { productId: product.id, qty: line.quantity };
+  const item: BookingItem = { productId: product.id, qty: line.quantity, offer };
   if (sizes.length > 0 && line.size) item.size = line.size;
-  if (typeof product.securityDeposit === "number") item.securityDeposit = product.securityDeposit;
-  const dayPrices = lockedDayPrices(product.dayPrices);
-  if (dayPrices) item.dayPrices = dayPrices;
+  if (offer === "rent") {
+    if (typeof product.securityDeposit === "number") item.securityDeposit = product.securityDeposit;
+    const dayPrices = lockedDayPrices(product.dayPrices);
+    if (dayPrices) item.dayPrices = dayPrices;
+  }
   return item;
 }
 
 /**
- * Online delivery and pickup stay parked. Required `totalPrices` still stores
- * those keys; 0 is not a quoted delivery fee. Amount is rental + security.
+ * Online delivery stays parked. Required `totalPrices` still stores delivery;
+ * 0 is not a quoted delivery fee. Rent amount is rental + delivery + pickup + security.
+ * Buy amount is sale + delivery. Buy omits pickupDate, days, pickup, and security.
  */
 export function requestedInquiryPayload(input: RequestedInquiryInput): {
   booking: RequestedBookingWrite;
@@ -90,37 +106,83 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
   if (!input.customerId || !input.authUid) return { error: "Sign in before Request Booking." };
   if (input.lines.length === 0) return { error: "Add a cart line before Request Booking." };
   if (input.lines.length > 8) return { error: "A booking can hold at most 8 lines." };
-  const days = quoteCart(input.lines, input.deliveryDate, input.pickupDate, input.catalog);
-  if (!days.complete || days.days == null) return { error: "Every cart line needs a rental price for these dates." };
+  const offer = cartOffer(input.lines, input.catalog);
+  if (offer === "mixed") return { error: "A booking cannot mix buy and rent." };
+  if (offer !== "buy" && offer !== "rent") return { error: "A cart line is missing from the catalogue." };
+  const quote = quoteCart(input.lines, input.deliveryDate, input.pickupDate, input.catalog);
+  if (!quote.complete) {
+    return { error: offer === "buy" ? "Every cart line needs a buy price." : "Every cart line needs a rental price for these dates." };
+  }
   if (input.handover !== "home_delivery" && input.handover !== "store_pickup") {
     return { error: "Choose Home delivery or Store Pickup." };
   }
+  const items = input.lines.map((line) => lockedItem(line, input.catalog, offer));
+  if (items.some((item) => item == null)) return { error: "A cart line is missing from the catalogue." };
+  const delivery = 0;
+  const at = inquiryTimestamp();
+  const bookingId = mintNanoId();
+  const auditId = mintNanoId();
+  const audit: RequestedAuditWrite = {
+    id: auditId,
+    eventType: "requested",
+    audience: ["customer", "admin"],
+    customerId: input.customerId,
+    at,
+  };
+
+  if (offer === "buy") {
+    if (!officeHourDeliveryOk(input.deliveryTime)) {
+      return { error: `Choose a delivery time during office hours, ${officeHoursRangeLabel()}.` };
+    }
+    const deliveryDate = cartDayTimestamp(input.deliveryDate, input.deliveryTime);
+    if (!deliveryDate) return { error: "Choose a delivery date." };
+    const sale = quote.lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
+    return {
+      booking: {
+        id: bookingId,
+        type: "online",
+        source: "payment gateway",
+        offer: "buy",
+        handover: input.handover,
+        customerId: input.customerId,
+        items: items as BookingItem[],
+        deliveryDate,
+        totalPrices: {
+          amount: sale + delivery,
+          delivery,
+          sale,
+        },
+        status: "requested",
+        createdBy: input.authUid,
+        createdAt: at,
+        updatedAt: at,
+      },
+      audit,
+    };
+  }
+
+  if (quote.days == null) return { error: "Every cart line needs a rental price for these dates." };
   if (!officeHourRangeOk(input.deliveryDate, input.deliveryTime, input.pickupDate, input.pickupTime)) {
     return { error: `Choose delivery and pickup times during office hours, ${officeHoursRangeLabel()}.` };
   }
   const deliveryDate = cartDayTimestamp(input.deliveryDate, input.deliveryTime);
   const pickupDate = cartDayTimestamp(input.pickupDate, input.pickupTime);
   if (!deliveryDate || !pickupDate) return { error: "Choose delivery and pickup dates." };
-  const items = input.lines.map((line) => lockedItem(line, input.catalog));
-  if (items.some((item) => item == null)) return { error: "A cart line is missing from the catalogue." };
-  const rental = days.lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
+  const rental = quote.lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
   const security = cartSecurityDeposit(input.lines, input.catalog) ?? 0;
-  const delivery = 0;
   const pickup = 0;
-  const at = inquiryTimestamp();
-  const bookingId = mintNanoId();
-  const auditId = mintNanoId();
   return {
     booking: {
       id: bookingId,
       type: "online",
       source: "payment gateway",
+      offer: "rent",
       handover: input.handover,
       customerId: input.customerId,
       items: items as BookingItem[],
       deliveryDate,
       pickupDate,
-      days: days.days,
+      days: quote.days,
       totalPrices: {
         amount: rental + delivery + pickup + security,
         delivery,
@@ -133,13 +195,7 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
       createdAt: at,
       updatedAt: at,
     },
-    audit: {
-      id: auditId,
-      eventType: "requested",
-      audience: ["customer", "admin"],
-      customerId: input.customerId,
-      at,
-    },
+    audit,
   };
 }
 

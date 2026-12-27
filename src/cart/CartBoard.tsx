@@ -7,7 +7,7 @@ import { useCart } from "./CartProvider";
 import { CartCheckout } from "./CartCheckout";
 import { CartLines } from "./CartLines";
 import { writeCustomerCartConfig } from "./firestoreCart";
-import { quoteCart } from "./rentalPrice";
+import { cartOffer, quoteCart } from "./rentalPrice";
 
 /** Cart listing and locked checkout. Dates stay off the line and write to cart/config. */
 export function CartBoard() {
@@ -23,19 +23,24 @@ export function CartBoard() {
   useEffect(() => {
     const customerId = account.customerId;
     if (!account.ready || !account.signedIn || !customerId) return;
-    if (!cart.deliveryDate || !cart.pickupDate || !cart.deliveryTime || !cart.pickupTime || !cart.handover) return;
+    if (!cart.deliveryDate || !cart.deliveryTime || !cart.handover) return;
+    const buy = cartOffer(cart.lines, catalog) === "buy";
+    // cart/config still requires pickupDate, so a buy cart writes config only when that window is already stored.
+    if (!cart.pickupDate || !cart.pickupTime) return;
     void writeCustomerCartConfig(customerId, {
       deliveryDate: cart.deliveryDate,
       pickupDate: cart.pickupDate,
       deliveryTime: cart.deliveryTime,
       pickupTime: cart.pickupTime,
       handover: cart.handover,
-      days: cart.days,
+      days: buy ? null : cart.days,
     });
   }, [
     account.ready,
     account.signedIn,
     account.customerId,
+    cart.lines,
+    catalog,
     cart.deliveryDate,
     cart.pickupDate,
     cart.deliveryTime,

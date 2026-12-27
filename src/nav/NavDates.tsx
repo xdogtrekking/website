@@ -22,7 +22,14 @@ function orderedRange(first: string, second: string): { start: string; end: stri
 }
 
 /** The only date control. Draft taps stay in the panel until confirm writes the shared dates. A second tap on the selected start clears the draft. Same-day pickup needs the Pickup field, then that same date. Cart uses two date boxes that open this same panel. */
-export function NavDates({ place = "header" }: { place?: "header" | "page" | "cart" }) {
+export function NavDates({
+  place = "header",
+  deliveryOnly = false,
+}: {
+  place?: "header" | "page" | "cart";
+  /** Buy cart chooses a delivery date only. Pickup stays a rental field. */
+  deliveryOnly?: boolean;
+}) {
   const dates = useRentalDates();
   const [open, setOpen] = useState(false);
   const [draftStart, setDraftStart] = useState("");
@@ -57,9 +64,9 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" | "ca
 
   function openPanel(which: "delivery" | "pickup" = "delivery") {
     setDraftStart(dates.start);
-    setDraftEnd(dates.end);
-    setPicking(which === "pickup" && dates.start ? "pickup" : dates.start && !dates.end ? "pickup" : "delivery");
-    setSameDayArmed(which === "pickup" && Boolean(dates.start));
+    setDraftEnd(deliveryOnly ? "" : dates.end);
+    setPicking(deliveryOnly ? "delivery" : which === "pickup" && dates.start ? "pickup" : dates.start && !dates.end ? "pickup" : "delivery");
+    setSameDayArmed(!deliveryOnly && which === "pickup" && Boolean(dates.start));
     setOpen(true);
   }
 
@@ -74,6 +81,13 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" | "ca
     // A second tap on the selected start clears the draft, unless Pickup is armed for a same-day rental.
     if (draftStart && day === draftStart && !sameDayArmed) {
       clearDraft();
+      return;
+    }
+    if (deliveryOnly) {
+      setDraftStart(day);
+      setDraftEnd("");
+      setPicking("delivery");
+      setSameDayArmed(false);
       return;
     }
     if (!draftStart || picking === "delivery" || (draftEnd && !sameDayArmed)) {
@@ -97,6 +111,17 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" | "ca
   }
 
   function confirm() {
+    if (deliveryOnly) {
+      if (!draftStart) return;
+      dates.chooseDates({
+        start: draftStart,
+        end: dates.end,
+        startTime: dates.startTime,
+        endTime: dates.endTime,
+      });
+      setOpen(false);
+      return;
+    }
     if (!draftStart || !draftEnd || !draftDays || !rentalWithinLimit(draftStart, draftEnd)) return;
     dates.chooseDates({
       start: draftStart,
@@ -112,17 +137,25 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" | "ca
     dates.chooseDates({ start: "", end: "", startTime: "", endTime: "" });
   }
 
-  const hint = !draftStart
-    ? "Tap your delivery date."
-    : !draftEnd
-      ? "Tap your pickup date."
-      : `${dayCountLabel(draftDays)} rental.`;
+  const hint = deliveryOnly
+    ? draftStart
+      ? "Delivery date selected."
+      : "Tap your delivery date."
+    : !draftStart
+      ? "Tap your delivery date."
+      : !draftEnd
+        ? "Tap your pickup date."
+        : `${dayCountLabel(draftDays)} rental.`;
 
-  const confirmLabel = !draftStart
-    ? "Select delivery date"
-    : !draftEnd
-      ? "Select pickup date"
-      : dayCountLabel(draftDays);
+  const confirmLabel = deliveryOnly
+    ? draftStart
+      ? "Use delivery date"
+      : "Select delivery date"
+    : !draftStart
+      ? "Select delivery date"
+      : !draftEnd
+        ? "Select pickup date"
+        : dayCountLabel(draftDays);
 
   const panel = open ? (
     <div className={styles.layer}>
@@ -131,7 +164,7 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" | "ca
         <div className={styles.handle} aria-hidden />
         <div className={styles.head}>
           <h2 id={titleId} className={styles.title}>
-            Select rental dates
+            {deliveryOnly ? "Select delivery date" : "Select rental dates"}
           </h2>
           <button type="button" className={styles.close} aria-label="Close" onClick={() => setOpen(false)}>
             <Icon name="close" size={18} />
@@ -150,22 +183,26 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" | "ca
             <span className={styles.cardLabel}>Delivery date</span>
             <span className={styles.cardValue}>{shortDate(draftStart)}</span>
           </button>
-          <span className={styles.rangeArrow} aria-hidden>
-            <Icon name="chevron-right" size={18} />
-          </span>
-          <button
-            type="button"
-            className={styles.card}
-            data-active={picking === "pickup" ? "true" : "false"}
-            onClick={() => {
-              if (!draftStart) return;
-              setPicking("pickup");
-              setSameDayArmed(true);
-            }}
-          >
-            <span className={styles.cardLabel}>Pickup date</span>
-            <span className={styles.cardValue}>{shortDate(draftEnd)}</span>
-          </button>
+          {deliveryOnly ? null : (
+            <>
+              <span className={styles.rangeArrow} aria-hidden>
+                <Icon name="chevron-right" size={18} />
+              </span>
+              <button
+                type="button"
+                className={styles.card}
+                data-active={picking === "pickup" ? "true" : "false"}
+                onClick={() => {
+                  if (!draftStart) return;
+                  setPicking("pickup");
+                  setSameDayArmed(true);
+                }}
+              >
+                <span className={styles.cardLabel}>Pickup date</span>
+                <span className={styles.cardValue}>{shortDate(draftEnd)}</span>
+              </button>
+            </>
+          )}
         </div>
         <p className={styles.hint}>{hint}</p>
         <RentalCalendar
@@ -183,7 +220,12 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" | "ca
           >
             Clear
           </button>
-          <button type="button" className={styles.confirm} disabled={!draftDays} onClick={confirm}>
+          <button
+            type="button"
+            className={styles.confirm}
+            disabled={deliveryOnly ? !draftStart : !draftDays}
+            onClick={confirm}
+          >
             {confirmLabel}
           </button>
         </div>
@@ -208,22 +250,26 @@ export function NavDates({ place = "header" }: { place?: "header" | "page" | "ca
               {ordinalRentalDate(dates.start)}
             </span>
           </button>
-          <span className={styles.dateJoin} aria-hidden="true">
-            →
-          </span>
-          <button
-            type="button"
-            className={styles.datePoint}
-            aria-expanded={open}
-            aria-controls={panelId}
-            aria-haspopup="dialog"
-            onClick={() => openPanel("pickup")}
-          >
-            <span className={styles.dateLabel}>Pickup Time</span>
-            <span className={styles.dateValue} data-rental-date="pickup" suppressHydrationWarning>
-              {ordinalRentalDate(dates.end)}
-            </span>
-          </button>
+          {deliveryOnly ? null : (
+            <>
+              <span className={styles.dateJoin} aria-hidden="true">
+                →
+              </span>
+              <button
+                type="button"
+                className={styles.datePoint}
+                aria-expanded={open}
+                aria-controls={panelId}
+                aria-haspopup="dialog"
+                onClick={() => openPanel("pickup")}
+              >
+                <span className={styles.dateLabel}>Pickup Time</span>
+                <span className={styles.dateValue} data-rental-date="pickup" suppressHydrationWarning>
+                  {ordinalRentalDate(dates.end)}
+                </span>
+              </button>
+            </>
+          )}
         </div>
       ) : (
         <button

@@ -69,6 +69,8 @@ export const ONLINE_TRAIL: BookingStatus[] = [
   "completed",
 ];
 export const OFFLINE_TRAIL: BookingStatus[] = ["pending", "confirmed", "delivered", "returned", "completed"];
+export const BUY_ONLINE_TRAIL: BookingStatus[] = ["requested", "pending", "confirmed", "delivered", "completed"];
+export const BUY_OFFLINE_TRAIL: BookingStatus[] = ["pending", "confirmed", "delivered", "completed"];
 export const REQUESTED_CANCEL_TRAIL: BookingStatus[] = ["requested", "cancelled"];
 export const PENDING_CANCEL_TRAIL: BookingStatus[] = ["pending", "cancelled"];
 export const CONFIRMED_CANCEL_TRAIL: BookingStatus[] = ["confirmed", "cancelled"];
@@ -79,4 +81,8 @@ export function asBookingStatus(value: string | null): BookingStatus | "" {
 
 export function asBookingType(value: string | null): BookingType | "" {
   return BOOKING_TYPES.includes(value as BookingType) ? (value as BookingType) : "";
+}
+
+export function asBookingOffer(value: string | null): "buy" | "rent" | "" {
+  return value === "buy" || value === "rent" ? value : "";
 }

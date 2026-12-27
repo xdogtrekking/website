@@ -137,37 +137,46 @@ export function BookingsList() {
                   </span>
                   <span className={styles.whenCell}>
                     <span className={styles.cellLabel}>Pickup Time</span>
-                    {bookingWhen(row.pickupDate)}
+                    {row.offer === "rent" ? bookingWhen(row.pickupDate) : "—"}
                   </span>
                   <span className={styles.daysCell}>
                     <span className={styles.cellLabel}>Days</span>
-                    {row.days}
+                    {row.offer === "rent" ? row.days : "—"}
                   </span>
                   <span className={styles.totalCell}>
                     <span className={styles.cellLabel}>Total</span>
                     {rupees(row.totalPrices.amount)}
                   </span>
                   <dl className={styles.split}>
-                    <div>
-                      <dt>Rental</dt>
-                      <dd>{rupees(row.totalPrices.rental)}</dd>
-                    </div>
+                    {row.offer === "buy" ? (
+                      <div>
+                        <dt>Sale</dt>
+                        <dd>{rupees(row.totalPrices.sale)}</dd>
+                      </div>
+                    ) : (
+                      <div>
+                        <dt>Rental</dt>
+                        <dd>{rupees(row.totalPrices.rental)}</dd>
+                      </div>
+                    )}
                     {row.totalPrices.delivery > 0 ? (
                       <div>
                         <dt>Delivery</dt>
                         <dd>{rupees(row.totalPrices.delivery)}</dd>
                       </div>
                     ) : null}
-                    {row.totalPrices.pickup > 0 ? (
+                    {row.offer === "rent" && row.totalPrices.pickup > 0 ? (
                       <div>
                         <dt>Pickup</dt>
                         <dd>{rupees(row.totalPrices.pickup)}</dd>
                       </div>
                     ) : null}
-                    <div>
-                      <dt>Security deposit</dt>
-                      <dd>{rupees(row.totalPrices.security)}</dd>
-                    </div>
+                    {row.offer === "rent" ? (
+                      <div>
+                        <dt>Security deposit</dt>
+                        <dd>{rupees(row.totalPrices.security)}</dd>
+                      </div>
+                    ) : null}
                   </dl>
                 </Link>
               </li>

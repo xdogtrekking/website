@@ -8,8 +8,8 @@ import { useCatalog } from "@/products/CatalogProvider";
 import { NavDates } from "@/nav/NavDates";
 import { useCart } from "./CartProvider";
 import { clearCustomerCartLines } from "./firestoreCart";
-import { officeHourLabel, officeHourRangeOk, officeHourTimes, officeHoursRangeLabel } from "./officeHours";
-import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
+import { officeHourDeliveryOk, officeHourLabel, officeHourRangeOk, officeHourTimes, officeHoursRangeLabel } from "./officeHours";
+import { cartLineCatalogName, cartLineOffer, rupees, type CartQuote } from "./rentalPrice";
 import { useRentalDates } from "./RentalDatesProvider";
 import { TimeMenu } from "./TimeMenu";
 import styles from "./CartLines.module.css";
@@ -29,8 +29,13 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const times = officeHourTimes();
 
   const blocked = Boolean(account.ready && account.signedIn && (!account.completion || !account.completion.complete));
-  const timesReady = officeHourRangeOk(cart.deliveryDate, cart.deliveryTime, cart.pickupDate, cart.pickupTime);
-  const datesReady = Boolean(cart.deliveryDate && cart.pickupDate && timesReady && handover);
+  const buy = quote.offer === "buy";
+  const timesReady = buy
+    ? officeHourDeliveryOk(cart.deliveryTime)
+    : officeHourRangeOk(cart.deliveryDate, cart.deliveryTime, cart.pickupDate, cart.pickupTime);
+  const datesReady = buy
+    ? Boolean(cart.deliveryDate && timesReady && handover && quote.complete)
+    : Boolean(cart.deliveryDate && cart.pickupDate && timesReady && handover && quote.complete);
 
   if (!account.ready || !cart.ready || !account.signedIn || cart.lines.length === 0) return null;
 
@@ -83,7 +88,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
         <h2 id="cart-dates" className={styles.checkoutTitle}>
           Dates
         </h2>
-        <NavDates place="cart" />
+        <NavDates place="cart" deliveryOnly={buy} />
         <div className={styles.times}>
           <div className={styles.timeRow}>
             <div className={styles.timeField}>
@@ -100,23 +105,26 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
                 onChange={(startTime) => dates.chooseTimes({ startTime, endTime: cart.pickupTime })}
               />
             </div>
-            <div className={styles.timeField}>
-              <label id="pickup-time-label" htmlFor="pickup-time">
-                Pickup Time
-              </label>
-              <TimeMenu
-                id="pickup-time"
-                labelledBy="pickup-time-label"
-                value={cart.pickupTime}
-                options={times}
-                placeholder="9:30…"
-                formatOption={officeHourLabel}
-                onChange={(endTime) => dates.chooseTimes({ startTime: cart.deliveryTime, endTime })}
-              />
-            </div>
+            {buy ? null : (
+              <div className={styles.timeField}>
+                <label id="pickup-time-label" htmlFor="pickup-time">
+                  Pickup Time
+                </label>
+                <TimeMenu
+                  id="pickup-time"
+                  labelledBy="pickup-time-label"
+                  value={cart.pickupTime}
+                  options={times}
+                  placeholder="9:30…"
+                  formatOption={officeHourLabel}
+                  onChange={(endTime) => dates.chooseTimes({ startTime: cart.deliveryTime, endTime })}
+                />
+              </div>
+            )}
           </div>
           <p className={styles.meta}>Office hours {officeHoursRangeLabel()}.</p>
-          {cart.deliveryDate &&
+          {!buy &&
+          cart.deliveryDate &&
           cart.pickupDate &&
           cart.deliveryTime &&
           cart.pickupTime &&
@@ -127,7 +135,14 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             </p>
           ) : null}
         </div>
-        <p className={styles.breakdownDays}>{days ? `${days} days` : "Choose an end date after the start date."}</p>
+        {buy ? null : (
+          <p className={styles.breakdownDays}>{days ? `${days} days` : "Choose an end date after the start date."}</p>
+        )}
+        {quote.offer === "mixed" ? (
+          <p className={styles.error} role="alert">
+            A booking cannot mix buy and rent.
+          </p>
+        ) : null}
       </section>
       <section className={styles.checkout} aria-labelledby="cart-handover">
         <h2 id="cart-handover" className={styles.checkoutTitle}>
@@ -165,12 +180,20 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             {cart.lines.map((line) => {
               const name = cartLineCatalogName(line, catalog);
               const priced = quote.lines.find((item) => item.lineId === line.id);
-              const perDay =
-                priced?.amount != null && days && line.quantity > 0 ? priced.amount / days / line.quantity : null;
+              const lineBuy = cartLineOffer(line, catalog) === "buy";
+              const unit = priced?.amount != null && line.quantity > 0 ? priced.amount / line.quantity : null;
+              const perDay = !lineBuy && unit != null && days ? unit / days : null;
               return (
                 <li key={line.id} className={styles.breakdownLine}>
                   <p className={styles.breakdownName}>{name}</p>
-                  {perDay != null && priced?.amount != null && days ? (
+                  {lineBuy && unit != null && priced?.amount != null ? (
+                    <>
+                      <p className={styles.meta}>{rupees(unit)} each</p>
+                      <p className={styles.meta}>
+                        {rupees(unit)} × {line.quantity} = {rupees(priced.amount)}
+                      </p>
+                    </>
+                  ) : perDay != null && priced?.amount != null && days ? (
                     <>
                       <p className={styles.meta}>{rupees(perDay)} per day</p>
                       <p className={styles.meta}>
@@ -178,7 +201,9 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
                       </p>
                     </>
                   ) : (
-                    <p className={styles.meta}>{priced?.note || "Line total shows when the dates have a price."}</p>
+                    <p className={styles.meta}>
+                      {priced?.note || (lineBuy ? "Line total shows when the product has a buy price." : "Line total shows when the dates have a price.")}
+                    </p>
                   )}
                 </li>
               );
@@ -199,7 +224,11 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             <span>{quote.total != null ? rupees(quote.total) : "—"}</span>
           </p>
         </div>
-        {quote.total == null ? <p className={styles.meta}>The total shows when every line has a rental price.</p> : null}
+        {quote.total == null ? (
+          <p className={styles.meta}>
+            {buy ? "The total shows when every line has a buy price." : "The total shows when every line has a rental price."}
+          </p>
+        ) : null}
       </section>
       <section className={styles.checkout} aria-labelledby="cart-checkout">
         <h2 id="cart-checkout" className={styles.checkoutTitle}>

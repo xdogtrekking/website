@@ -97,7 +97,7 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
           ) : null}
         </dl>
       ) : null}
-      {typeof product.securityDeposit === "number" ? (
+      {rent && typeof product.securityDeposit === "number" ? (
         <p className={styles.note}>Security deposit applies for this product</p>
       ) : null}
       {rent && datedAmount == null ? <p className={styles.note}>No rental price is set for these dates.</p> : null}

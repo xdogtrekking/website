@@ -15,6 +15,7 @@ import {
 } from "@/lib/bookings";
 import { getFirebaseFirestore, getFirebaseStorage } from "@/lib/firebase";
 import { gstOnAmount, rentalAmountForDays, rupees } from "@/cart/rentalPrice";
+import { buyPayableAmount } from "@/products/buyPrice";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
 import { useCatalog } from "@/products/CatalogProvider";
@@ -44,6 +45,7 @@ type LineView = {
   size: string;
   gst: number | undefined;
   dayPrices: { days: number; price: number; discountedPrice?: number }[];
+  buyAmount: number | null;
   photo: string;
 };
 
@@ -68,11 +70,12 @@ function mapUrlFrom(value: unknown): string {
   return `https://www.google.com/maps/search/?api=1&query=${point.latitude},${point.longitude}`;
 }
 
-function quotedGst(lines: LineView[], days: number): number | null {
-  if (lines.length === 0 || days < 1) return null;
+function quotedGst(lines: LineView[], days: number | null, buy: boolean): number | null {
+  if (lines.length === 0) return null;
+  if (!buy && (days == null || days < 1)) return null;
   let total = 0;
   for (const line of lines) {
-    const unit = rentalAmountForDays(line.dayPrices, days);
+    const unit = buy ? line.buyAmount : rentalAmountForDays(line.dayPrices, days ?? 0);
     if (unit == null) return null;
     total += gstOnAmount(unit * line.qty, line.gst);
   }
@@ -181,6 +184,7 @@ export function CustomerBookingDetail() {
             size: item.size || "",
             gst: record?.gst,
             dayPrices: item.dayPrices ?? record?.dayPrices ?? [],
+            buyAmount: product?.buyPrice ? buyPayableAmount(product.buyPrice) : null,
             photo: photo?.listingUrl || photo?.url || record?.ogImageUrl || "",
           } satisfies LineView;
         });
@@ -233,10 +237,16 @@ export function CustomerBookingDetail() {
     );
   }
 
-  const gstPreview = quotedGst(lines, booking.days);
+  const buy = booking.offer === "buy";
+  const gstPreview = quotedGst(lines, buy ? null : booking.days, buy);
   return (
     <div className={styles.desk}>
-      <CustomerBookingStatus type={booking.type} status={booking.status} paid={Boolean(booking.payment)} />
+      <CustomerBookingStatus
+        type={booking.type}
+        status={booking.status}
+        paid={Boolean(booking.payment)}
+        offer={booking.offer}
+      />
       <div className={styles.identityStrip}>
         <span className={styles.hitName}>{booking.id}</span>
         <span className={styles.hitMeta}>{booking.type}</span>
@@ -254,13 +264,17 @@ export function CustomerBookingDetail() {
                 <span className={styles.dateLabel}>Delivery Time</span>
                 <span className={`${styles.dateValue} ${styles.whenCell}`}>{bookingWhen(booking.deliveryDate)}</span>
               </div>
-              <span className={styles.dateJoin} aria-hidden="true">
-                →
-              </span>
-              <div className={styles.datePoint}>
-                <span className={styles.dateLabel}>Pickup Time</span>
-                <span className={`${styles.dateValue} ${styles.whenCell}`}>{bookingWhen(booking.pickupDate)}</span>
-              </div>
+              {booking.offer === "rent" ? (
+                <>
+                  <span className={styles.dateJoin} aria-hidden="true">
+                    →
+                  </span>
+                  <div className={styles.datePoint}>
+                    <span className={styles.dateLabel}>Pickup Time</span>
+                    <span className={`${styles.dateValue} ${styles.whenCell}`}>{bookingWhen(booking.pickupDate)}</span>
+                  </div>
+                </>
+              ) : null}
             </div>
             {booking.handover ? <p className={styles.hitMeta}>{bookingHandoverLabel(booking.handover)}</p> : null}
           </Section>
@@ -324,9 +338,27 @@ export function CustomerBookingDetail() {
         <div className={styles.deskMoney}>
           <Section id="prices_total" title="Prices & Total">
             <div className={styles.breakdown}>
-              <p className={styles.breakdownDays}>{booking.days} days</p>
+              {booking.offer === "rent" ? <p className={styles.breakdownDays}>{booking.days} days</p> : null}
               <ul className={styles.breakdownList}>
                 {lines.map((line) => {
+                  if (booking.offer === "buy") {
+                    const amount = line.buyAmount == null ? null : Math.round(line.buyAmount * line.qty * 100) / 100;
+                    return (
+                      <li key={line.key} className={styles.breakdownLine}>
+                        <p className={styles.breakdownName}>{line.name}</p>
+                        {amount != null && line.buyAmount != null ? (
+                          <>
+                            <p className={styles.hitMeta}>{rupees(line.buyAmount)} each</p>
+                            <p className={styles.hitMeta}>
+                              {rupees(line.buyAmount)} × {line.qty} = {rupees(amount)}
+                            </p>
+                          </>
+                        ) : (
+                          <p className={styles.hitMeta}>No buy price is set for this product.</p>
+                        )}
+                      </li>
+                    );
+                  }
                   const perDay = rentalAmountForDays(line.dayPrices, booking.days);
                   const amount = perDay == null ? null : Math.round(perDay * line.qty * 100) / 100;
                   return (
@@ -346,14 +378,23 @@ export function CustomerBookingDetail() {
                   );
                 })}
               </ul>
-              <p className={styles.row}>
-                <span>Rental</span>
-                <span>{rupees(booking.totalPrices.rental)}</span>
-              </p>
-              <p className={styles.row}>
-                <span>Security deposit</span>
-                <span>{rupees(booking.totalPrices.security)}</span>
-              </p>
+              {booking.offer === "buy" ? (
+                <p className={styles.row}>
+                  <span>Sale</span>
+                  <span>{rupees(booking.totalPrices.sale)}</span>
+                </p>
+              ) : (
+                <>
+                  <p className={styles.row}>
+                    <span>Rental</span>
+                    <span>{rupees(booking.totalPrices.rental)}</span>
+                  </p>
+                  <p className={styles.row}>
+                    <span>Security deposit</span>
+                    <span>{rupees(booking.totalPrices.security)}</span>
+                  </p>
+                </>
+              )}
               <p className={styles.row}>
                 <span>GST</span>
                 <span>{gstPreview != null ? rupees(gstPreview) : "—"}</span>
@@ -365,16 +406,18 @@ export function CustomerBookingDetail() {
             </div>
           </Section>
 
-          <Section id="delivery_pickup" title="Delivery & Pickup">
+          <Section id="delivery_pickup" title={booking.offer === "buy" ? "Delivery" : "Delivery & Pickup"}>
             <div className={styles.handoverPrices}>
               <p className={styles.row}>
                 <span>Delivery</span>
                 <span>{rupees(booking.totalPrices.delivery)}</span>
               </p>
-              <p className={styles.row}>
-                <span>Pickup</span>
-                <span>{rupees(booking.totalPrices.pickup)}</span>
-              </p>
+              {booking.offer === "rent" ? (
+                <p className={styles.row}>
+                  <span>Pickup</span>
+                  <span>{rupees(booking.totalPrices.pickup)}</span>
+                </p>
+              ) : null}
             </div>
           </Section>
 

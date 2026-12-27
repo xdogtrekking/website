@@ -4,6 +4,7 @@ import { AuditTrailHold } from "./CustomerBookingAudits";
 import styles from "./CustomerBooking.module.css";
 
 const HOLD_CRUMBS = ["pending", "confirmed", "delivered", "returned", "completed"] as const;
+const BUY_HOLD_CRUMBS = ["pending", "confirmed", "delivered", "completed"] as const;
 const HOLD_AMOUNTS = ["Rental", "Security deposit", "GST"] as const;
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -16,18 +17,20 @@ function Section({ id, title, children }: { id: string; title: string; children:
 }
 
 /** Layout-matched desk hold. Same chrome as the loaded booking, so the swap does not flicker. */
-export function CustomerBookingHold({ id }: { id: string }) {
+export function CustomerBookingHold({ id, offer }: { id: string; offer?: "buy" | "rent" }) {
+  const crumbs = offer === "buy" ? BUY_HOLD_CRUMBS : HOLD_CRUMBS;
+  const buy = offer === "buy";
   return (
     <div className={styles.desk} aria-busy="true">
       <div className={styles.statusTrack} id="status">
         <nav aria-label="Booking status">
           <div className={styles.crumbFlow}>
             <ol className={styles.breadcrumb}>
-              {HOLD_CRUMBS.map((step, index) => (
+              {crumbs.map((step, index) => (
                 <li
                   key={step}
                   className={styles.crumb}
-                  data-place={index === 0 ? "start" : index === HOLD_CRUMBS.length - 1 ? "end" : "mid"}
+                  data-place={index === 0 ? "start" : index === crumbs.length - 1 ? "end" : "mid"}
                 >
                   <span className={styles.crumbShape}>
                     <span className={styles.crumbLabel}>
@@ -57,13 +60,17 @@ export function CustomerBookingHold({ id }: { id: string }) {
                 <span className={styles.dateLabel}>Delivery Time</span>
                 <Shimmer className={styles.holdDate} />
               </div>
-              <span className={styles.dateJoin} aria-hidden="true">
-                →
-              </span>
-              <div className={styles.datePoint}>
-                <span className={styles.dateLabel}>Pickup Time</span>
-                <Shimmer className={styles.holdDate} />
-              </div>
+              {buy ? null : (
+                <>
+                  <span className={styles.dateJoin} aria-hidden="true">
+                    →
+                  </span>
+                  <div className={styles.datePoint}>
+                    <span className={styles.dateLabel}>Pickup Time</span>
+                    <Shimmer className={styles.holdDate} />
+                  </div>
+                </>
+              )}
             </div>
             <Shimmer width="6.5rem" />
           </Section>
@@ -107,7 +114,7 @@ export function CustomerBookingHold({ id }: { id: string }) {
                   <Shimmer width="64%" />
                 </li>
               </ul>
-              {HOLD_AMOUNTS.map((label) => (
+              {(buy ? (["Sale", "GST"] as const) : HOLD_AMOUNTS).map((label) => (
                 <p key={label} className={styles.row}>
                   <span>{label}</span>
                   <Shimmer width="4.5rem" />
@@ -120,16 +127,18 @@ export function CustomerBookingHold({ id }: { id: string }) {
             </div>
           </Section>
 
-          <Section id="delivery_pickup" title="Delivery & Pickup">
+          <Section id="delivery_pickup" title={buy ? "Delivery" : "Delivery & Pickup"}>
             <div className={styles.handoverPrices}>
               <p className={styles.row}>
                 <span>Delivery</span>
                 <Shimmer width="4.5rem" />
               </p>
-              <p className={styles.row}>
-                <span>Pickup</span>
-                <Shimmer width="4.5rem" />
-              </p>
+              {buy ? null : (
+                <p className={styles.row}>
+                  <span>Pickup</span>
+                  <Shimmer width="4.5rem" />
+                </p>
+              )}
             </div>
           </Section>
         </div>
