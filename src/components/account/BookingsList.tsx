@@ -104,8 +104,7 @@ export function BookingsList() {
   }
 
   return (
-    <div className={styles.listWrap}>
-      <div className={styles.listTable}>
+    <div className={styles.listTable}>
         <div className={styles.listHead}>
           <span>ID</span>
           <span>Customer</span>
@@ -117,8 +116,8 @@ export function BookingsList() {
         </div>
         <ul className={styles.listRows}>
           {rows.map((row) => (
-              <li key={row.id}>
-                <Link href={bookingDetailHref(row.id)} className={styles.listRow}>
+            <li key={row.id}>
+              <Link href={bookingDetailHref(row.id)} className={styles.listRow}>
                   <span className={styles.idCell}>
                     <span className={styles.cellLabel}>ID</span>
                     {row.id}
@@ -182,7 +181,6 @@ export function BookingsList() {
               </li>
           ))}
         </ul>
-      </div>
     </div>
   );
 }
