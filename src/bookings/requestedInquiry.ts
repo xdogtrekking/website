@@ -2,7 +2,7 @@ import { doc, setDoc } from "firebase/firestore";
 import type { DayPrice } from "@/config/catalog";
 import { cartDayTimestamp, mintNanoId, productSizes, type CartLine } from "@/cart/cart";
 import { officeHourDeliveryOk, officeHourRangeOk, officeHoursRangeLabel } from "@/cart/officeHours";
-import { cartOffer, cartSecurityDeposit, quoteCart, type RentalCatalog } from "@/cart/rentalPrice";
+import { cartSecurityDeposit, quoteCart, type RentalCatalog } from "@/cart/rentalPrice";
 import type { BookingDayPrice, BookingHandover, BookingItem, BookingOffer, BuyTotalPrices, RentTotalPrices } from "@/lib/bookings";
 import { getFirebaseFirestore } from "@/lib/firebase";
 
@@ -10,6 +10,7 @@ export type RequestedInquiryInput = {
   customerId: string;
   authUid: string;
   lines: CartLine[];
+  offer: BookingOffer | "";
   deliveryDate: string;
   pickupDate: string;
   deliveryTime: string;
@@ -106,10 +107,9 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
   if (!input.customerId || !input.authUid) return { error: "Sign in before Request Booking." };
   if (input.lines.length === 0) return { error: "Add a cart line before Request Booking." };
   if (input.lines.length > 8) return { error: "A booking can hold at most 8 lines." };
-  const offer = cartOffer(input.lines, input.catalog);
-  if (offer === "mixed") return { error: "A booking cannot mix buy and rent." };
-  if (offer !== "buy" && offer !== "rent") return { error: "A cart line is missing from the catalogue." };
-  const quote = quoteCart(input.lines, input.deliveryDate, input.pickupDate, input.catalog);
+  const offer = input.offer;
+  if (offer !== "buy" && offer !== "rent") return { error: "Cart offer is not set." };
+  const quote = quoteCart(input.lines, input.deliveryDate, input.pickupDate, input.catalog, offer);
   if (!quote.complete) {
     return { error: offer === "buy" ? "Every cart line needs a buy price." : "Every cart line needs a rental price for these dates." };
   }

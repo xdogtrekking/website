@@ -7,7 +7,7 @@ import { useCart } from "./CartProvider";
 import { CartCheckout } from "./CartCheckout";
 import { CartLines } from "./CartLines";
 import { writeCustomerCartConfig } from "./firestoreCart";
-import { cartOffer, quoteCart } from "./rentalPrice";
+import { quoteCart } from "./rentalPrice";
 
 /** Cart listing and locked checkout. Dates stay off the line and write to cart/config. */
 export function CartBoard() {
@@ -16,18 +16,18 @@ export function CartBoard() {
   const account = useAccountStatus();
 
   const quote = useMemo(
-    () => quoteCart(cart.lines, cart.deliveryDate, cart.pickupDate, catalog),
-    [cart.lines, cart.deliveryDate, cart.pickupDate, catalog],
+    () => quoteCart(cart.lines, cart.deliveryDate, cart.pickupDate, catalog, cart.offer),
+    [cart.lines, cart.deliveryDate, cart.pickupDate, catalog, cart.offer],
   );
 
   useEffect(() => {
     const customerId = account.customerId;
     if (!account.ready || !account.signedIn || !customerId) return;
-    if (!cart.deliveryDate || !cart.deliveryTime || !cart.handover) return;
-    const buy = cartOffer(cart.lines, catalog) === "buy";
-    // cart/config still requires pickupDate, so a buy cart writes config only when that window is already stored.
-    if (!cart.pickupDate || !cart.pickupTime) return;
+    if (!cart.offer || !cart.deliveryDate || !cart.deliveryTime || !cart.handover) return;
+    const buy = cart.offer === "buy";
+    if (!buy && (!cart.pickupDate || !cart.pickupTime)) return;
     void writeCustomerCartConfig(customerId, {
+      offer: cart.offer,
       deliveryDate: cart.deliveryDate,
       pickupDate: cart.pickupDate,
       deliveryTime: cart.deliveryTime,
@@ -39,8 +39,7 @@ export function CartBoard() {
     account.ready,
     account.signedIn,
     account.customerId,
-    cart.lines,
-    catalog,
+    cart.offer,
     cart.deliveryDate,
     cart.pickupDate,
     cart.deliveryTime,

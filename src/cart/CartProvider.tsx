@@ -3,8 +3,19 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { useCatalog } from "@/products/CatalogProvider";
-import type { BookingHandover } from "@/lib/bookings";
-import { isCartHandover, itemCount, isComboAdd, validateAdd, validateComboAdd, type AddDraft, type CartLine } from "./cart";
+import type { BookingHandover, BookingOffer } from "@/lib/bookings";
+import {
+  addOffer,
+  cartOfferMismatch,
+  isCartHandover,
+  itemCount,
+  isComboAdd,
+  validateAdd,
+  validateComboAdd,
+  type AddDraft,
+  type CartLine,
+} from "./cart";
+import { cartOffer } from "./rentalPrice";
 import {
   addCustomerCartLine,
   removeCustomerCartLine,
@@ -23,6 +34,7 @@ type CartApi = {
   pickupTime: string;
   days: number | null;
   handover: BookingHandover | "";
+  offer: BookingOffer | "";
   chooseHandover: (handover: BookingHandover) => void;
   add: (draft: AddDraft) => Promise<{ error: string | null }>;
   setQuantity: (lineId: string, quantity: number) => void;
@@ -46,6 +58,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const dates = useRentalDates();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [handover, setHandover] = useState<BookingHandover | "">("");
+  const [offer, setOffer] = useState<BookingOffer | "">("");
   const [ready, setReady] = useState(false);
   const customerRef = useRef<string | null>(null);
   const handoverPicked = useRef(false);
@@ -60,22 +73,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!customerId) {
       setLines([]);
       setHandover("");
+      setOffer("");
       handoverPicked.current = false;
       setReady(true);
       return;
     }
     setReady(false);
     setHandover("");
+    setOffer("");
     handoverPicked.current = false;
     return watchCustomerCart(
       customerId,
       (next) => {
         setLines(next.lines);
+        setOffer(next.offer);
         if (!handoverPicked.current) setHandover(next.handover);
         setReady(true);
       },
       () => {
         setLines([]);
+        setOffer("");
         setReady(true);
       },
     );
@@ -84,14 +101,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
   async function add(draft: AddDraft) {
     if (!account.ready) return { error: "The cart is still loading." };
     if (!account.signedIn || !customerRef.current) return { error: "Log in to add this to the cart." };
+    if (!ready) return { error: "The cart is still loading." };
+    const nextOffer = addOffer(draft, catalog.products, catalog.combos);
+    if (!nextOffer) return { error: "That item is not in the catalogue." };
+    const stored = offer || (lines.length > 0 ? cartOffer(lines, catalog) : "");
+    const locked = stored === "buy" || stored === "rent" ? stored : "";
+    const mismatch = cartOfferMismatch(locked, nextOffer);
+    if (mismatch) return { error: mismatch };
     if (isComboAdd(draft)) {
       const checked = validateComboAdd(draft, catalog.combos);
       if (checked.error !== null) return { error: checked.error };
       try {
-        await addCustomerCartLine(customerRef.current, {
-          comboId: checked.combo.id,
-          quantity: draft.quantity,
-        });
+        await addCustomerCartLine(
+          customerRef.current,
+          {
+            comboId: checked.combo.id,
+            quantity: draft.quantity,
+          },
+          nextOffer,
+        );
         return { error: null };
       } catch (error) {
         return { error: writeError(error) };
@@ -100,12 +128,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const checked = validateAdd(draft, catalog.products);
     if (checked.error !== null) return { error: checked.error };
     try {
-      await addCustomerCartLine(customerRef.current, {
-        productId: checked.product.id,
-        quantity: draft.quantity,
-        size: checked.size,
-        collectionId: checked.collectionId,
-      });
+      await addCustomerCartLine(
+        customerRef.current,
+        {
+          productId: checked.product.id,
+          quantity: draft.quantity,
+          size: checked.size,
+          collectionId: checked.collectionId,
+        },
+        nextOffer,
+      );
       return { error: null };
     } catch (error) {
       return { error: writeError(error) };
@@ -142,6 +174,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         pickupTime: dates.endTime,
         days: dates.days,
         handover,
+        offer,
         chooseHandover,
         add,
         setQuantity,

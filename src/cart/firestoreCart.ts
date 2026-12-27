@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   onSnapshot,
   query,
@@ -11,16 +12,19 @@ import {
   type Unsubscribe,
 } from "firebase/firestore";
 import { getFirebaseFirestore } from "@/lib/firebase";
-import type { BookingHandover } from "@/lib/bookings";
+import type { BookingHandover, BookingOffer } from "@/lib/bookings";
 import {
   CART_CONFIG_ID,
   cartCollectionPath,
   cartConfigWrite,
   cartLineWrite,
+  cartOfferConfigWrite,
+  cartOfferMismatch,
   cartUpdatedAt,
   mintNanoId,
   quantityOk,
   readCartConfigHandover,
+  readCartConfigOffer,
   readCartLine,
   sameCartLine,
   sameComboCartLine,
@@ -41,7 +45,7 @@ function configRef(customerId: string) {
 
 export function watchCustomerCart(
   customerId: string,
-  onCart: (cart: { lines: CartLine[]; handover: BookingHandover | "" }) => void,
+  onCart: (cart: { lines: CartLine[]; handover: BookingHandover | ""; offer: BookingOffer | "" }) => void,
   onError: () => void,
 ): Unsubscribe {
   return onSnapshot(
@@ -51,9 +55,11 @@ export function watchCustomerCart(
         .map((row) => readCartLine(row.id, row.data() as Record<string, unknown>))
         .filter((line): line is CartLine => Boolean(line));
       const config = snap.docs.find((row) => row.id === CART_CONFIG_ID);
+      const configData = config?.data() as Record<string, unknown> | undefined;
       onCart({
         lines,
-        handover: readCartConfigHandover(config?.data() as Record<string, unknown> | undefined),
+        handover: readCartConfigHandover(configData),
+        offer: readCartConfigOffer(configData),
       });
     },
     () => onError(),
@@ -84,12 +90,51 @@ async function matchingComboLine(customerId: string, comboId: string): Promise<C
   return lines.find((line) => sameComboCartLine(line, comboId)) ?? null;
 }
 
+async function readStoredOffer(customerId: string): Promise<BookingOffer | ""> {
+  const snap = await getDoc(configRef(customerId));
+  return snap.exists() ? readCartConfigOffer(snap.data() as Record<string, unknown>) : "";
+}
+
+async function cartHasLines(customerId: string): Promise<boolean> {
+  const snap = await getDocs(cartLines(customerId));
+  return snap.docs.some((row) => row.id !== CART_CONFIG_ID);
+}
+
+/** Refuses a mixed add. An empty cart may replace a stale config offer. */
+export async function assertCartOffer(customerId: string, offer: BookingOffer): Promise<void> {
+  const stored = await readStoredOffer(customerId);
+  if (!(await cartHasLines(customerId))) return;
+  const mismatch = cartOfferMismatch(stored, offer);
+  if (mismatch) throw new Error(mismatch);
+}
+
+/** Writes offer after the line exists. An empty cart replaces config with the new offer only. */
+export async function writeCartOffer(customerId: string, offer: BookingOffer, cartWasEmpty: boolean): Promise<void> {
+  if (cartWasEmpty) {
+    await setDoc(configRef(customerId), cartOfferConfigWrite(customerId, offer, cartUpdatedAt()));
+    return;
+  }
+  const stored = await readStoredOffer(customerId);
+  if (stored === offer) return;
+  const mismatch = cartOfferMismatch(stored, offer);
+  if (mismatch) throw new Error(mismatch);
+  const snap = await getDoc(configRef(customerId));
+  if (!snap.exists()) {
+    await setDoc(configRef(customerId), cartOfferConfigWrite(customerId, offer, cartUpdatedAt()));
+    return;
+  }
+  await setDoc(configRef(customerId), { ...snap.data(), offer, updatedAt: cartUpdatedAt() });
+}
+
 export async function addCustomerCartLine(
   customerId: string,
   draft:
     | { productId: string; quantity: number; size: string; collectionId?: string }
     | { comboId: string; quantity: number },
+  offer: BookingOffer,
 ): Promise<void> {
+  await assertCartOffer(customerId, offer);
+  const cartWasEmpty = !(await cartHasLines(customerId));
   if ("comboId" in draft) {
     const existing = await matchingComboLine(customerId, draft.comboId);
     if (existing) {
@@ -99,6 +144,7 @@ export async function addCustomerCartLine(
         quantity,
         updatedAt: cartUpdatedAt(),
       });
+      await writeCartOffer(customerId, offer, false);
       return;
     }
     const id = mintNanoId();
@@ -110,6 +156,7 @@ export async function addCustomerCartLine(
       updatedAt: cartUpdatedAt(),
     };
     await setDoc(lineRef(customerId, id), cartLineWrite(line));
+    await writeCartOffer(customerId, offer, cartWasEmpty);
     return;
   }
 
@@ -121,6 +168,7 @@ export async function addCustomerCartLine(
       quantity,
       updatedAt: cartUpdatedAt(),
     });
+    await writeCartOffer(customerId, offer, false);
     return;
   }
 
@@ -135,6 +183,7 @@ export async function addCustomerCartLine(
     ...(draft.collectionId ? { collectionId: draft.collectionId } : {}),
   };
   await setDoc(lineRef(customerId, id), cartLineWrite(line));
+  await writeCartOffer(customerId, offer, cartWasEmpty);
 }
 
 export async function setCustomerCartQuantity(customerId: string, lineId: string, quantity: number): Promise<void> {
@@ -147,22 +196,24 @@ export async function setCustomerCartQuantity(customerId: string, lineId: string
 
 export async function removeCustomerCartLine(customerId: string, lineId: string): Promise<void> {
   await deleteDoc(lineRef(customerId, lineId));
+  const snap = await getDocs(cartLines(customerId));
+  const linesLeft = snap.docs.some((row) => row.id !== CART_CONFIG_ID);
+  if (!linesLeft && snap.docs.some((row) => row.id === CART_CONFIG_ID)) {
+    await deleteDoc(configRef(customerId));
+  }
 }
 
-/** Deletes cart lines after a successful Request Booking. Leaves cart/config dates in place. */
-export async function clearCustomerCartLines(customerId: string): Promise<void> {
+/** Deletes every cart line and cart/config after a requested inquiry. */
+export async function clearCustomerCart(customerId: string): Promise<void> {
   const snap = await getDocs(cartLines(customerId));
-  await Promise.all(
-    snap.docs
-      .filter((row) => row.id !== CART_CONFIG_ID)
-      .map((row) => deleteDoc(lineRef(customerId, row.id))),
-  );
+  await Promise.all(snap.docs.map((row) => deleteDoc(lineRef(customerId, row.id))));
 }
 
 /** Writes rental dates and handover to customers/{customerId}/cart/config. Does not touch cart lines. */
 export async function writeCustomerCartConfig(
   customerId: string,
   dates: {
+    offer: string;
     deliveryDate: string;
     pickupDate: string;
     deliveryTime: string;
@@ -173,6 +224,7 @@ export async function writeCustomerCartConfig(
 ): Promise<void> {
   const payload = cartConfigWrite({
     customerId,
+    offer: dates.offer,
     deliveryDate: dates.deliveryDate,
     pickupDate: dates.pickupDate,
     deliveryTime: dates.deliveryTime,

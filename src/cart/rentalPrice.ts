@@ -178,8 +178,13 @@ function quoteBuyLine(line: CartLine, catalog: RentalCatalog): LineQuote {
   return { lineId: line.id, amount: buyPayableAmount(product.buyPrice) * line.quantity, note: "" };
 }
 
-export function quoteCartLine(line: CartLine, days: number | null, catalog: RentalCatalog): LineQuote {
-  if (cartLineOffer(line, catalog) === "buy") return quoteBuyLine(line, catalog);
+export function quoteCartLine(
+  line: CartLine,
+  days: number | null,
+  catalog: RentalCatalog,
+  offer: BookingOffer | "" = "",
+): LineQuote {
+  if (offer === "buy") return quoteBuyLine(line, catalog);
   if (days == null) {
     return { lineId: line.id, amount: null, note: "Choose an end date after the start date." };
   }
@@ -236,15 +241,21 @@ export function cartGst(lines: CartLine[], quoted: LineQuote[], catalog: RentalC
   return roundMoney(sum);
 }
 
-export function quoteCart(lines: CartLine[], start: string, end: string, catalog: RentalCatalog): CartQuote {
-  const offer = cartOffer(lines, catalog);
-  if (offer === "mixed") {
+/** Prices the cart from cart/config.offer. Catalogue mode is not the cart mode. */
+export function quoteCart(
+  lines: CartLine[],
+  start: string,
+  end: string,
+  catalog: RentalCatalog,
+  offer: BookingOffer | "",
+): CartQuote {
+  if (offer !== "buy" && offer !== "rent") {
     const quoted = lines.map((line) => ({
       lineId: line.id,
       amount: null,
-      note: "A booking cannot mix buy and rent.",
+      note: "Cart offer is not set.",
     }));
-    return { offer, days: null, lines: quoted, securityDeposit: null, gst: null, total: null, complete: false };
+    return { offer: null, days: null, lines: quoted, securityDeposit: null, gst: null, total: null, complete: false };
   }
   if (offer === "buy") {
     const quoted = lines.map((line) => quoteBuyLine(line, catalog));
@@ -255,7 +266,7 @@ export function quoteCart(lines: CartLine[], start: string, end: string, catalog
     return { offer, days: null, lines: quoted, securityDeposit: null, gst, total, complete };
   }
   const days = rentalDays(start, end);
-  const quoted = lines.map((line) => quoteCartLine(line, days, catalog));
+  const quoted = lines.map((line) => quoteCartLine(line, days, catalog, offer));
   const complete = quoted.length > 0 && quoted.every((line) => line.amount != null);
   const rental = complete ? quoted.reduce((sum, line) => sum + (line.amount ?? 0), 0) : null;
   const securityDeposit = cartSecurityDeposit(lines, catalog);

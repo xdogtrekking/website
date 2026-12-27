@@ -1,5 +1,5 @@
 import type { Combo, Product } from "@/config/catalog";
-import type { BookingHandover } from "@/lib/bookings";
+import type { BookingHandover, BookingOffer } from "@/lib/bookings";
 import { cartDateTimeTimestamp } from "./officeHours";
 
 export type CartLine = {
@@ -53,12 +53,31 @@ export function isCartConfigId(id: string): boolean {
 
 export type CartConfigWrite = {
   customerId: string;
-  deliveryDate: string;
-  pickupDate: string;
-  handover: BookingHandover;
+  offer: BookingOffer;
   updatedAt: string;
+  deliveryDate?: string;
+  pickupDate?: string;
+  handover?: BookingHandover;
   days?: number;
 };
+
+export function isCartOffer(value: unknown): value is BookingOffer {
+  return value === "buy" || value === "rent";
+}
+
+/** First add sets this mode. A later add must use the same offer. */
+export function cartOfferMismatch(stored: BookingOffer | "", next: BookingOffer): string | null {
+  if (!stored || stored === next) return null;
+  return stored === "rent"
+    ? "This cart is for rent. Remove those items before adding a buy item."
+    : "This cart is for buy. Remove those items before adding a rent item.";
+}
+
+/** Mode chosen for this add. A combo is rent. A product uses catalogue mode. */
+export function addOffer(draft: AddDraft, products: Product[], combos: Combo[]): BookingOffer | null {
+  if (isComboAdd(draft)) return combos.some((combo) => combo.id === draft.comboId) ? "rent" : null;
+  return products.find((product) => product.id === draft.productId)?.mode ?? null;
+}
 
 export function isCartHandover(value: unknown): value is BookingHandover {
   return value === "home_delivery" || value === "store_pickup";
@@ -69,9 +88,18 @@ export function cartDayTimestamp(day: string, time: string): string {
   return cartDateTimeTimestamp(day, time);
 }
 
-/** Config stores customerId, the two ISO datetimes, handover, updatedAt, and days when the cart already has them. */
+/** Offer-only config written on first add. Dates stay off until the cart page sets the window. */
+export function cartOfferConfigWrite(customerId: string, offer: BookingOffer, updatedAt: string): CartConfigWrite {
+  return { customerId, offer, updatedAt };
+}
+
+/**
+ * Config stores offer, and the date window when the cart page has set it.
+ * Buy omits pickupDate and days. Rent stores pickupDate with the delivery window.
+ */
 export function cartConfigWrite(input: {
   customerId: string;
+  offer: string;
   deliveryDate: string;
   pickupDate: string;
   deliveryTime: string;
@@ -80,16 +108,20 @@ export function cartConfigWrite(input: {
   days: number | null;
   updatedAt: string;
 }): CartConfigWrite | null {
+  if (!isCartOffer(input.offer) || !isCartHandover(input.handover)) return null;
   const deliveryDate = cartDayTimestamp(input.deliveryDate, input.deliveryTime);
-  const pickupDate = cartDayTimestamp(input.pickupDate, input.pickupTime);
-  if (!deliveryDate || !pickupDate || !isCartHandover(input.handover)) return null;
+  if (!deliveryDate) return null;
   const payload: CartConfigWrite = {
     customerId: input.customerId,
+    offer: input.offer,
     deliveryDate,
-    pickupDate,
     handover: input.handover,
     updatedAt: input.updatedAt,
   };
+  if (input.offer === "buy") return payload;
+  const pickupDate = cartDayTimestamp(input.pickupDate, input.pickupTime);
+  if (!pickupDate) return null;
+  payload.pickupDate = pickupDate;
   if (input.days != null) payload.days = input.days;
   return payload;
 }
@@ -97,6 +129,11 @@ export function cartConfigWrite(input: {
 /** Reads handover from cart/config. Missing or unknown values stay empty. */
 export function readCartConfigHandover(data: Record<string, unknown> | undefined): BookingHandover | "" {
   return data && isCartHandover(data.handover) ? data.handover : "";
+}
+
+/** Reads whole-cart offer from cart/config. Missing or unknown values stay empty. */
+export function readCartConfigOffer(data: Record<string, unknown> | undefined): BookingOffer | "" {
+  return data && isCartOffer(data.offer) ? data.offer : "";
 }
 
 const NANO_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

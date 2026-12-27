@@ -7,9 +7,9 @@ import { useAccountStatus } from "@/components/account/accountStatus";
 import { useCatalog } from "@/products/CatalogProvider";
 import { NavDates } from "@/nav/NavDates";
 import { useCart } from "./CartProvider";
-import { clearCustomerCartLines } from "./firestoreCart";
+import { clearCustomerCart } from "./firestoreCart";
 import { officeHourDeliveryOk, officeHourLabel, officeHourRangeOk, officeHourTimes, officeHoursRangeLabel } from "./officeHours";
-import { cartLineCatalogName, cartLineOffer, rupees, type CartQuote } from "./rentalPrice";
+import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import { useRentalDates } from "./RentalDatesProvider";
 import { TimeMenu } from "./TimeMenu";
 import styles from "./CartLines.module.css";
@@ -29,18 +29,19 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const times = officeHourTimes();
 
   const blocked = Boolean(account.ready && account.signedIn && (!account.completion || !account.completion.complete));
-  const buy = quote.offer === "buy";
+  const buy = cart.offer === "buy";
   const timesReady = buy
     ? officeHourDeliveryOk(cart.deliveryTime)
     : officeHourRangeOk(cart.deliveryDate, cart.deliveryTime, cart.pickupDate, cart.pickupTime);
   const datesReady = buy
-    ? Boolean(cart.deliveryDate && timesReady && handover && quote.complete)
-    : Boolean(cart.deliveryDate && cart.pickupDate && timesReady && handover && quote.complete);
+    ? Boolean(cart.offer === "buy" && cart.deliveryDate && timesReady && handover && quote.complete)
+    : Boolean(cart.offer === "rent" && cart.deliveryDate && cart.pickupDate && timesReady && handover && quote.complete);
 
   if (!account.ready || !cart.ready || !account.signedIn || cart.lines.length === 0) return null;
+  if (cart.offer !== "buy" && cart.offer !== "rent") return null;
 
   async function onCheckout() {
-    if (!datesReady || sending || requested || !handover) return;
+    if (!datesReady || sending || requested || !handover || (cart.offer !== "buy" && cart.offer !== "rent")) return;
     if (!account.completion?.complete) {
       setError(PROFILE_CHECKOUT_ERROR);
       router.replace("/profile/");
@@ -58,6 +59,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
         customerId: account.customerId,
         authUid: account.authUid,
         lines: cart.lines,
+        offer: cart.offer,
         deliveryDate: cart.deliveryDate,
         pickupDate: cart.pickupDate,
         deliveryTime: cart.deliveryTime,
@@ -71,7 +73,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
       }
       saved = true;
       setRequested(true);
-      await clearCustomerCartLines(account.customerId);
+      await clearCustomerCart(account.customerId);
       router.replace("/bookings/");
     } catch {
       setError(saved ? "The booking was saved, but the cart could not be cleared." : "Request Booking could not save this booking.");
@@ -180,7 +182,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             {cart.lines.map((line) => {
               const name = cartLineCatalogName(line, catalog);
               const priced = quote.lines.find((item) => item.lineId === line.id);
-              const lineBuy = cartLineOffer(line, catalog) === "buy";
+              const lineBuy = cart.offer === "buy";
               const unit = priced?.amount != null && line.quantity > 0 ? priced.amount / line.quantity : null;
               const perDay = !lineBuy && unit != null && days ? unit / days : null;
               return (

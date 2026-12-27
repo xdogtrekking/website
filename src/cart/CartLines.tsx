@@ -12,7 +12,7 @@ import { useCatalog } from "@/products/CatalogProvider";
 import frame from "@/components/account/AccountTabs.module.css";
 import type { CartLine } from "./cart";
 import { useCart } from "./CartProvider";
-import { cartLineCatalogName, cartLineOffer, rupees, type CartQuote } from "./rentalPrice";
+import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import styles from "./CartLines.module.css";
 
 function linePhoto(line: CartLine, catalog: ReturnType<typeof useCatalog>): { src?: string; kind: string; name: string } {
@@ -77,7 +77,7 @@ export function CartLines({ quote }: { quote: CartQuote }) {
             </div>
             <div className={styles.detail}>
               <h2 className={styles.name}>{href ? <Link href={href}>{name}</Link> : name}</h2>
-              <p className={styles.meta}>{cartLineOffer(line, catalog) === "buy" ? "Buy" : "Rental"}</p>
+              <p className={styles.meta}>{cart.offer === "buy" ? "Buy" : cart.offer === "rent" ? "Rental" : "Offer not set"}</p>
               {line.size ? <p className={styles.meta}>Size {line.size}</p> : null}
               {line.collectionId ? <p className={styles.meta}>Collection {line.collectionId}</p> : null}
               {priced?.amount != null ? <p className={styles.price}>{rupees(priced.amount)}</p> : null}
