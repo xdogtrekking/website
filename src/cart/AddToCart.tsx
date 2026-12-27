@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import type { Product } from "@/config/catalog";
 import type { BookingOffer } from "@/lib/bookings";
 import { useAccountStatus } from "@/components/account/accountStatus";
-import { productOffers, productSizes } from "./cart";
+import { buyPayableAmount } from "@/products/buyPrice";
+import { cartOfferMismatch, productOffers, productSizes } from "./cart";
 import { useCart } from "./CartProvider";
 import { BuyPriceOption } from "./BuyPriceOption";
 import { displayRentalDate, useRentalDates } from "./RentalDatesProvider";
@@ -20,6 +21,49 @@ function dayLabel(days: number): string {
 function soleOffer(product: Product): BookingOffer | "" {
   const offers = productOffers(product);
   return offers.length === 1 ? offers[0] : "";
+}
+
+function RentFacts({
+  product,
+  dateRange,
+  billedDays,
+  datedAmount,
+}: {
+  product: Product;
+  dateRange: string;
+  billedDays: number;
+  datedAmount: number | null;
+}) {
+  return (
+    <>
+      <dl className={styles.facts}>
+        <div className={styles.fact}>
+          <dt>Rental days</dt>
+          <dd>{dateRange || "select the dates above"}</dd>
+        </div>
+        <div className={styles.fact}>
+          <dt>Number of days</dt>
+          <dd>{dayLabel(billedDays)}</dd>
+        </div>
+        {datedAmount != null ? (
+          <>
+            <div className={styles.fact}>
+              <dt>Per day</dt>
+              <dd>{rupees(datedAmount / billedDays)}</dd>
+            </div>
+            <div className={styles.fact}>
+              <dt>Total</dt>
+              <dd>{rupees(datedAmount)}</dd>
+            </div>
+          </>
+        ) : null}
+      </dl>
+      {typeof product.securityDeposit === "number" ? (
+        <p className={styles.note}>Security deposit applies for this product</p>
+      ) : null}
+      {datedAmount == null ? <p className={styles.note}>No rental price is set for these dates.</p> : null}
+    </>
+  );
 }
 
 export function AddToCart({ product, collectionId }: { product: Product; collectionId?: string }) {
@@ -36,7 +80,8 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   const buy = offer === "buy";
   const dayRows = product.rent ? offeredDayPrices(product.dayPrices) : [];
   const billedDays = dates.days ?? 1;
-  const datedAmount = rent ? rentalAmountForDays(dayRows, billedDays) : null;
+  const datedAmount = product.rent ? rentalAmountForDays(dayRows, billedDays) : null;
+  const buyAmount = product.buyPrice ? buyPayableAmount(product.buyPrice) : null;
   const [size, setSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");
@@ -44,6 +89,9 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   const [pending, setPending] = useState(false);
   const dateRange =
     dates.start && dates.end ? `${displayRentalDate(dates.start)} – ${displayRentalDate(dates.end)}` : "";
+  const blocked = offer === "buy" || offer === "rent" ? cartOfferMismatch(cart.offer, offer) : null;
+  const showBuyPrice = buy || (both && !choice);
+  const showRentPrice = rent || (both && !choice);
 
   useEffect(() => {
     if (!both || choice) return;
@@ -54,6 +102,11 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
     event.preventDefault();
     if (offer !== "buy" && offer !== "rent") {
       setError("Choose Buy or Rent.");
+      setAdded(false);
+      return;
+    }
+    if (blocked) {
+      setError(blocked);
       setAdded(false);
       return;
     }
@@ -95,68 +148,46 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
   return (
     <form className={styles.form} onSubmit={(event) => void onSubmit(event)}>
       {both ? (
-        <fieldset className={styles.offer}>
-          <legend>Buy or Rent</legend>
-          <label className={styles.offerChoice}>
-            <input
-              type="radio"
-              name="offer"
-              value="buy"
-              checked={choice === "buy"}
-              onChange={() => {
-                setChoice("buy");
-                setError("");
-              }}
-            />
-            Buy
-          </label>
-          <label className={styles.offerChoice}>
-            <input
-              type="radio"
-              name="offer"
-              value="rent"
-              checked={choice === "rent"}
-              onChange={() => {
-                setChoice("rent");
-                setError("");
-              }}
-            />
-            Rent
-          </label>
-        </fieldset>
+        <>
+          <p className={styles.note}>This product can be bought or rented.</p>
+          <fieldset className={styles.offer}>
+            <legend>Buy or Rent</legend>
+            <label className={styles.offerChoice}>
+              <input
+                type="radio"
+                name="offer"
+                value="buy"
+                checked={choice === "buy"}
+                onChange={() => {
+                  setChoice("buy");
+                  setError("");
+                }}
+              />
+              Buy{buyAmount != null ? ` · ${rupees(buyAmount)}` : ""}
+            </label>
+            <label className={styles.offerChoice}>
+              <input
+                type="radio"
+                name="offer"
+                value="rent"
+                checked={choice === "rent"}
+                onChange={() => {
+                  setChoice("rent");
+                  setError("");
+                }}
+              />
+              Rent{datedAmount != null ? ` · ${rupees(datedAmount)}` : ""}
+            </label>
+          </fieldset>
+        </>
       ) : (
         <p className={styles.mode}>{rent ? "Rent" : "Buy"}</p>
       )}
-      {rent ? (
-        <dl className={styles.facts}>
-          <div className={styles.fact}>
-            <dt>Rental days</dt>
-            <dd>{dateRange || "select the dates above"}</dd>
-          </div>
-          <div className={styles.fact}>
-            <dt>Number of days</dt>
-            <dd>{dayLabel(billedDays)}</dd>
-          </div>
-          {datedAmount != null ? (
-            <>
-              <div className={styles.fact}>
-                <dt>Per day</dt>
-                <dd>{rupees(datedAmount / billedDays)}</dd>
-              </div>
-              <div className={styles.fact}>
-                <dt>Total</dt>
-                <dd>{rupees(datedAmount)}</dd>
-              </div>
-            </>
-          ) : null}
-        </dl>
+      {showRentPrice ? (
+        <RentFacts product={product} dateRange={dateRange} billedDays={billedDays} datedAmount={datedAmount} />
       ) : null}
-      {rent && typeof product.securityDeposit === "number" ? (
-        <p className={styles.note}>Security deposit applies for this product</p>
-      ) : null}
-      {rent && datedAmount == null ? <p className={styles.note}>No rental price is set for these dates.</p> : null}
-      {buy && product.buyPrice ? <BuyPriceOption buyPrice={product.buyPrice} /> : null}
-      {buy && !product.buyPrice ? <p className={styles.note}>No buy price is set for this product.</p> : null}
+      {showBuyPrice && product.buyPrice ? <BuyPriceOption buyPrice={product.buyPrice} /> : null}
+      {showBuyPrice && !product.buyPrice ? <p className={styles.note}>No buy price is set for this product.</p> : null}
       {sizes.length > 0 ? (
         <label className={styles.field}>
           Size
@@ -184,10 +215,14 @@ export function AddToCart({ product, collectionId }: { product: Product; collect
           required
         />
       </label>
-      <button type="submit" className={rent ? styles.primary : styles.outline} disabled={pending}>
+      <button type="submit" className={rent ? styles.primary : styles.outline} disabled={pending || Boolean(blocked)}>
         Add to cart
       </button>
-      {error ? (
+      {blocked ? (
+        <p className={styles.error} role="alert">
+          {blocked} <Link href="/cart/">View cart</Link>
+        </p>
+      ) : error ? (
         <p className={styles.error} role="alert">
           {error}
         </p>

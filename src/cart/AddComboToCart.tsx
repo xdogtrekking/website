@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Combo } from "@/config/catalog";
 import { useAccountStatus } from "@/components/account/accountStatus";
+import { cartOfferMismatch } from "./cart";
 import { useCart } from "./CartProvider";
 import { displayRentalDate, useRentalDates } from "./RentalDatesProvider";
 import { offeredDayPrices, rentalAmountForDays, rupees } from "./rentalPrice";
@@ -29,9 +30,15 @@ export function AddComboToCart({ combo }: { combo: Combo }) {
   const [pending, setPending] = useState(false);
   const dateRange =
     dates.start && dates.end ? `${displayRentalDate(dates.start)} – ${displayRentalDate(dates.end)}` : "";
+  const blocked = cartOfferMismatch(cart.offer, "rent");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (blocked) {
+      setError(blocked);
+      setAdded(false);
+      return;
+    }
     if (!account.ready) {
       setError("The cart is still loading.");
       setAdded(false);
@@ -104,10 +111,14 @@ export function AddComboToCart({ combo }: { combo: Combo }) {
           required
         />
       </label>
-      <button type="submit" className={styles.primary} disabled={pending}>
+      <button type="submit" className={styles.primary} disabled={pending || Boolean(blocked)}>
         Add to cart
       </button>
-      {error ? (
+      {blocked ? (
+        <p className={styles.error} role="alert">
+          {blocked} <Link href="/cart/">View cart</Link>
+        </p>
+      ) : error ? (
         <p className={styles.error} role="alert">
           {error}
         </p>

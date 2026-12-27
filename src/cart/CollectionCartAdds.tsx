@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Product } from "@/config/catalog";
 import { useAccountStatus } from "@/components/account/accountStatus";
-import { productSizes } from "./cart";
+import { cartOfferMismatch, productSizes } from "./cart";
 import { useCart } from "./CartProvider";
 import { displayRentalDate, useRentalDates } from "./RentalDatesProvider";
 import { collectionRentalAmount, rupees } from "./rentalPrice";
@@ -37,11 +37,20 @@ export function CollectionCartAdds({
   const [pending, setPending] = useState(false);
   const dateRange =
     dates.start && dates.end ? `${displayRentalDate(dates.start)} – ${displayRentalDate(dates.end)}` : "";
+  const blocked =
+    products
+      .map((product) => cartOfferMismatch(cart.offer, product.rent ? "rent" : "buy"))
+      .find((message) => message != null) ?? null;
 
   if (products.length === 0) return null;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (blocked) {
+      setError(blocked);
+      setAdded(false);
+      return;
+    }
     if (!account.ready) {
       setError("The cart is still loading.");
       setAdded(false);
@@ -139,10 +148,14 @@ export function CollectionCartAdds({
           ))}
         </ul>
       ) : null}
-      <button type="submit" className={addStyles.primary} disabled={pending}>
+      <button type="submit" className={addStyles.primary} disabled={pending || Boolean(blocked)}>
         Add to cart
       </button>
-      {error ? (
+      {blocked ? (
+        <p className={addStyles.error} role="alert">
+          {blocked} <Link href="/cart/">View cart</Link>
+        </p>
+      ) : error ? (
         <p className={addStyles.error} role="alert">
           {error}
         </p>

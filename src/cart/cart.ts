@@ -83,8 +83,8 @@ export function isCartOffer(value: unknown): value is BookingOffer {
 export function cartOfferMismatch(stored: BookingOffer | "", next: BookingOffer): string | null {
   if (!stored || stored === next) return null;
   return stored === "rent"
-    ? "This cart is for rent. Remove those items before adding a buy item."
-    : "This cart is for buy. Remove those items before adding a rent item.";
+    ? "This cart is already rent. Buy cannot be added until you empty the cart or finish that inquiry."
+    : "This cart is already buy. Rent cannot be added until you empty the cart or finish that inquiry.";
 }
 
 /**
