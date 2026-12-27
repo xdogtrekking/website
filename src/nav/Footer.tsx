@@ -8,7 +8,7 @@ export function Footer() {
     <footer className={styles.footer}>
       <div className={`container ${styles.grid}`}>
         <div>
-          <p className={styles.brand}>{siteConfig.brand.name}</p>
+          <p className={styles.brand}>{siteConfig.brand.footerName}</p>
           <p className={styles.muted}>{siteConfig.brand.tagline}</p>
         </div>
         <div>
@@ -44,7 +44,7 @@ export function Footer() {
         </div>
       </div>
       <div className="container">
-        <p className={styles.copy}>© {new Date().getFullYear()} {siteConfig.brand.name}</p>
+        <p className={styles.copy}>© {new Date().getFullYear()} {siteConfig.brand.footerName}</p>
       </div>
     </footer>
   );

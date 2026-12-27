@@ -19,6 +19,7 @@ export const siteConfig = {
   brand: {
     name: "XDog Trekking",
     shortName: "Outdoor Gear",
+    footerName: "Outdoor Gears",
     tagline: "Gear for the trail, ready when you are",
     /** Deep Slate and Glacier Teal from the brand spec. */
     ink: "#131b1c",
