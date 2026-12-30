@@ -146,37 +146,6 @@ export function BookingsList() {
                     <span className={styles.cellLabel}>Total</span>
                     {rupees(row.totalPrices.amount)}
                   </span>
-                  <dl className={styles.split}>
-                    {row.offer === "buy" ? (
-                      <div>
-                        <dt>Sale</dt>
-                        <dd>{rupees(row.totalPrices.sale)}</dd>
-                      </div>
-                    ) : (
-                      <div>
-                        <dt>Rental</dt>
-                        <dd>{rupees(row.totalPrices.rental)}</dd>
-                      </div>
-                    )}
-                    {row.totalPrices.delivery > 0 ? (
-                      <div>
-                        <dt>Delivery</dt>
-                        <dd>{rupees(row.totalPrices.delivery)}</dd>
-                      </div>
-                    ) : null}
-                    {row.offer === "rent" && row.totalPrices.pickup > 0 ? (
-                      <div>
-                        <dt>Pickup</dt>
-                        <dd>{rupees(row.totalPrices.pickup)}</dd>
-                      </div>
-                    ) : null}
-                    {row.offer === "rent" ? (
-                      <div>
-                        <dt>Security deposit</dt>
-                        <dd>{rupees(row.totalPrices.security)}</dd>
-                      </div>
-                    ) : null}
-                  </dl>
                 </Link>
               </li>
           ))}
