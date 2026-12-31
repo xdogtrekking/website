@@ -125,6 +125,8 @@ export function bookingFromData(id: string, data: Record<string, unknown>): Book
     if (refund) booking.refund = refund;
     if (invoice) booking.invoice = invoice;
     if (handover) booking.handover = handover;
+    const km = money(data.km);
+    if (km != null) booking.km = km;
     return booking;
   }
   const days = data.days;
@@ -151,6 +153,8 @@ export function bookingFromData(id: string, data: Record<string, unknown>): Book
   if (refund) booking.refund = refund;
   if (invoice) booking.invoice = invoice;
   if (handover) booking.handover = handover;
+  const km = money(data.km);
+  if (km != null) booking.km = km;
   return booking;
 }
 

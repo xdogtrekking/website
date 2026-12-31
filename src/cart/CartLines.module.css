@@ -262,6 +262,27 @@
   color: var(--text-dark);
 }
 
+.addressConfirm {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-dark);
+}
+
+.addressConfirm input {
+  margin-top: var(--space-4);
+  flex: 0 0 auto;
+}
+
+.addressText {
+  color: var(--text-gray);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  margin: 0;
+}
+
 .times {
   display: flex;
   flex-direction: column;

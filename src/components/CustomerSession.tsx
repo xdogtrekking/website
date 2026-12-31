@@ -21,6 +21,7 @@ export function CustomerSession({ children }: { children: ReactNode }) {
     ready: false,
     completion: null,
     photo: null,
+    address: null,
     customerId: null,
     authUid: null,
   });
@@ -62,6 +63,7 @@ export function CustomerSession({ children }: { children: ReactNode }) {
           ready: true,
           completion: null,
           photo: null,
+          address: null,
           customerId: null,
           authUid: null,
         });
@@ -73,6 +75,7 @@ export function CustomerSession({ children }: { children: ReactNode }) {
         ready: false,
         completion: null,
         photo: null,
+        address: null,
         customerId: null,
         authUid: user.uid,
       });
@@ -93,12 +96,14 @@ export function CustomerSession({ children }: { children: ReactNode }) {
             setNotice("");
             const data = snap.empty ? null : (snap.docs[0].data() as Record<string, unknown>);
             const photo = typeof data?.photo === "string" && data.photo.startsWith("https://") ? data.photo : null;
+            const address = typeof data?.address === "string" && data.address.trim() ? data.address.trim() : null;
             const storedId = typeof data?.id === "string" && data.id ? data.id : snap.docs[0]?.id ?? null;
             setStatus({
               signedIn: true,
               ready: true,
               completion: profileCompletion(data),
               photo,
+              address,
               customerId: storedId,
               authUid: user.uid,
             });

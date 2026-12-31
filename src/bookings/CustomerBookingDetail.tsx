@@ -418,6 +418,12 @@ export function CustomerBookingDetail() {
                   <span>{rupees(booking.totalPrices.pickup)}</span>
                 </p>
               ) : null}
+              {booking.handover === "home_delivery" && booking.km != null ? (
+                <p className={styles.row}>
+                  <span>Distance</span>
+                  <span>{booking.km} km</span>
+                </p>
+              ) : null}
             </div>
           </Section>
 

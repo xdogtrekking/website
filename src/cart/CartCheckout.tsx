@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createRequestedInquiry } from "@/bookings/requestedInquiry";
 import { useAccountStatus } from "@/components/account/accountStatus";
@@ -9,12 +9,22 @@ import { NavDates } from "@/nav/NavDates";
 import { useCart } from "./CartProvider";
 import { clearCustomerCart } from "./firestoreCart";
 import { officeHourDeliveryOk, officeHourLabel, officeHourRangeOk, officeHourTimes, officeHoursRangeLabel } from "./officeHours";
+import { fetchDeliveryQuote, type DeliveryQuote } from "./quoteDelivery";
 import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import { useRentalDates } from "./RentalDatesProvider";
 import { TimeMenu } from "./TimeMenu";
 import styles from "./CartLines.module.css";
 
 const PROFILE_CHECKOUT_ERROR = "Complete your profile before checkout.";
+
+function quoteError(error: unknown): string {
+  const code =
+    error && typeof error === "object" && "code" in error ? String((error as { code: unknown }).code) : "";
+  const message =
+    error && typeof error === "object" && "message" in error ? String((error as { message: unknown }).message) : "";
+  if (code.includes("failed-precondition") && message) return message;
+  return "Delivery distance could not be quoted.";
+}
 
 export function CartCheckout({ quote }: { quote: CartQuote }) {
   const router = useRouter();
@@ -25,11 +35,15 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [requested, setRequested] = useState(false);
+  const [deliveryQuote, setDeliveryQuote] = useState<DeliveryQuote | null>(null);
+  const [quoteReady, setQuoteReady] = useState(false);
+  const [quoting, setQuoting] = useState(false);
+  const [addressConfirmed, setAddressConfirmed] = useState(false);
   const handover = cart.handover;
   const times = officeHourTimes();
+  const buy = cart.offer === "buy";
 
   const blocked = Boolean(account.ready && account.signedIn && (!account.completion || !account.completion.complete));
-  const buy = cart.offer === "buy";
   const timesReady = buy
     ? officeHourDeliveryOk(cart.deliveryTime)
     : officeHourRangeOk(cart.deliveryDate, cart.deliveryTime, cart.pickupDate, cart.pickupTime);
@@ -37,11 +51,62 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
     ? Boolean(cart.offer === "buy" && cart.deliveryDate && timesReady && handover && quote.complete)
     : Boolean(cart.offer === "rent" && cart.deliveryDate && cart.pickupDate && timesReady && handover && quote.complete);
 
+  useEffect(() => {
+    if (!handover || !account.ready || !account.signedIn || !account.customerId) {
+      setDeliveryQuote(null);
+      setQuoteReady(false);
+      setQuoting(false);
+      return;
+    }
+    if (handover === "store_pickup") {
+      setDeliveryQuote({ km: 0, delivery: 0, pickup: 0 });
+      setQuoteReady(true);
+      setQuoting(false);
+      setError("");
+      return;
+    }
+    let cancelled = false;
+    setQuoteReady(false);
+    setDeliveryQuote(null);
+    setQuoting(true);
+    setAddressConfirmed(false);
+    void fetchDeliveryQuote()
+      .then((quoted) => {
+        if (cancelled) return;
+        setDeliveryQuote(quoted);
+        setQuoteReady(true);
+        setError("");
+      })
+      .catch((failed: unknown) => {
+        if (cancelled) return;
+        setDeliveryQuote(null);
+        setQuoteReady(false);
+        setError(quoteError(failed));
+      })
+      .finally(() => {
+        if (!cancelled) setQuoting(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [handover, account.ready, account.signedIn, account.customerId]);
+
   if (!account.ready || !cart.ready || !account.signedIn || cart.lines.length === 0) return null;
   if (cart.offer !== "buy" && cart.offer !== "rent") return null;
 
+  const delivery = deliveryQuote?.delivery ?? null;
+  const pickup = buy ? 0 : (deliveryQuote?.pickup ?? null);
+  const legsReady = quoteReady && delivery != null && pickup != null;
+  const payableTotal =
+    quote.total != null && legsReady ? quote.total + delivery + (buy ? 0 : pickup) : null;
+  const homeDelivery = handover === "home_delivery";
+  const confirmOk = !homeDelivery || addressConfirmed;
+  const canSend = datesReady && legsReady && confirmOk && !sending && !requested && !blocked && !quoting;
+
   async function onCheckout() {
-    if (!datesReady || sending || requested || !handover || (cart.offer !== "buy" && cart.offer !== "rent")) return;
+    if (!canSend || !handover || (cart.offer !== "buy" && cart.offer !== "rent") || delivery == null || pickup == null) {
+      return;
+    }
     if (!account.completion?.complete) {
       setError(PROFILE_CHECKOUT_ERROR);
       router.replace("/profile/");
@@ -49,6 +114,11 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
     }
     if (!account.customerId || !account.authUid) {
       setError("Sign in before Request Booking.");
+      return;
+    }
+    if (homeDelivery && !account.address) {
+      setError("Add a profile address before home delivery.");
+      router.replace("/profile/");
       return;
     }
     setSending(true);
@@ -66,6 +136,9 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
         pickupTime: cart.pickupTime,
         handover,
         catalog,
+        delivery,
+        pickup,
+        ...(homeDelivery && deliveryQuote ? { km: deliveryQuote.km } : {}),
       });
       if ("error" in result) {
         setError(result.error);
@@ -172,6 +245,19 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             Store Pickup
           </label>
         </fieldset>
+        {homeDelivery ? (
+          <>
+            {account.address ? <p className={styles.addressText}>{account.address}</p> : null}
+            <label className={styles.addressConfirm}>
+              <input
+                type="checkbox"
+                checked={addressConfirmed}
+                onChange={(event) => setAddressConfirmed(event.target.checked)}
+              />
+              My profile address is the delivery address
+            </label>
+          </>
+        ) : null}
       </section>
       <section className={styles.checkout} aria-labelledby="cart-total">
         <h2 id="cart-total" className={styles.checkoutTitle}>
@@ -221,9 +307,22 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             <span>GST</span>
             <span>{quote.gst != null ? rupees(quote.gst) : "—"}</span>
           </p>
+          <p className={styles.breakdownRow}>
+            <span>Delivery</span>
+            <span>{quoting ? "…" : delivery != null ? rupees(delivery) : "—"}</span>
+          </p>
+          {buy ? null : (
+            <p className={styles.breakdownRow}>
+              <span>Pickup</span>
+              <span>{quoting ? "…" : pickup != null ? rupees(pickup) : "—"}</span>
+            </p>
+          )}
+          {homeDelivery && deliveryQuote ? (
+            <p className={styles.meta}>{deliveryQuote.km} km</p>
+          ) : null}
           <p className={styles.total}>
             <span>Total</span>
-            <span>{quote.total != null ? rupees(quote.total) : "—"}</span>
+            <span>{payableTotal != null ? rupees(payableTotal) : "—"}</span>
           </p>
         </div>
         {quote.total == null ? (
@@ -241,12 +340,12 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             <p className={styles.error} role="alert">
               {PROFILE_CHECKOUT_ERROR}
             </p>
-            <button type="button" className={styles.primary} disabled={!datesReady || sending || requested} onClick={() => void onCheckout()}>
+            <button type="button" className={styles.primary} disabled={!canSend} onClick={() => void onCheckout()}>
               Request Booking
             </button>
           </>
         ) : (
-          <button type="button" className={styles.primary} disabled={!datesReady || sending || requested} onClick={() => void onCheckout()}>
+          <button type="button" className={styles.primary} disabled={!canSend} onClick={() => void onCheckout()}>
             Request Booking
           </button>
         )}

@@ -8,6 +8,8 @@ export type AccountStatus = {
   ready: boolean;
   completion: ProfileCompletion | null;
   photo: string | null;
+  /** Profile delivery address. Empty until the customer document loads. */
+  address: string | null;
   /** Customer document id when this phone already has a customer. */
   customerId: string | null;
   /** Firebase Auth uid after OTP. */
@@ -19,6 +21,7 @@ const empty: AccountStatus = {
   ready: false,
   completion: null,
   photo: null,
+  address: null,
   customerId: null,
   authUid: null,
 };

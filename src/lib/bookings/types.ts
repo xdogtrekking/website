@@ -76,6 +76,8 @@ type BookingDocBase = {
   type: BookingType;
   source: BookingSource;
   handover?: BookingHandover;
+  /** One-way driving km store → customer. Present only for `home_delivery`. */
+  km?: number;
   customerId: string;
   items: BookingItem[];
   deliveryDate: string;

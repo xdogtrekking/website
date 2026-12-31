@@ -47,7 +47,7 @@ export function getFirebaseStorage(): FirebaseStorage {
   return getStorage(getFirebaseApp());
 }
 
-/** reserveCustomerId is deployed in asia-south1. */
+/** Callables (`reserveCustomerId`, `quoteDelivery`) are deployed in asia-south1. */
 export function getFirebaseFunctions(): Functions {
   return getFunctions(getFirebaseApp(), "asia-south1");
 }

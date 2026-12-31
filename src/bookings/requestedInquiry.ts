@@ -17,6 +17,10 @@ export type RequestedInquiryInput = {
   pickupTime: string;
   handover: BookingHandover;
   catalog: RentalCatalog;
+  /** From callable `quoteDelivery` on `home_delivery`. Store pickup uses 0 and omits `km`. */
+  delivery: number;
+  pickup: number;
+  km?: number;
 };
 
 type RequestedBookingBase = {
@@ -25,6 +29,7 @@ type RequestedBookingBase = {
   source: "payment gateway";
   offer: BookingOffer;
   handover: BookingHandover;
+  km?: number;
   customerId: string;
   items: BookingItem[];
   deliveryDate: string;
@@ -96,8 +101,8 @@ function lockedItem(line: CartLine, catalog: RentalCatalog, offer: BookingOffer)
 }
 
 /**
- * Online delivery stays parked. Required `totalPrices` still stores delivery;
- * 0 is not a quoted delivery fee. Rent amount is rental + delivery + pickup + security.
+ * Delivery and pickup come from `quoteDelivery` (`home_delivery`) or 0 (`store_pickup`).
+ * No GST on those legs. Rent amount is rental + delivery + pickup + security.
  * Buy amount is sale + delivery. Buy omits pickupDate, days, pickup, and security.
  */
 export function requestedInquiryPayload(input: RequestedInquiryInput): {
@@ -118,7 +123,16 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
   }
   const items = input.lines.map((line) => lockedItem(line, input.catalog, offer));
   if (items.some((item) => item == null)) return { error: "A cart line is missing from the catalogue." };
-  const delivery = 0;
+  if (!(input.delivery >= 0) || !Number.isFinite(input.delivery)) {
+    return { error: "Delivery could not be quoted." };
+  }
+  if (offer === "rent" && (!(input.pickup >= 0) || !Number.isFinite(input.pickup))) {
+    return { error: "Pickup could not be quoted." };
+  }
+  if (input.handover === "home_delivery" && (input.km == null || !(input.km >= 0))) {
+    return { error: "Delivery distance could not be quoted." };
+  }
+  const delivery = input.delivery;
   const at = inquiryTimestamp();
   const bookingId = mintNanoId();
   const auditId = mintNanoId();
@@ -144,6 +158,7 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
         source: "payment gateway",
         offer: "buy",
         handover: input.handover,
+        ...(input.handover === "home_delivery" && input.km != null ? { km: input.km } : {}),
         customerId: input.customerId,
         items: items as BookingItem[],
         deliveryDate,
@@ -170,7 +185,7 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
   if (!deliveryDate || !pickupDate) return { error: "Choose delivery and pickup dates." };
   const rental = quote.lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
   const security = cartSecurityDeposit(input.lines, input.catalog) ?? 0;
-  const pickup = 0;
+  const pickup = input.pickup;
   return {
     booking: {
       id: bookingId,
@@ -178,6 +193,7 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
       source: "payment gateway",
       offer: "rent",
       handover: input.handover,
+      ...(input.handover === "home_delivery" && input.km != null ? { km: input.km } : {}),
       customerId: input.customerId,
       items: items as BookingItem[],
       deliveryDate,
