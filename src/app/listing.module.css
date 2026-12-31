@@ -48,6 +48,14 @@
   gap: 24px;
 }
 
+.listingTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 /* UNVERIFIED, proposed, pending Avinash's confirmation — PDP two-column split not observed on scrape */
 @media (min-width: 744px) {
   .stack.product {

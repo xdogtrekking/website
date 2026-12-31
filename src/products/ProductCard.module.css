@@ -23,6 +23,80 @@
   }
 }
 
+/* Landing, All gear, and category grids. Default square = two 1:1 cards on the 375px phone.
+   Two columns below --bp-sm is UNVERIFIED, proposed, pending Avinash's confirmation (docs table still lists 1). */
+.catalog {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 480px) {
+  .catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 744px) {
+  .catalog {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (min-width: 950px) {
+  .catalog {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+:global(html[data-product-grid-view="big"]) .catalog {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 480px) {
+  :global(html[data-product-grid-view="big"]) .catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 744px) {
+  :global(html[data-product-grid-view="big"]) .catalog {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (min-width: 950px) {
+  :global(html[data-product-grid-view="big"]) .catalog {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+:global(html[data-product-grid-view="list"]) .catalog {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+:global(html[data-product-grid-view="list"]) .catalog .card {
+  flex-direction: row;
+  align-items: center;
+}
+
+:global(html[data-product-grid-view="list"]) .catalog .photo {
+  flex: 0 0 var(--space-48);
+  width: var(--space-48);
+  height: var(--space-48);
+  aspect-ratio: 1 / 1;
+}
+
+:global(html[data-product-grid-view="list"]) .catalog .photo ul {
+  display: none;
+}
+
+:global(html[data-product-grid-view="list"]) .catalog .body {
+  padding: 8px 12px;
+  min-width: 0;
+}
+
 .card {
   display: flex;
   flex-direction: column;

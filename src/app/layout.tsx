@@ -5,6 +5,8 @@ import { CatalogProvider } from "@/products/CatalogProvider";
 import { CatalogSearchProvider } from "@/search/CatalogSearchProvider";
 import { CustomerSession } from "@/components/CustomerSession";
 import { ACCOUNT_HINT_SCRIPT } from "@/components/account/accountHint";
+import { ProductGridViewProvider } from "@/products/ProductGridViewProvider";
+import { PRODUCT_GRID_VIEW_SCRIPT } from "@/products/productGridView";
 import { Footer } from "@/nav/Footer";
 import { Header } from "@/nav/Header";
 import { MobileNavDates } from "@/nav/MobileNavDates";
@@ -39,6 +41,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="en">
       <body>
         <script dangerouslySetInnerHTML={{ __html: ACCOUNT_HINT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: PRODUCT_GRID_VIEW_SCRIPT }} />
         <CustomerSession>
           <CatalogSearchProvider>
             <CatalogProvider
@@ -49,13 +52,15 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               tags={catalog.tags}
             >
               <RentalDatesProvider>
-                <CartProvider>
-                  <Header />
-                  <MobileNavDates />
-                  <main>{children}</main>
-                  <Footer />
-                  <script dangerouslySetInnerHTML={{ __html: RENTAL_DATES_SCRIPT }} />
-                </CartProvider>
+                <ProductGridViewProvider>
+                  <CartProvider>
+                    <Header />
+                    <MobileNavDates />
+                    <main>{children}</main>
+                    <Footer />
+                    <script dangerouslySetInnerHTML={{ __html: RENTAL_DATES_SCRIPT }} />
+                  </CartProvider>
+                </ProductGridViewProvider>
               </RentalDatesProvider>
             </CatalogProvider>
           </CatalogSearchProvider>

@@ -34,6 +34,7 @@ export function ProductGrid({
   collectionId,
   flat = false,
   scroll = true,
+  catalogView = false,
 }: {
   products: Product[];
   categories?: Category[];
@@ -41,12 +42,14 @@ export function ProductGrid({
   collectionId?: string;
   flat?: boolean;
   scroll?: boolean;
+  /** Landing, All gear, and category grids follow the stored big / square / list view. */
+  catalogView?: boolean;
 }) {
   if (products.length === 0) {
     return <p className={styles.empty}>Nothing in this list yet. Check back after the catalog publish.</p>;
   }
   return (
-    <div className={styles.grid}>
+    <div className={catalogView ? `${styles.grid} ${styles.catalog}` : styles.grid}>
       {products.map((product, index) => (
         <ProductCard
           key={product.id}

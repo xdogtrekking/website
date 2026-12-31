@@ -3,6 +3,7 @@ import { productsForLabel } from "@/config/catalog";
 import { CollectionGrid } from "@/collections/CollectionGrid";
 import { ComboGrid } from "@/combos/ComboGrid";
 import { ProductGrid } from "@/products/ProductCard";
+import { ProductGridSwitch } from "@/products/ProductGridSwitch";
 import { compareTagDisplayOrder } from "@/products/publishedTags";
 import styles from "@/app/page.module.css";
 
@@ -14,19 +15,30 @@ export function HomeCatalogRows({ catalog }: { catalog: StoreCatalog }) {
     .map((tag) => ({ tag, products: productsForLabel(tag, catalog.products) }))
     .filter((row) => row.products.length > 0);
 
+  const productRows =
+    labelRows.length > 0
+      ? labelRows.map((row) => ({
+          id: row.tag.id,
+          title: row.tag.sectionTitle || row.tag.name,
+          products: row.products,
+        }))
+      : catalog.products.length > 0
+        ? [{ id: "all-gear", title: "All gear", products: catalog.products }]
+        : [];
+
   return (
     <>
-      {labelRows.map(({ tag, products }) => (
-        <section key={tag.id} className={styles.section}>
-          <h2 className={styles.sectionTitle}>
-            {tag.sectionTitle || tag.name}
-          </h2>
+      {productRows.length > 0 ? <ProductGridSwitch /> : null}
+      {productRows.map((row) => (
+        <section key={row.id} className={styles.section}>
+          <h2 className={styles.sectionTitle}>{row.title}</h2>
           <ProductGrid
-            products={products}
+            products={row.products}
             categories={catalog.categories}
             tags={catalog.tags}
             flat
             scroll={false}
+            catalogView
           />
         </section>
       ))}

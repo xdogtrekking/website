@@ -12,6 +12,12 @@ export const glyphs = {
   "cart": "<path d=\"M4.5 6.5h2.6l1.7 10.2h11.1l2.1-7.6H8.2\" /><circle cx=\"11.4\" cy=\"21.2\" r=\"1.5\" /><circle cx=\"18.6\" cy=\"21.2\" r=\"1.5\" />",
   "search": "<circle cx=\"12.5\" cy=\"12.5\" r=\"7.5\" /><path d=\"M18 18l5 5\" />",
   "filter": "<path d=\"M5 8.5h5M15 8.5h8M5 19.5h9M19 19.5h4\" /><circle cx=\"12.5\" cy=\"8.5\" r=\"2.5\" /><circle cx=\"16.5\" cy=\"19.5\" r=\"2.5\" />",
+  /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
+  "view-big": "<rect x=\"6\" y=\"6\" width=\"16\" height=\"16\" rx=\"3\" />",
+  /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
+  "view-square": "<rect x=\"6\" y=\"6\" width=\"7\" height=\"7\" rx=\"1.5\" /><rect x=\"15\" y=\"6\" width=\"7\" height=\"7\" rx=\"1.5\" /><rect x=\"6\" y=\"15\" width=\"7\" height=\"7\" rx=\"1.5\" /><rect x=\"15\" y=\"15\" width=\"7\" height=\"7\" rx=\"1.5\" />",
+  /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
+  "view-list": "<rect x=\"5.5\" y=\"6.5\" width=\"5\" height=\"5\" rx=\"1\" /><path d=\"M13 9h9.5\" /><rect x=\"5.5\" y=\"11.5\" width=\"5\" height=\"5\" rx=\"1\" /><path d=\"M13 14h9.5\" /><rect x=\"5.5\" y=\"16.5\" width=\"5\" height=\"5\" rx=\"1\" /><path d=\"M13 19h9.5\" />",
   "backpack": "<path d=\"M7 11.5a7 7 0 0 1 14 0V21a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9.5Z\" /><path d=\"M11 5V4a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 17 4v1\" /><rect x=\"10\" y=\"15\" width=\"8\" height=\"5\" rx=\"1.5\" />",
   "tent": "<path d=\"M14 6L4.5 22.5h19L14 6Z\" /><path d=\"M12 3.5L14 6l2-2.5M10.5 22.5L14 14.5l3.5 8\" />",
   "sleeping-bag": "<path d=\"M9.5 5.5a4.5 4.5 0 0 1 9 0v14a3.5 3.5 0 0 1-3.5 3.5h-2a3.5 3.5 0 0 1-3.5-3.5v-14Z\" /><path d=\"M9.5 10.5h9M14 10.5v12.5\" />",

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CategoryPills } from "@/products/CategoryPills";
 import { Filters } from "@/products/Filters";
 import { ProductGrid } from "@/products/ProductCard";
+import { ProductGridSwitch } from "@/products/ProductGridSwitch";
 import { SearchHero } from "@/products/SearchHero";
 import { WhatsAppShare } from "@/products/WhatsAppShare";
 import { categoryBySlug, productsForCategory } from "@/config/catalog";
@@ -46,12 +47,16 @@ export default async function CategoryPage({ params }: Props) {
         <h1 className={styles.title}>{category.name}</h1>
         <p className={styles.lead}>{category.blurb ?? "Gear in this category."}</p>
         <div className={styles.stack}>
-          <Filters />
+          <div className={styles.listingTools}>
+            <Filters />
+            <ProductGridSwitch />
+          </div>
           <ProductGrid
             products={productsForCategory(slug, catalog.products, catalog.categories)}
             categories={catalog.categories}
             tags={catalog.tags}
             flat
+            catalogView
           />
         </div>
         <WhatsAppShare kind="category" name={category.name} path={categoryHref(category.slug)} />
