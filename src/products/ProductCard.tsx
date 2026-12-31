@@ -61,7 +61,6 @@ export function ProductGrid({
           priority={index < 2}
           flat={flat}
           scroll={scroll}
-          quickAdd={catalogView}
         />
       ))}
     </div>
@@ -76,7 +75,6 @@ function ProductCard({
   priority,
   flat,
   scroll = true,
-  quickAdd = false,
 }: {
   product: Product;
   categories: Category[];
@@ -85,37 +83,10 @@ function ProductCard({
   priority?: boolean;
   flat?: boolean;
   scroll?: boolean;
-  quickAdd?: boolean;
 }) {
   const category = categories.find((item) => item.id === product.categoryId);
   const href = productHref(product.slug, collectionId);
   const cardClass = flat ? `${styles.card} ${styles.flat}` : styles.card;
-  const body = (
-    <div className={styles.body}>
-      <span className={styles.title}>{product.name}</span>
-      {product.mode === "rent" ? (
-        <span className={styles.price}>
-          <ProductRentPrice product={product} />
-        </span>
-      ) : null}
-      {product.buyPrice ? <span className={styles.price}>{buyPriceBand(product.buyPrice)}</span> : null}
-      {product.mode === "buy" && !product.buyPrice && product.priceBand ? (
-        <span className={styles.price}>{product.priceBand}</span>
-      ) : null}
-      {category ? <span className={styles.meta}>{category.name}</span> : null}
-    </div>
-  );
-  if (!quickAdd) {
-    return (
-      <Link href={href} scroll={scroll} className={cardClass}>
-        <div className={styles.photo}>
-          <ProductPhoto product={product} priority={priority} />
-          <ProductTagMarks product={product} tags={tags} />
-        </div>
-        {body}
-      </Link>
-    );
-  }
   return (
     <article className={cardClass}>
       <Link href={href} scroll={scroll} className={styles.media}>
@@ -123,7 +94,19 @@ function ProductCard({
           <ProductPhoto product={product} priority={priority} />
           <ProductTagMarks product={product} tags={tags} />
         </div>
-        {body}
+        <div className={styles.body}>
+          <span className={styles.title}>{product.name}</span>
+          {product.mode === "rent" ? (
+            <span className={styles.price}>
+              <ProductRentPrice product={product} />
+            </span>
+          ) : null}
+          {product.buyPrice ? <span className={styles.price}>{buyPriceBand(product.buyPrice)}</span> : null}
+          {product.mode === "buy" && !product.buyPrice && product.priceBand ? (
+            <span className={styles.price}>{product.priceBand}</span>
+          ) : null}
+          {category ? <span className={styles.meta}>{category.name}</span> : null}
+        </div>
       </Link>
       <ProductCardQuickAdd product={product} />
     </article>

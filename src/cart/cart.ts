@@ -27,11 +27,12 @@ export function productOffers(product: Product): BookingOffer[] {
   const offers: BookingOffer[] = [];
   if (product.buy) offers.push("buy");
   if (product.rent) offers.push("rent");
+  if (offers.length === 0 && (product.mode === "buy" || product.mode === "rent")) offers.push(product.mode);
   return offers;
 }
 
 export function productAllowsOffer(product: Product, offer: BookingOffer): boolean {
-  return offer === "buy" ? product.buy : product.rent;
+  return productOffers(product).includes(offer);
 }
 
 export type AddComboDraft = {

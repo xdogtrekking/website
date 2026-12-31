@@ -1,129 +1,106 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useEffect, useState, type MouseEvent } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import type { Product } from "@/config/catalog";
 import type { BookingOffer } from "@/lib/bookings";
 import { useAccountStatus } from "@/components/account/accountStatus";
+import { Icon } from "@/components/Icon";
 import { cartOfferMismatch, productOffers, productSizes } from "@/cart/cart";
 import { useCart } from "@/cart/CartProvider";
 import styles from "./ProductCard.module.css";
 
-function offerLabel(offer: BookingOffer, both: boolean): string {
-  if (!both) return offer === "buy" ? "Buy Only" : "Rent Only";
-  return offer === "buy" ? "Buy" : "Rent";
+const ICON_SIZE = 18;
+
+function listingOffer(product: Product, stored: BookingOffer | ""): BookingOffer | null {
+  const allowed = productOffers(product);
+  if (allowed.length === 0) return null;
+  if (stored === "buy" || stored === "rent") return allowed.includes(stored) ? stored : null;
+  return allowed[0] ?? null;
 }
 
 export function ProductCardQuickAdd({ product }: { product: Product }) {
   const cart = useCart();
   const account = useAccountStatus();
   const router = useRouter();
-  const offers = productOffers(product);
+  const allowed = productOffers(product);
   const sizes = productSizes(product);
-  const [size, setSize] = useState("");
-  const [pending, setPending] = useState<BookingOffer | "">("");
-  const [error, setError] = useState("");
-  const [added, setAdded] = useState(false);
-  const locked =
-    offers.length > 0 && offers.every((offer) => cartOfferMismatch(cart.offer, offer))
-      ? cartOfferMismatch(cart.offer, offers[0]!)
-      : null;
+  const [pending, setPending] = useState(false);
+  const [toast, setToast] = useState("");
+  const [mounted, setMounted] = useState(false);
 
-  if (offers.length === 0) return null;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-  async function add(offer: BookingOffer) {
-    const blocked = cartOfferMismatch(cart.offer, offer);
-    if (blocked) {
-      setError(blocked);
-      setAdded(false);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(""), 2000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  if (allowed.length === 0) return null;
+
+  async function add(event: MouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    const offer = listingOffer(product, cart.offer);
+    if (!offer) {
+      const blocked = allowed
+        .map((item) => cartOfferMismatch(cart.offer, item))
+        .find((message) => message != null);
+      setToast(blocked || "This product cannot be added to the cart.");
       return;
     }
     if (!account.ready) {
-      setError("The cart is still loading.");
-      setAdded(false);
+      setToast("The cart is still loading.");
       return;
     }
     if (!account.signedIn) {
-      setError("Log in to add this to the cart.");
-      setAdded(false);
+      setToast("Log in to add this to the cart.");
       router.push("/login/");
       return;
     }
-    if (sizes.length > 0 && !size) {
-      setError("Choose a size.");
-      setAdded(false);
+    if (sizes.length > 0) {
+      setToast("Choose a size on the product page.");
       return;
     }
-    setPending(offer);
+    setPending(true);
     const result = await cart.add({
       productId: product.id,
       quantity: 1,
-      size: sizes.length > 0 ? size : "",
+      size: "",
       offer,
     });
-    setPending("");
+    setPending(false);
     if (result.error) {
-      setError(result.error);
-      setAdded(false);
+      setToast(result.error);
       if (result.error === "Log in to add this to the cart.") router.push("/login/");
       return;
     }
-    setError("");
-    setAdded(true);
+    setToast("Added to cart");
   }
 
   return (
-    <div className={styles.quickAdd}>
-      {sizes.length > 0 ? (
-        <label className={styles.quickSize}>
-          <span className={styles.sr}>Size</span>
-          <select
-            value={size}
-            onChange={(event) => {
-              setSize(event.target.value);
-              setError("");
-            }}
-            aria-label="Size"
-          >
-            <option value="">Size</option>
-            {sizes.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
-      <div className={styles.quickActions}>
-        {offers.map((offer) => {
-          const blocked = cartOfferMismatch(cart.offer, offer);
-          return (
-            <button
-              key={offer}
-              type="button"
-              className={`${styles.quickBtn} ${styles[offer]}`}
-              disabled={Boolean(pending) || Boolean(blocked)}
-              onClick={() => void add(offer)}
-            >
-              {pending === offer ? "Adding…" : offerLabel(offer, offers.length > 1)}
-            </button>
-          );
-        })}
-      </div>
-      {locked ? (
-        <p className={styles.quickNote} role="alert">
-          {locked} <Link href="/cart/">View cart</Link>
-        </p>
-      ) : error ? (
-        <p className={styles.quickNote} role="alert">
-          {error}
-        </p>
-      ) : added ? (
-        <p className={styles.quickNote} role="status">
-          Added. <Link href="/cart/">View cart</Link>
-        </p>
-      ) : null}
-    </div>
+    <>
+      <button
+        type="button"
+        className={styles.quickAdd}
+        aria-label="Add to cart"
+        disabled={pending}
+        onClick={(event) => void add(event)}
+      >
+        <Icon name="cart" size={ICON_SIZE} />
+      </button>
+      {mounted && toast
+        ? createPortal(
+            <p className={styles.snackbar} role="status">
+              {toast}
+            </p>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }
