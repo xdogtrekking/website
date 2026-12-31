@@ -48,6 +48,11 @@
 }
 
 .name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   font-size: var(--font-size-14);
   font-weight: 600;
   line-height: 1.43;
