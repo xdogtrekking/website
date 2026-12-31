@@ -10,6 +10,8 @@ export const glyphs = {
   "settings": "<path d=\"M12.05 5.04c.5 -2.05 3.41 -2.05 3.91 0a2.01 2.01 0 0 0 3 1.24c1.8 -1.1 3.86 .96 2.77 2.77a2.01 2.01 0 0 0 1.24 3c2.05 .5 2.05 3.41 0 3.91a2.01 2.01 0 0 0 -1.24 3c1.1 1.8 -.96 3.86 -2.76 2.77a2.01 2.01 0 0 0 -3 1.24c-.5 2.05 -3.41 2.05 -3.91 0a2.01 2.01 0 0 0 -3 -1.24c-1.8 1.1 -3.86 -.96 -2.76 -2.76a2.01 2.01 0 0 0 -1.24 -3c-2.05 -.5 -2.05 -3.41 0 -3.91a2.01 2.01 0 0 0 1.24 -3c-1.1 -1.8 .96 -3.86 2.77 -2.76c1.17 .71 2.68 .08 3 -1.24z\" /><circle cx=\"14\" cy=\"14\" r=\"3.5\" />",
   /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
   "cart": "<path d=\"M4.5 6.5h2.6l1.7 10.2h11.1l2.1-7.6H8.2\" /><circle cx=\"11.4\" cy=\"21.2\" r=\"1.5\" /><circle cx=\"18.6\" cy=\"21.2\" r=\"1.5\" />",
+  /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */
+  "cart-plus": "<path d=\"M4.5 6.5h2.6l1.7 10.2h11.1l2.1-7.6H8.2\" /><circle cx=\"11.4\" cy=\"21.2\" r=\"1.5\" /><circle cx=\"18.6\" cy=\"21.2\" r=\"1.5\" /><path d=\"M22 3.5v6M19 6.5h6\" />",
   "search": "<circle cx=\"12.5\" cy=\"12.5\" r=\"7.5\" /><path d=\"M18 18l5 5\" />",
   "filter": "<path d=\"M5 8.5h5M15 8.5h8M5 19.5h9M19 19.5h4\" /><circle cx=\"12.5\" cy=\"8.5\" r=\"2.5\" /><circle cx=\"16.5\" cy=\"19.5\" r=\"2.5\" />",
   /* Not in the icon pack. UNVERIFIED, proposed, pending Avinash's confirmation. */

@@ -96,7 +96,7 @@ export function ProductCardQuickAdd({ product }: { product: Product }) {
         disabled={pending}
         onClick={(event) => void add(event)}
       >
-        <Icon name="cart" size={ICON_SIZE} />
+        <Icon name="cart-plus" size={ICON_SIZE} />
       </button>
       {mounted && toast
         ? createPortal(
