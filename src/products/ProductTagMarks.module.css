@@ -25,3 +25,18 @@
   line-height: var(--line-height-tight);
   white-space: nowrap;
 }
+
+.rent {
+  background: var(--color-brand-primary);
+  color: var(--text-on-accent);
+}
+
+.buy {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.both {
+  background: var(--color-brand-soft);
+  color: var(--color-brand-primary);
+}
