@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
+import type { LatLng } from "@/lib/newCustomerForm";
 import type { ProfileCompletion } from "@/lib/profileCompletion";
 
 export type AccountStatus = {
@@ -10,6 +11,8 @@ export type AccountStatus = {
   photo: string | null;
   /** Profile delivery address. Empty until the customer document loads. */
   address: string | null;
+  /** Profile map pin. Empty until the customer document loads. */
+  location: LatLng | null;
   /** Customer document id when this phone already has a customer. */
   customerId: string | null;
   /** Firebase Auth uid after OTP. */
@@ -22,6 +25,7 @@ const empty: AccountStatus = {
   completion: null,
   photo: null,
   address: null,
+  location: null,
   customerId: null,
   authUid: null,
 };

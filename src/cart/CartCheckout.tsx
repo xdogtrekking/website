@@ -9,7 +9,7 @@ import { NavDates } from "@/nav/NavDates";
 import { useCart } from "./CartProvider";
 import { clearCustomerCart } from "./firestoreCart";
 import { officeHourDeliveryOk, officeHourLabel, officeHourRangeOk, officeHourTimes, officeHoursRangeLabel } from "./officeHours";
-import { fetchDeliveryQuote, type DeliveryQuote } from "./quoteDelivery";
+import { RATE_RS_PER_KM, fetchDeliveryQuote, legsFromKmRate, type DeliveryQuote } from "./quoteDelivery";
 import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import { useRentalDates } from "./RentalDatesProvider";
 import { TimeMenu } from "./TimeMenu";
@@ -59,18 +59,27 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
       return;
     }
     if (handover === "store_pickup") {
-      setDeliveryQuote({ km: 0, delivery: 0, pickup: 0 });
+      setDeliveryQuote(legsFromKmRate(0, RATE_RS_PER_KM, buy ? "buy" : "rent"));
       setQuoteReady(true);
       setQuoting(false);
       setError("");
       return;
     }
+    if (!account.location) {
+      setDeliveryQuote(null);
+      setQuoteReady(false);
+      setQuoting(false);
+      setError("Add a map pin on your profile before home delivery.");
+      return;
+    }
+    const dest = account.location;
+    const offer = buy ? "buy" : "rent";
     let cancelled = false;
     setQuoteReady(false);
     setDeliveryQuote(null);
     setQuoting(true);
     setAddressConfirmed(false);
-    void fetchDeliveryQuote()
+    void fetchDeliveryQuote({ dest, offer })
       .then((quoted) => {
         if (cancelled) return;
         setDeliveryQuote(quoted);
@@ -89,7 +98,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
     return () => {
       cancelled = true;
     };
-  }, [handover, account.ready, account.signedIn, account.customerId]);
+  }, [handover, buy, account.ready, account.signedIn, account.customerId, account.location]);
 
   if (!account.ready || !cart.ready || !account.signedIn || cart.lines.length === 0) return null;
   if (cart.offer !== "buy" && cart.offer !== "rent") return null;
@@ -316,16 +325,30 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
           </p>
           <p className={styles.breakdownRow}>
             <span>Delivery</span>
-            <span>{quoting ? "…" : delivery != null ? rupees(delivery) : "—"}</span>
+            <span>
+              {quoting
+                ? "…"
+                : deliveryQuote
+                  ? rupees(deliveryQuote.km * deliveryQuote.rate)
+                  : "—"}
+            </span>
           </p>
           {buy ? null : (
             <p className={styles.breakdownRow}>
               <span>Pickup</span>
-              <span>{quoting ? "…" : pickup != null ? rupees(pickup) : "—"}</span>
+              <span>
+                {quoting
+                  ? "…"
+                  : deliveryQuote
+                    ? rupees(deliveryQuote.km * deliveryQuote.rate)
+                    : "—"}
+              </span>
             </p>
           )}
           {homeDelivery && deliveryQuote ? (
-            <p className={styles.meta}>{deliveryQuote.km} km</p>
+            <p className={styles.meta}>
+              {deliveryQuote.km} km × ₹{deliveryQuote.rate}/km
+            </p>
           ) : null}
           <p className={styles.total}>
             <span>Total</span>
