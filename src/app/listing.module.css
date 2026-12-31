@@ -156,6 +156,44 @@
   object-fit: contain;
 }
 
+.cycle {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--space-48);
+  height: var(--space-48);
+  padding: 0;
+  border-radius: var(--radius-circle);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-dark);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    background-color var(--duration-emphasized) var(--ease-standard),
+    border-color var(--duration-emphasized) var(--ease-standard);
+}
+
+.cyclePrev {
+  left: var(--space-8);
+}
+
+.cycleNext {
+  right: var(--space-8);
+}
+
+.cycle:hover {
+  background: var(--color-bg-subtle);
+  border-color: var(--border-hover);
+}
+
+.cycle:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
 .thumb img {
   object-fit: cover;
 }
