@@ -4,7 +4,7 @@ import { SearchHero } from "@/products/SearchHero";
 import { HomeCatalogRows } from "@/home/HomeCatalogRows";
 import { siteConfig } from "@/config/site";
 import { logoShareMetadata } from "@/products/shareMetadata";
-import { loadStoreCatalog } from "@/products/storeCatalog";
+import { listingCatalog, loadStoreCatalog } from "@/products/storeCatalog";
 import { WhatsAppShare } from "@/products/WhatsAppShare";
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const catalog = await loadStoreCatalog();
+  const catalog = listingCatalog(await loadStoreCatalog());
   return (
     <>
       <SearchHero />

@@ -21,6 +21,35 @@ export type StoreCatalog = {
   combos: Combo[];
 };
 
+/** Cards and client trees omit PDP copy. Photos stay as stored Firebase URLs. */
+export function listingProduct(product: Product): Product {
+  if (product.description === undefined) return product;
+  const { description: _description, ...rest } = product;
+  return rest;
+}
+
+export function listingCombo(combo: Combo): Combo {
+  if (combo.seo === undefined) return combo;
+  const { seo: _seo, ...rest } = combo;
+  return rest;
+}
+
+export function listingCollection(collection: GearCollection): GearCollection {
+  if (collection.seo === undefined) return collection;
+  const { seo: _seo, ...rest } = collection;
+  return rest;
+}
+
+/** Root layout and listing pages. Detail routes keep the full rows from `loadStoreCatalog`. */
+export function listingCatalog(catalog: StoreCatalog): StoreCatalog {
+  return {
+    ...catalog,
+    products: catalog.products.map(listingProduct),
+    combos: catalog.combos.map(listingCombo),
+    collections: catalog.collections.map(listingCollection),
+  };
+}
+
 let cached: Promise<StoreCatalog> | null = null;
 
 async function loadCollections(): Promise<GearCollection[]> {

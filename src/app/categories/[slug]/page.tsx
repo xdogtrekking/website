@@ -10,7 +10,7 @@ import { siteConfig } from "@/config/site";
 import { categoryHref, withMissingSlug } from "@/products/paths";
 import { catalogueNotFoundTitle } from "@/products/CatalogueNotFound";
 import { logoShareMetadata } from "@/products/shareMetadata";
-import { loadStoreCatalog } from "@/products/storeCatalog";
+import { listingCatalog, loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../listing.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
-  const catalog = await loadStoreCatalog();
+  const catalog = listingCatalog(await loadStoreCatalog());
   const category = categoryBySlug(slug, catalog.categories);
   if (!category) notFound();
 

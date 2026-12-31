@@ -11,7 +11,7 @@ import { siteConfig } from "@/config/site";
 import { productHref, withMissingSlug } from "@/products/paths";
 import { catalogueNotFoundTitle } from "@/products/CatalogueNotFound";
 import { productShareUrl, shareMetadata } from "@/products/shareMetadata";
-import { loadStoreCatalog } from "@/products/storeCatalog";
+import { listingProduct, loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../listing.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -53,7 +53,7 @@ export default async function ProductPage({ params }: Props) {
             categories={catalog.categories}
             collections={catalog.collections}
           />
-          <ProductPageCart product={product} />
+          <ProductPageCart product={listingProduct(product)} />
         </div>
       </div>
       {product.description ? (

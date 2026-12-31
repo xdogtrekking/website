@@ -11,7 +11,7 @@ import { comboHref, withMissingSlug } from "@/products/paths";
 import { descriptionPlainText } from "@/products/productDescription";
 import { catalogueNotFoundTitle } from "@/products/CatalogueNotFound";
 import { shareMetadata, storedOrFirstPhotoShareUrl } from "@/products/shareMetadata";
-import { loadStoreCatalog } from "@/products/storeCatalog";
+import { listingCombo, listingProduct, loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../listing.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -43,7 +43,8 @@ export default async function ComboPage({ params }: Props) {
   if (!combo) notFound();
   const members = combo.productIds
     .map((id) => productById(id, catalog.products))
-    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    .map(listingProduct);
   const photos = combo.photos ?? [];
 
   return (
@@ -55,7 +56,7 @@ export default async function ComboPage({ params }: Props) {
             <h1 className={styles.title}>{combo.name}</h1>
             {combo.priceBand ? <p className={styles.lead}>{combo.priceBand}</p> : null}
             <p className={styles.lead}>This combo is priced as one pack.</p>
-            <AddComboToCart combo={combo} />
+            <AddComboToCart combo={listingCombo(combo)} />
           </div>
         </div>
         <ProductGrid products={members} categories={catalog.categories} tags={catalog.tags} flat />

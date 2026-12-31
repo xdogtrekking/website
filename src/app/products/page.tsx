@@ -1,13 +1,13 @@
 import { CategoryPills } from "@/products/CategoryPills";
 import { Filters } from "@/products/Filters";
 import { ProductGrid } from "@/products/ProductCard";
-import { loadStoreCatalog } from "@/products/storeCatalog";
+import { listingCatalog, loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../listing.module.css";
 
 export const metadata = { title: "All gear" };
 
 export default async function ProductsIndexPage() {
-  const catalog = await loadStoreCatalog();
+  const catalog = listingCatalog(await loadStoreCatalog());
   return (
     <div className={`container ${styles.page}`}>
       <CategoryPills categories={catalog.categories} embedded />

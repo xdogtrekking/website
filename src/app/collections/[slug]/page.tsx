@@ -11,7 +11,7 @@ import { descriptionPlainText } from "@/products/productDescription";
 import { collectionShareUrl, shareMetadata } from "@/products/shareMetadata";
 import { withMissingSlug } from "@/products/paths";
 import { catalogueNotFoundTitle } from "@/products/CatalogueNotFound";
-import { loadStoreCatalog } from "@/products/storeCatalog";
+import { listingProduct, loadStoreCatalog } from "@/products/storeCatalog";
 import styles from "../../listing.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -43,7 +43,7 @@ export default async function CollectionPage({ params }: Props) {
   const catalog = await loadStoreCatalog();
   const collection = collectionByPageSlug(slug, catalog.collections);
   if (!collection) notFound();
-  const members = productsForCollection(collection.id, catalog.products);
+  const members = productsForCollection(collection.id, catalog.products).map(listingProduct);
   const hero = (collection.photos ?? []).find((photo) => photo.url.length > 0);
 
   return (

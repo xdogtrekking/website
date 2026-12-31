@@ -9,7 +9,7 @@ import { Footer } from "@/nav/Footer";
 import { Header } from "@/nav/Header";
 import { MobileNavDates } from "@/nav/MobileNavDates";
 import { absoluteUrl, siteConfig, withBasePath } from "@/config/site";
-import { loadStoreCatalog } from "@/products/storeCatalog";
+import { listingCatalog, loadStoreCatalog } from "@/products/storeCatalog";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const catalog = await loadStoreCatalog();
+  const catalog = listingCatalog(await loadStoreCatalog());
   return (
     <html lang="en">
       <body>

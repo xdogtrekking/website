@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Category, GearTag, Product } from "@/config/catalog";
+import { listingProduct } from "./storeCatalog";
 import { categories as sampleCategories } from "@/config/catalog";
 import { Shimmer } from "@/components/Shimmer";
 import { ProductPhoto } from "./ProductPhoto";
@@ -49,7 +50,7 @@ export function ProductGrid({
       {products.map((product, index) => (
         <ProductCard
           key={product.id}
-          product={product}
+          product={listingProduct(product)}
           categories={categories}
           tags={tags}
           collectionId={collectionId}
