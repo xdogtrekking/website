@@ -177,7 +177,14 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
                 options={times}
                 placeholder="9:30…"
                 formatOption={officeHourLabel}
-                onChange={(startTime) => dates.chooseTimes({ startTime, endTime: cart.pickupTime })}
+                onChange={(startTime) => {
+                  const endTime = startTime;
+                  if (!buy && dates.start && !dates.end) {
+                    dates.chooseDates({ start: dates.start, end: dates.start, startTime, endTime });
+                    return;
+                  }
+                  dates.chooseTimes({ startTime, endTime });
+                }}
               />
             </div>
             {buy ? null : (
