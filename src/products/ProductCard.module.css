@@ -241,7 +241,8 @@
   cursor: pointer;
 }
 
-.quickAdd:disabled {
+.quickAdd:disabled,
+.quickAddLocked {
   color: var(--color-ink-secondary);
   cursor: not-allowed;
 }

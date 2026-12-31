@@ -7,7 +7,7 @@ import type { Product } from "@/config/catalog";
 import type { BookingOffer } from "@/lib/bookings";
 import { useAccountStatus } from "@/components/account/accountStatus";
 import { Icon } from "@/components/Icon";
-import { cartOfferMismatch, productOffers, productSizes } from "@/cart/cart";
+import { productOffers, productSizes } from "@/cart/cart";
 import { useCart } from "@/cart/CartProvider";
 import styles from "./ProductCard.module.css";
 
@@ -40,17 +40,21 @@ export function ProductCardQuickAdd({ product }: { product: Product }) {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  const lockedOut =
+    (cart.offer === "buy" || cart.offer === "rent") && allowed.every((offer) => offer !== cart.offer);
+
   if (allowed.length === 0) return null;
 
   async function add(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     event.stopPropagation();
+    if (lockedOut) {
+      setToast(cart.offer === "rent" ? "Cart already has rent." : "Cart already has buy.");
+      return;
+    }
     const offer = listingOffer(product, cart.offer);
     if (!offer) {
-      const blocked = allowed
-        .map((item) => cartOfferMismatch(cart.offer, item))
-        .find((message) => message != null);
-      setToast(blocked || "This product cannot be added to the cart.");
+      setToast("This product cannot be added to the cart.");
       return;
     }
     if (!account.ready) {
@@ -86,8 +90,9 @@ export function ProductCardQuickAdd({ product }: { product: Product }) {
     <>
       <button
         type="button"
-        className={styles.quickAdd}
+        className={lockedOut ? `${styles.quickAdd} ${styles.quickAddLocked}` : styles.quickAdd}
         aria-label="Add to cart"
+        aria-disabled={lockedOut || pending}
         disabled={pending}
         onClick={(event) => void add(event)}
       >
