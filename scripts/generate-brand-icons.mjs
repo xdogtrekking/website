@@ -9,7 +9,6 @@ import sharp from "sharp";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = readFileSync(join(root, "public/brand/logo.svg"), "utf8");
-const white = { r: 255, g: 255, b: 255, alpha: 1 };
 
 async function circleMark(size) {
   const mark = await sharp(Buffer.from(source)).resize(size, size).ensureAlpha().png().toBuffer();
@@ -26,15 +25,19 @@ async function circleMark(size) {
     .toBuffer();
 }
 
-async function shareMark(size, padRatio) {
-  const pad = Math.round(size * padRatio);
-  const inner = Math.max(1, size - pad * 2);
-  const mark = await sharp(Buffer.from(source)).resize(inner, inner).png().toBuffer();
+async function shareCard() {
+  const width = 1200;
+  const height = 630;
+  const inner = 420;
+  const svg = source.includes('width=') ? source : source.replace("<svg ", '<svg width="260" height="260" ');
+  const mark = await sharp(Buffer.from(svg)).resize(inner, inner).png().toBuffer();
+  const left = Math.round((width - inner) / 2);
+  const top = Math.round((height - inner) / 2);
   return sharp({
-    create: { width: size, height: size, channels: 4, background: white },
+    create: { width, height, channels: 3, background: { r: 255, g: 255, b: 255 } },
   })
-    .composite([{ input: mark, left: pad, top: pad }])
-    .png()
+    .composite([{ input: mark, left, top }])
+    .jpeg({ quality: 90 })
     .toBuffer();
 }
 
@@ -42,7 +45,6 @@ const outputs = [
   { file: "public/apple-touch-icon.png", size: 180, kind: "circle" },
   { file: "public/icons/icon-192.png", size: 192, kind: "circle" },
   { file: "public/icons/icon-512.png", size: 512, kind: "circle" },
-  { file: "public/brand/xdog-logo.png", size: 512, kind: "share" },
 ];
 
 const faviconSizes = [16, 32, 48];
@@ -80,12 +82,20 @@ writeFileSync(join(root, "public/favicon.ico"), icoFromPngs(faviconImages));
 for (const output of outputs) {
   const file = join(root, output.file);
   mkdirSync(dirname(file), { recursive: true });
-  const buffer = output.kind === "share" ? await shareMark(output.size, 0.08) : await circleMark(output.size);
+  const buffer = await circleMark(output.size);
   writeFileSync(file, buffer);
   const meta = await sharp(buffer).metadata();
   if (meta.width !== output.size || meta.height !== output.size) {
     throw new Error(`${output.file} is ${meta.width}x${meta.height}`);
   }
+}
+
+const shareFile = join(root, "public/brand/xdog-og.jpg");
+const shareBuffer = await shareCard();
+writeFileSync(shareFile, shareBuffer);
+const shareMeta = await sharp(shareBuffer).metadata();
+if (shareMeta.width !== 1200 || shareMeta.height !== 630 || shareBuffer.length > 500_000) {
+  throw new Error(`share card is ${shareMeta.width}x${shareMeta.height} ${shareBuffer.length} bytes`);
 }
 
 console.log(
@@ -94,6 +104,7 @@ console.log(
       favicon: faviconSizes,
       svg: "public/favicon.svg",
       png: outputs.map((item) => item.file),
+      share: "public/brand/xdog-og.jpg",
     },
     null,
     2,

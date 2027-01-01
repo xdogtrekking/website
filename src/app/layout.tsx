@@ -31,6 +31,15 @@ export const metadata: Metadata = {
   openGraph: {
     siteName: siteConfig.brand.name,
     type: "website",
+    images: [
+      {
+        url: `${iconBase}/brand/xdog-og.jpg`,
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: siteConfig.brand.name,
+      },
+    ],
   },
   icons: {
     icon: [

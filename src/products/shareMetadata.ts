@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import type { GearCollection, Product, ProductPhoto } from "@/config/catalog";
 import { absoluteUrl, siteConfig } from "@/config/site";
 
-/** App logo used as the share image on the landing page, category pages, and tag pages. */
+/** WhatsApp/Facebook share card: 1200×630 JPEG, no alpha. */
 export function appLogoShareUrl(): string {
-  return absoluteUrl("/brand/xdog-logo.png");
+  return absoluteUrl("/brand/xdog-og.jpg");
 }
 
 type ShareInput = {
@@ -13,10 +13,24 @@ type ShareInput = {
   path: string;
   image?: string;
   imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageType?: string;
 };
 
-export function shareMetadata({ title, description, path, image, imageAlt }: ShareInput): Metadata {
+export function shareMetadata({ title, description, path, image, imageAlt, imageWidth, imageHeight, imageType }: ShareInput): Metadata {
   const url = absoluteUrl(path);
+  const images = image
+    ? [
+        {
+          url: image,
+          alt: imageAlt ?? title,
+          ...(imageWidth ? { width: imageWidth } : {}),
+          ...(imageHeight ? { height: imageHeight } : {}),
+          ...(imageType ? { type: imageType } : {}),
+        },
+      ]
+    : undefined;
   return {
     title,
     description,
@@ -27,7 +41,7 @@ export function shareMetadata({ title, description, path, image, imageAlt }: Sha
       url,
       type: "website",
       siteName: siteConfig.brand.name,
-      images: image ? [{ url: image, alt: imageAlt ?? title }] : undefined,
+      images,
     },
     twitter: {
       card: image ? "summary_large_image" : "summary",
@@ -46,6 +60,9 @@ export function logoShareMetadata(title: string, description: string, path: stri
     path,
     image: appLogoShareUrl(),
     imageAlt: siteConfig.brand.name,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageType: "image/jpeg",
   });
 }
 
