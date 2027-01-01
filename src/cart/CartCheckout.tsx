@@ -337,6 +337,18 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             <span>GST</span>
             <span>{quote.gst != null ? rupees(quote.gst) : "—"}</span>
           </p>
+          {homeDelivery ? (
+            <p className={styles.breakdownRow}>
+              <span>Distance</span>
+              <span>
+                {quoting
+                  ? "…"
+                  : deliveryQuote
+                    ? `${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km`
+                    : "—"}
+              </span>
+            </p>
+          ) : null}
           <p className={styles.breakdownRow}>
             <span>Delivery</span>
             <span>
@@ -359,11 +371,6 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
               </span>
             </p>
           )}
-          {homeDelivery && deliveryQuote ? (
-            <p className={styles.meta}>
-              {deliveryQuote.km} km × ₹{deliveryQuote.rate}/km
-            </p>
-          ) : null}
           <p className={styles.total}>
             <span>Total</span>
             <span>{payableTotal != null ? rupees(payableTotal) : "—"}</span>
