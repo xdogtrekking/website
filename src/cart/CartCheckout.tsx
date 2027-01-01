@@ -67,6 +67,13 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
       setError("");
       return;
     }
+    if (!addressConfirmed) {
+      setDeliveryQuote(null);
+      setQuoteReady(false);
+      setQuoting(false);
+      setError("");
+      return;
+    }
     if (!account.location) {
       setDeliveryQuote(null);
       setQuoteReady(false);
@@ -80,7 +87,6 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
     setQuoteReady(false);
     setDeliveryQuote(null);
     setQuoting(true);
-    setAddressConfirmed(false);
     void fetchDeliveryQuote({ dest, offer })
       .then((quoted) => {
         if (cancelled) return;
@@ -100,7 +106,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
     return () => {
       cancelled = true;
     };
-  }, [handover, buy, account.ready, account.signedIn, account.customerId, account.location]);
+  }, [handover, buy, addressConfirmed, account.ready, account.signedIn, account.customerId, account.location]);
 
   if (!account.ready || !cart.ready || !account.signedIn || cart.lines.length === 0) return null;
   if (cart.offer !== "buy" && cart.offer !== "rent") return null;
@@ -248,7 +254,10 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
               name="handover"
               value="home_delivery"
               checked={handover === "home_delivery"}
-              onChange={() => cart.chooseHandover("home_delivery")}
+              onChange={() => {
+                setAddressConfirmed(false);
+                cart.chooseHandover("home_delivery");
+              }}
             />
             Home delivery
           </label>
@@ -258,7 +267,10 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
               name="handover"
               value="store_pickup"
               checked={handover === "store_pickup"}
-              onChange={() => cart.chooseHandover("store_pickup")}
+              onChange={() => {
+                setAddressConfirmed(false);
+                cart.chooseHandover("store_pickup");
+              }}
             />
             Store Pickup
           </label>
