@@ -29,10 +29,13 @@
 .rent {
   background: var(--color-brand-primary);
   color: var(--text-on-accent);
+  /* UNVERIFIED, proposed, pending Avinash's confirmation — offer chip corner 0 is not in the extraction. */
+  border-radius: 0;
 }
 
 .buy {
-  /* UNVERIFIED, proposed, pending Avinash's confirmation — Buy chip #c1121f / #ffffff not in dembrandt extraction. */
+  /* UNVERIFIED, proposed, pending Avinash's confirmation — Buy chip #c1121f / #ffffff and corner 0 are not in the extraction. */
   background: #c1121f;
   color: #ffffff;
+  border-radius: 0;
 }
