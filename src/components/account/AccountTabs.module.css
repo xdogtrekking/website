@@ -1,8 +1,12 @@
+/* listing.page uses 32px above the title. Account pages share one 16px stack instead. */
+.page {
+  padding-block: var(--space-16);
+}
+
 .frame {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  /* Same tabs-to-heading space on Profile, Cart, Bookings, and Settings. */
   gap: var(--space-8);
   width: 100%;
   /* 560px is the unverified form measure. Phone is one column (DESIGN.md < --bp-md). */
@@ -10,23 +14,20 @@
   margin-inline: auto;
 }
 
-.body {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-8);
-  width: 100%;
-  min-width: 0;
-  max-width: 560px;
+.heading {
+  margin: 0;
+  font-size: var(--font-size-22);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
 }
 
-/* listing.title and pageHeading also use 8px bottom margin — don't stack it on the body gap. */
-.body > :first-child {
-  margin-bottom: 0;
+@media (min-width: 744px) {
+  .heading {
+    font-size: var(--font-size-28);
+  }
 }
 
-.frameWide,
-.bodyWide {
+.frameWide {
   max-width: none;
 }
 

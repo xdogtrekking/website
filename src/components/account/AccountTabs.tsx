@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
@@ -64,6 +64,31 @@ export function AccountTabs({
         </span>
       ))}
     </nav>
+  );
+}
+
+/** Same chrome stack on Profile, Cart, Bookings, and Settings. */
+export function AccountPage({
+  current,
+  title,
+  heading,
+  wide = false,
+  children,
+}: {
+  current: "profile" | "cart" | "bookings" | "settings";
+  title?: string;
+  heading?: ReactNode;
+  wide?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`container ${styles.page}`}>
+      <div className={wide ? `${styles.frame} ${styles.frameWide}` : styles.frame}>
+        <AccountTabs current={current} />
+        {heading ?? <h1 className={styles.heading}>{title}</h1>}
+        {children}
+      </div>
+    </div>
   );
 }
 
