@@ -28,7 +28,6 @@ export function ComboGrid({ combos, tags }: { combos: Combo[]; tags: GearTag[] }
                   width={400}
                   height={400}
                   loading={index < 2 ? "eager" : "lazy"}
-                  fetchPriority={index < 2 ? "high" : "auto"}
                   decoding="async"
                 />
               ) : null}
