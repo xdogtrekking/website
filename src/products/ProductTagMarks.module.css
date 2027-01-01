@@ -32,6 +32,7 @@
 }
 
 .buy {
-  background: var(--color-brand-soft);
-  color: var(--color-brand-hover);
+  /* UNVERIFIED, proposed, pending Avinash's confirmation — Buy chip #c1121f / #ffffff not in dembrandt extraction. */
+  background: #c1121f;
+  color: #ffffff;
 }
