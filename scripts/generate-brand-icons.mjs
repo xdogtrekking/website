@@ -1,7 +1,6 @@
 /**
- * Tab/app icons: colour XD mark on white (not a white glyph on a teal square).
- * Writes favicon.ico (16, 32, 48), apple-touch-icon.png (180),
- * PWA icons (192, 512), and public/brand/xdog-logo.png (512).
+ * Tab/app icons: colour XD mark only, circular, transparent (no square fill).
+ * Share image stays the colour mark on white for crawlers.
  */
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -12,7 +11,22 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = readFileSync(join(root, "public/brand/logo.svg"), "utf8");
 const white = { r: 255, g: 255, b: 255, alpha: 1 };
 
-async function colourMark(size, padRatio) {
+async function circleMark(size) {
+  const mark = await sharp(Buffer.from(source)).resize(size, size).ensureAlpha().png().toBuffer();
+  const mask = await sharp(
+    Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="#fff"/></svg>`,
+    ),
+  )
+    .png()
+    .toBuffer();
+  return sharp(mark)
+    .composite([{ input: mask, blend: "dest-in" }])
+    .png()
+    .toBuffer();
+}
+
+async function shareMark(size, padRatio) {
   const pad = Math.round(size * padRatio);
   const inner = Math.max(1, size - pad * 2);
   const mark = await sharp(Buffer.from(source)).resize(inner, inner).png().toBuffer();
@@ -25,10 +39,10 @@ async function colourMark(size, padRatio) {
 }
 
 const outputs = [
-  { file: "public/apple-touch-icon.png", size: 180, pad: 0.06 },
-  { file: "public/icons/icon-192.png", size: 192, pad: 0.06 },
-  { file: "public/icons/icon-512.png", size: 512, pad: 0.06 },
-  { file: "public/brand/xdog-logo.png", size: 512, pad: 0.08 },
+  { file: "public/apple-touch-icon.png", size: 180, kind: "circle" },
+  { file: "public/icons/icon-192.png", size: 192, kind: "circle" },
+  { file: "public/icons/icon-512.png", size: 512, kind: "circle" },
+  { file: "public/brand/xdog-logo.png", size: 512, kind: "share" },
 ];
 
 const faviconSizes = [16, 32, 48];
@@ -59,14 +73,14 @@ copyFileSync(join(root, "public/brand/logo.svg"), join(root, "public/favicon.svg
 
 const faviconImages = [];
 for (const size of faviconSizes) {
-  faviconImages.push({ size, buffer: await colourMark(size, 0.04) });
+  faviconImages.push({ size, buffer: await circleMark(size) });
 }
 writeFileSync(join(root, "public/favicon.ico"), icoFromPngs(faviconImages));
 
 for (const output of outputs) {
   const file = join(root, output.file);
   mkdirSync(dirname(file), { recursive: true });
-  const buffer = await colourMark(output.size, output.pad);
+  const buffer = output.kind === "share" ? await shareMark(output.size, 0.08) : await circleMark(output.size);
   writeFileSync(file, buffer);
   const meta = await sharp(buffer).metadata();
   if (meta.width !== output.size || meta.height !== output.size) {
