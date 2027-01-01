@@ -14,6 +14,7 @@ import {
   type BookingStatus,
 } from "@/lib/bookings";
 import { getFirebaseFirestore, getFirebaseStorage } from "@/lib/firebase";
+import { RATE_RS_PER_KM } from "@/cart/quoteDelivery";
 import { gstOnAmount, rentalAmountForDays, rupees } from "@/cart/rentalPrice";
 import { buyPayableAmount } from "@/products/buyPrice";
 import { useAccountStatus } from "@/components/account/accountStatus";
@@ -133,6 +134,7 @@ export function CustomerBookingDetail() {
   const [invoiceHref, setInvoiceHref] = useState<string | null>(null);
   const [trail, setTrail] = useState<BookingAuditTrailData | null>(null);
   const [message, setMessage] = useState("");
+  const [openBreakdown, setOpenBreakdown] = useState(false);
 
   useEffect(() => {
     if (rawSection === "audit_events" && isBookingId(id)) {
@@ -213,6 +215,10 @@ export function CustomerBookingDetail() {
       alive = false;
     };
   }, [account.ready, account.signedIn, account.customerId, catalog.combos, catalog.products, id, rawSection, router]);
+
+  useEffect(() => {
+    if (section === "breakdown") setOpenBreakdown(true);
+  }, [section]);
 
   useEffect(() => {
     if (status !== "ready" || !section) return;
@@ -337,95 +343,95 @@ export function CustomerBookingDetail() {
         </div>
 
         <div className={styles.deskMoney}>
-          <Section id="prices_total" title="Prices & Total">
-            <div className={styles.breakdown}>
-              {booking.offer === "rent" ? <p className={styles.breakdownDays}>{booking.days} days</p> : null}
-              <ul className={styles.breakdownList}>
-                {lines.map((line) => {
-                  if (booking.offer === "buy") {
-                    const amount = line.buyAmount == null ? null : Math.round(line.buyAmount * line.qty * 100) / 100;
+          <section className={styles.section} id="breakdown">
+            <button
+              type="button"
+              className={styles.breakdownToggle}
+              aria-expanded={openBreakdown}
+              aria-controls="booking-breakdown-panel"
+              onClick={() => setOpenBreakdown((open) => !open)}
+            >
+              <span>Breakdown</span>
+              <span className={styles.breakdownChevron} aria-hidden>
+                <Icon name="chevron-down" size={18} />
+              </span>
+            </button>
+            <div id="booking-breakdown-panel" className={styles.fold} data-open={openBreakdown ? "true" : "false"}>
+              <div className={styles.foldInner}>
+                {booking.offer === "rent" ? <p className={styles.breakdownDays}>{booking.days} days</p> : null}
+                <ul className={styles.breakdownList}>
+                  {lines.map((line) => {
+                    if (booking.offer === "buy") {
+                      const amount = line.buyAmount == null ? null : Math.round(line.buyAmount * line.qty * 100) / 100;
+                      return (
+                        <li key={line.key} className={styles.breakdownLine}>
+                          <p className={styles.breakdownName}>{line.name}</p>
+                          {amount != null && line.buyAmount != null ? (
+                            <>
+                              <p className={styles.hitMeta}>{rupees(line.buyAmount)} each</p>
+                              <p className={styles.hitMeta}>
+                                {rupees(line.buyAmount)} × {line.qty} = {rupees(amount)}
+                              </p>
+                            </>
+                          ) : (
+                            <p className={styles.hitMeta}>No buy price is set for this product.</p>
+                          )}
+                        </li>
+                      );
+                    }
+                    const perDay = rentalAmountForDays(line.dayPrices, booking.days);
+                    const amount = perDay == null ? null : Math.round(perDay * line.qty * 100) / 100;
                     return (
                       <li key={line.key} className={styles.breakdownLine}>
                         <p className={styles.breakdownName}>{line.name}</p>
-                        {amount != null && line.buyAmount != null ? (
+                        {amount != null && perDay != null ? (
                           <>
-                            <p className={styles.hitMeta}>{rupees(line.buyAmount)} each</p>
+                            <p className={styles.hitMeta}>{rupees(perDay)} per day</p>
                             <p className={styles.hitMeta}>
-                              {rupees(line.buyAmount)} × {line.qty} = {rupees(amount)}
+                              {rupees(perDay)} × {booking.days} days × {line.qty} = {rupees(amount)}
                             </p>
                           </>
                         ) : (
-                          <p className={styles.hitMeta}>No buy price is set for this product.</p>
+                          <p className={styles.hitMeta}>No rental price is set for these days.</p>
                         )}
                       </li>
                     );
-                  }
-                  const perDay = rentalAmountForDays(line.dayPrices, booking.days);
-                  const amount = perDay == null ? null : Math.round(perDay * line.qty * 100) / 100;
-                  return (
-                    <li key={line.key} className={styles.breakdownLine}>
-                      <p className={styles.breakdownName}>{line.name}</p>
-                      {amount != null && perDay != null ? (
-                        <>
-                          <p className={styles.hitMeta}>{rupees(perDay)} per day</p>
-                          <p className={styles.hitMeta}>
-                            {rupees(perDay)} × {booking.days} days × {line.qty} = {rupees(amount)}
-                          </p>
-                        </>
-                      ) : (
-                        <p className={styles.hitMeta}>No rental price is set for these days.</p>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-              {booking.offer === "buy" ? (
-                <p className={styles.row}>
-                  <span>Sale</span>
-                  <span>{rupees(booking.totalPrices.sale)}</span>
-                </p>
-              ) : (
-                <>
-                  <p className={styles.row}>
-                    <span>Rental</span>
-                    <span>{rupees(booking.totalPrices.rental)}</span>
-                  </p>
+                  })}
+                </ul>
+                {booking.offer === "rent" ? (
                   <p className={styles.row}>
                     <span>Security deposit</span>
                     <span>{rupees(booking.totalPrices.security)}</span>
                   </p>
-                </>
-              )}
-              <p className={styles.row}>
-                <span>GST</span>
-                <span>{gstPreview != null ? rupees(gstPreview) : "—"}</span>
-              </p>
-              <p className={styles.total}>
-                <span>Total</span>
-                <span>{rupees(booking.totalPrices.amount)}</span>
-              </p>
+                ) : null}
+                <p className={styles.row}>
+                  <span>GST</span>
+                  <span>{gstPreview != null ? rupees(gstPreview) : "—"}</span>
+                </p>
+                <p className={styles.row}>
+                  <span>Delivery & Pickup</span>
+                  <span>
+                    {rupees(
+                      booking.totalPrices.delivery + (booking.offer === "rent" ? booking.totalPrices.pickup : 0),
+                    )}
+                  </span>
+                </p>
+                {booking.handover === "home_delivery" && booking.km != null ? (
+                  <p className={styles.hitMeta}>
+                    {booking.offer === "buy"
+                      ? `Delivery ${booking.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km`
+                      : `Delivery ${booking.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km · Pickup ${booking.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km`}
+                  </p>
+                ) : null}
+              </div>
             </div>
-          </Section>
+          </section>
 
-          <Section id="delivery_pickup" title={booking.offer === "buy" ? "Delivery" : "Delivery & Pickup"}>
-            <div className={styles.handoverPrices}>
-              <p className={styles.row}>
-                <span>Delivery</span>
-                <span>{rupees(booking.totalPrices.delivery)}</span>
-              </p>
-              {booking.offer === "rent" ? (
-                <p className={styles.row}>
-                  <span>Pickup</span>
-                  <span>{rupees(booking.totalPrices.pickup)}</span>
-                </p>
-              ) : null}
-              {booking.handover === "home_delivery" && booking.km != null ? (
-                <p className={styles.row}>
-                  <span>Distance</span>
-                  <span>{booking.km} km</span>
-                </p>
-              ) : null}
-            </div>
+          <Section id="total" title="Total">
+            <p className={styles.total}>
+              <span>Total</span>
+              <span>{rupees(booking.totalPrices.amount)}</span>
+            </p>
           </Section>
 
           {booking.payment ? (

@@ -4,8 +4,8 @@ export const BOOKING_SECTIONS = [
   "dates",
   "customer",
   "products",
-  "prices_total",
-  "delivery_pickup",
+  "breakdown",
+  "total",
   "payment",
   "invoice",
   "events",
@@ -15,5 +15,6 @@ export type BookingSection = (typeof BOOKING_SECTIONS)[number];
 
 export function asBookingSection(value: string | null): BookingSection | "" {
   if (value === "audit_events") return "events";
+  if (value === "prices_total" || value === "delivery_pickup") return "breakdown";
   return BOOKING_SECTIONS.includes(value as BookingSection) ? (value as BookingSection) : "";
 }

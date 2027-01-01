@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
+import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
 import { AuditTrailHold } from "./CustomerBookingAudits";
 import styles from "./CustomerBooking.module.css";
 
 const HOLD_CRUMBS = ["pending", "confirmed", "delivered", "returned", "completed"] as const;
 const BUY_HOLD_CRUMBS = ["pending", "confirmed", "delivered", "completed"] as const;
-const HOLD_AMOUNTS = ["Rental", "Security deposit", "GST"] as const;
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -104,42 +104,20 @@ export function CustomerBookingHold({ id, offer }: { id: string; offer?: "buy" |
         </div>
 
         <div className={styles.deskMoney}>
-          <Section id="prices_total" title="Prices & Total">
-            <div className={styles.breakdown}>
-              <Shimmer width="4.5rem" />
-              <ul className={styles.breakdownList}>
-                <li className={styles.breakdownLine}>
-                  <Shimmer width="40%" />
-                  <Shimmer width="28%" />
-                  <Shimmer width="64%" />
-                </li>
-              </ul>
-              {(buy ? (["Sale", "GST"] as const) : HOLD_AMOUNTS).map((label) => (
-                <p key={label} className={styles.row}>
-                  <span>{label}</span>
-                  <Shimmer width="4.5rem" />
-                </p>
-              ))}
-              <p className={styles.total}>
-                <span>Total</span>
-                <Shimmer width="5rem" />
-              </p>
+          <section className={styles.section} id="breakdown">
+            <div className={styles.breakdownToggle}>
+              <span>Breakdown</span>
+              <span className={styles.breakdownChevron} aria-hidden>
+                <Icon name="chevron-down" size={18} />
+              </span>
             </div>
-          </Section>
+          </section>
 
-          <Section id="delivery_pickup" title={buy ? "Delivery" : "Delivery & Pickup"}>
-            <div className={styles.handoverPrices}>
-              <p className={styles.row}>
-                <span>Delivery</span>
-                <Shimmer width="4.5rem" />
-              </p>
-              {buy ? null : (
-                <p className={styles.row}>
-                  <span>Pickup</span>
-                  <Shimmer width="4.5rem" />
-                </p>
-              )}
-            </div>
+          <Section id="total" title="Total">
+            <p className={styles.total}>
+              <span>Total</span>
+              <Shimmer width="5rem" />
+            </p>
           </Section>
         </div>
       </div>
