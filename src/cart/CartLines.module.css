@@ -67,6 +67,7 @@
 }
 
 .meta {
+  margin: 0;
   color: var(--text-gray);
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-regular);
@@ -368,6 +369,8 @@
 
 .breakdownDays,
 .breakdownName {
+  margin: 0;
+  min-width: 0;
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-semibold);
   color: var(--text-dark);
@@ -389,10 +392,18 @@
 .breakdownRow {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: var(--space-16);
+  min-width: 0;
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-regular);
   color: var(--text-dark);
+}
+
+.breakdownRow > :last-child {
+  flex: none;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .error {

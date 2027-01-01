@@ -316,21 +316,14 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
                 const perDay = !lineBuy && unit != null && days ? unit / days : null;
                 return (
                   <li key={line.id} className={styles.breakdownLine}>
-                    <p className={styles.breakdownName}>{name}</p>
-                    {lineBuy && unit != null && priced?.amount != null ? (
-                      <>
-                        <p className={styles.meta}>{rupees(unit)} each</p>
-                        <p className={styles.meta}>
-                          {rupees(unit)} × {line.quantity} = {rupees(priced.amount)}
-                        </p>
-                      </>
-                    ) : perDay != null && priced?.amount != null && days ? (
-                      <>
-                        <p className={styles.meta}>{rupees(perDay)} per day</p>
-                        <p className={styles.meta}>
-                          {rupees(perDay)} × {days} days × {line.quantity} = {rupees(priced.amount)}
-                        </p>
-                      </>
+                    <p className={styles.breakdownRow}>
+                      <span className={styles.breakdownName}>{name}</span>
+                      <span>{priced?.amount != null ? rupees(priced.amount) : "—"}</span>
+                    </p>
+                    {lineBuy && unit != null ? (
+                      <p className={styles.meta}>{rupees(unit)} each</p>
+                    ) : perDay != null && days ? (
+                      <p className={styles.meta}>{rupees(perDay)} per day</p>
                     ) : (
                       <p className={styles.meta}>
                         {priced?.note || (lineBuy ? "Line total shows when the product has a buy price." : "Line total shows when the dates have a price.")}
