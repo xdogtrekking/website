@@ -35,8 +35,3 @@
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
 }
-
-.both {
-  background: var(--color-brand-soft);
-  color: var(--color-brand-primary);
-}

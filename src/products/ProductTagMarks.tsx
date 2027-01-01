@@ -7,23 +7,15 @@ function markForProduct(product: { tagId?: string }, tags: GearTag[]): GearTag |
   return tags.find((item) => item.id === id || item.pageSlug === id);
 }
 
-type OfferKind = "buy" | "rent" | "both";
-
-/** One offer chip from product `buy` and `rent`. Combos omit those flags. */
-function offerMark(product: { buy?: boolean; rent?: boolean }): OfferKind | null {
-  const buy = product.buy === true;
-  const rent = product.rent === true;
-  if (buy && rent) return "both";
-  if (buy) return "buy";
-  if (rent) return "rent";
-  return null;
+/** Offer chips from product `buy` and `rent`. Combos omit those flags. */
+function offerMarks(product: { buy?: boolean; rent?: boolean }): ("rent" | "buy")[] {
+  const marks: ("rent" | "buy")[] = [];
+  if (product.rent === true) marks.push("rent");
+  if (product.buy === true) marks.push("buy");
+  return marks;
 }
 
-const OFFER_LABEL: Record<OfferKind, string> = {
-  buy: "Buy Only",
-  rent: "Rent Only",
-  both: "Buy & Rent",
-};
+const OFFER_LABEL = { rent: "Rent", buy: "Buy" } as const;
 
 /** Stored tag and buy/rent chips on the listing photo. Fill and label come from the tag record. */
 export function ProductTagMarks({
@@ -34,8 +26,8 @@ export function ProductTagMarks({
   tags: GearTag[];
 }) {
   const tag = markForProduct(product, tags);
-  const offer = offerMark(product);
-  if (!tag && !offer) return null;
+  const offers = offerMarks(product);
+  if (!tag && offers.length === 0) return null;
   return (
     <ul className={styles.marks}>
       {tag ? (
@@ -50,9 +42,11 @@ export function ProductTagMarks({
           {tag.name}
         </li>
       ) : null}
-      {offer ? (
-        <li className={`${styles.chip} ${styles[offer]}`}>{OFFER_LABEL[offer]}</li>
-      ) : null}
+      {offers.map((offer) => (
+        <li key={offer} className={`${styles.chip} ${styles[offer]}`}>
+          {OFFER_LABEL[offer]}
+        </li>
+      ))}
     </ul>
   );
 }
