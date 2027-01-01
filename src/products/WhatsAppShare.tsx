@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { absoluteUrl, withBasePath } from "@/config/site";
-import { whatsappShareHref, type WhatsAppShareKind } from "@/products/whatsappShare";
+import { whatsappShareHref, type ShareOffer, type WhatsAppShareKind } from "@/products/whatsappShare";
 import styles from "./WhatsAppShare.module.css";
 
 const shareIcon = withBasePath("/icons/whatsapp-fab-icon-outline.png");
@@ -19,10 +19,12 @@ export function WhatsAppShare({
   kind,
   name,
   path,
+  offer = "both",
 }: {
   kind: WhatsAppShareKind;
   name: string;
   path: string;
+  offer?: ShareOffer;
 }) {
   const fallbackUrl = absoluteUrl(path);
   const [pageUrl, setPageUrl] = useState(fallbackUrl);
@@ -62,14 +64,14 @@ export function WhatsAppShare({
     <a
       ref={shareRef}
       className={styles.share}
-      href={whatsappShareHref(kind, name, pageUrl)}
+      href={whatsappShareHref(kind, name, pageUrl, offer)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Share on WhatsApp"
       onClick={(event) => {
         const nextUrl = currentPageUrl(fallbackUrl);
         setPageUrl(nextUrl);
-        event.currentTarget.href = whatsappShareHref(kind, name, nextUrl);
+        event.currentTarget.href = whatsappShareHref(kind, name, nextUrl, offer);
       }}
     >
       <img src={shareIcon} alt="" width={256} height={256} />

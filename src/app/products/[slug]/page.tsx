@@ -6,6 +6,7 @@ import { ProductMedia } from "@/products/ProductMedia";
 import { ProductMembership } from "@/products/ProductMembership";
 import { descriptionPlainText } from "@/products/productDescription";
 import { WhatsAppShare } from "@/products/WhatsAppShare";
+import { shareOfferFromFlags } from "@/products/whatsappShare";
 import { productBySlug } from "@/config/catalog";
 import { siteConfig } from "@/config/site";
 import { productHref, withMissingSlug } from "@/products/paths";
@@ -61,7 +62,12 @@ export default async function ProductPage({ params }: Props) {
           <ProductDescription description={product.description} />
         </div>
       ) : null}
-      <WhatsAppShare kind="product" name={product.name} path={productHref(product.slug)} />
+      <WhatsAppShare
+        kind="product"
+        name={product.name}
+        path={productHref(product.slug)}
+        offer={shareOfferFromFlags(product.buy, product.rent)}
+      />
     </div>
   );
 }
