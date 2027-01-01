@@ -108,7 +108,7 @@ export function BookingStatusFlow({
     <div className={styles.wrap}>
       <p className={styles.intro}>
         Statuses in locked order. Online starts at requested. Offline starts at pending. Terminals are completed and
-        cancelled.
+        cancelled. Online requested may cancel directly; do not require pending.
       </p>
 
       {showOnline ? (
@@ -120,7 +120,9 @@ export function BookingStatusFlow({
             selected={selected}
             onSelect={setSelected}
           />
-          <p className={styles.note}>Cancel from requested, pending, or confirmed only.</p>
+          <p className={styles.note}>
+            Cancel from requested, pending, or confirmed only. requested → cancelled is direct; do not require pending.
+          </p>
           <StatusTrail
             label="Online requested cancel"
             steps={REQUESTED_CANCEL_TRAIL}

@@ -21,9 +21,10 @@ export const STATUS_ICONS: Record<BookingStatus, IconName> = {
 /** Display-only status map from docs Booking status — FINAL. */
 export const STATUS_GUIDE: Record<BookingStatus, StatusGuide> = {
   requested: {
-    meaning: "Online only. Send Inquiry creates the booking. Offline bookings skip requested.",
+    meaning:
+      "Online only. Send Inquiry creates the booking. Offline bookings skip requested. requested → cancelled is direct; do not require pending.",
     inbound: ["Online: Send Inquiry"],
-    outbound: ["pending, after ops stock check and photos", "cancelled"],
+    outbound: ["pending, after ops stock check and photos", "cancelled (direct; do not require pending)"],
   },
   pending: {
     meaning:
@@ -54,7 +55,7 @@ export const STATUS_GUIDE: Record<BookingStatus, StatusGuide> = {
   },
   cancelled: {
     meaning:
-      "Terminal. Cancel is allowed from requested, pending, or confirmed only. Delivered and returned bookings are not cancelled.",
+      "Terminal. Cancel is allowed from requested, pending, or confirmed only. requested → cancelled is direct. Delivered and returned bookings are not cancelled.",
     inbound: ["requested", "pending", "confirmed"],
     outbound: ["None"],
   },
