@@ -294,6 +294,5 @@ export function defaultRentalRange(lines: CartLine[], catalog: RentalCatalog): {
 }
 
 export function rupees(amount: number): string {
-  const rounded = Math.round(amount * 100) / 100;
-  return `₹${rounded.toLocaleString("en-IN")}`;
+  return `₹${Math.round(amount).toLocaleString("en-IN")}`;
 }

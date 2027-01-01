@@ -111,11 +111,11 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   if (!account.ready || !cart.ready || !account.signedIn || cart.lines.length === 0) return null;
   if (cart.offer !== "buy" && cart.offer !== "rent") return null;
 
-  const delivery = deliveryQuote?.delivery ?? null;
-  const pickup = buy ? 0 : (deliveryQuote?.pickup ?? null);
+  const delivery = deliveryQuote != null ? Math.round(deliveryQuote.delivery) : null;
+  const pickup = buy ? 0 : deliveryQuote != null ? Math.round(deliveryQuote.pickup) : null;
   const legsReady = quoteReady && delivery != null && pickup != null;
   const payableTotal =
-    quote.total != null && legsReady ? quote.total + delivery + (buy ? 0 : pickup) : null;
+    quote.total != null && legsReady ? Math.round(quote.total + delivery + (buy ? 0 : pickup)) : null;
   const homeDelivery = handover === "home_delivery";
   const confirmOk = !homeDelivery || addressConfirmed;
   const canSend = datesReady && legsReady && confirmOk && !sending && !requested && !blocked && !quoting;
@@ -337,40 +337,23 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             <span>GST</span>
             <span>{quote.gst != null ? rupees(quote.gst) : "—"}</span>
           </p>
-          {homeDelivery ? (
-            <p className={styles.breakdownRow}>
-              <span>Distance</span>
-              <span>
-                {quoting
-                  ? "…"
-                  : deliveryQuote
-                    ? `${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km`
-                    : "—"}
-              </span>
-            </p>
-          ) : null}
           <p className={styles.breakdownRow}>
-            <span>Delivery</span>
+            <span>Delivery & Pickup</span>
             <span>
               {quoting
                 ? "…"
-                : deliveryQuote
-                  ? rupees(deliveryQuote.km * deliveryQuote.rate)
+                : delivery != null && pickup != null
+                  ? rupees(delivery + pickup)
                   : "—"}
             </span>
           </p>
-          {buy ? null : (
-            <p className={styles.breakdownRow}>
-              <span>Pickup</span>
-              <span>
-                {quoting
-                  ? "…"
-                  : deliveryQuote
-                    ? rupees(deliveryQuote.km * deliveryQuote.rate)
-                    : "—"}
-              </span>
+          {deliveryQuote && !quoting ? (
+            <p className={styles.meta}>
+              {buy
+                ? `Delivery ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}`
+                : `Delivery ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM} · Pickup ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}`}
             </p>
-          )}
+          ) : null}
           <p className={styles.total}>
             <span>Total</span>
             <span>{payableTotal != null ? rupees(payableTotal) : "—"}</span>
