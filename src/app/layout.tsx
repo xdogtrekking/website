@@ -10,9 +10,14 @@ import { PRODUCT_GRID_VIEW_SCRIPT } from "@/products/productGridView";
 import { Footer } from "@/nav/Footer";
 import { Header } from "@/nav/Header";
 import { MobileNavDates } from "@/nav/MobileNavDates";
-import { absoluteUrl, siteConfig, withBasePath } from "@/config/site";
+import { absoluteUrl, siteConfig } from "@/config/site";
 import { listingCatalog, loadStoreCatalog } from "@/products/storeCatalog";
 import "./globals.css";
+
+/** Matches next.config.ts basePath when the Pages build sets GITHUB_PAGES. */
+const iconBase = process.env.GITHUB_PAGES === "true" ? "/website" : "";
+/** Busts browsers that still hold the old teal-square favicon. */
+const iconRev = "circle1";
 
 export const metadata: Metadata = {
   metadataBase: new URL(absoluteUrl("/")),
@@ -21,16 +26,18 @@ export const metadata: Metadata = {
     template: `%s · ${siteConfig.brand.name}`,
   },
   description: siteConfig.brand.tagline,
+  // White canvas — do not use Glacier Teal here; Chrome paints that behind a transparent tab icon.
+  themeColor: "#ffffff",
   openGraph: {
     siteName: siteConfig.brand.name,
     type: "website",
   },
   icons: {
     icon: [
-      { url: withBasePath(siteConfig.icons.faviconSvg), type: "image/svg+xml" },
-      { url: withBasePath(siteConfig.icons.favicon), sizes: "any" },
+      { url: `${iconBase}/favicon.svg?v=${iconRev}`, type: "image/svg+xml" },
+      { url: `${iconBase}/favicon.ico?v=${iconRev}`, sizes: "48x48" },
     ],
-    apple: [{ url: withBasePath(siteConfig.icons.apple), sizes: "180x180", type: "image/png" }],
+    apple: [{ url: `${iconBase}/apple-touch-icon.png?v=${iconRev}`, sizes: "180x180", type: "image/png" }],
   },
 };
 
