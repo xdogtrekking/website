@@ -13,6 +13,7 @@ import { RATE_RS_PER_KM, fetchDeliveryQuote, legsFromKmRate, type DeliveryQuote 
 import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import { useRentalDates } from "./RentalDatesProvider";
 import { TimeMenu } from "./TimeMenu";
+import { Icon } from "@/components/Icon";
 import styles from "./CartLines.module.css";
 
 const PROFILE_CHECKOUT_ERROR = "Complete your profile before checkout.";
@@ -41,6 +42,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const [quoteReady, setQuoteReady] = useState(false);
   const [quoting, setQuoting] = useState(false);
   const [addressConfirmed, setAddressConfirmed] = useState(false);
+  const [openBreakdown, setOpenBreakdown] = useState(false);
   const handover = cart.handover;
   const times = officeHourTimes();
   const buy = cart.offer === "buy";
@@ -294,70 +296,85 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
           Total
         </h2>
         <div className={styles.breakdown}>
-          <ul className={styles.breakdownList}>
-            {cart.lines.map((line) => {
-              const name = cartLineCatalogName(line, catalog);
-              const priced = quote.lines.find((item) => item.lineId === line.id);
-              const lineBuy = cart.offer === "buy";
-              const unit = priced?.amount != null && line.quantity > 0 ? priced.amount / line.quantity : null;
-              const perDay = !lineBuy && unit != null && days ? unit / days : null;
-              return (
-                <li key={line.id} className={styles.breakdownLine}>
-                  <p className={styles.breakdownName}>{name}</p>
-                  {lineBuy && unit != null && priced?.amount != null ? (
-                    <>
-                      <p className={styles.meta}>{rupees(unit)} each</p>
-                      <p className={styles.meta}>
-                        {rupees(unit)} × {line.quantity} = {rupees(priced.amount)}
-                      </p>
-                    </>
-                  ) : perDay != null && priced?.amount != null && days ? (
-                    <>
-                      <p className={styles.meta}>{rupees(perDay)} per day</p>
-                      <p className={styles.meta}>
-                        {rupees(perDay)} × {days} days × {line.quantity} = {rupees(priced.amount)}
-                      </p>
-                    </>
-                  ) : (
-                    <p className={styles.meta}>
-                      {priced?.note || (lineBuy ? "Line total shows when the product has a buy price." : "Line total shows when the dates have a price.")}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          {quote.securityDeposit != null ? (
-            <p className={styles.breakdownRow}>
-              <span>Security deposit</span>
-              <span>{rupees(quote.securityDeposit)}</span>
-            </p>
-          ) : null}
-          <p className={styles.breakdownRow}>
-            <span>GST</span>
-            <span>{quote.gst != null ? rupees(quote.gst) : "—"}</span>
-          </p>
-          <p className={styles.breakdownRow}>
-            <span>Delivery & Pickup</span>
-            <span>
-              {quoting
-                ? "…"
-                : delivery != null && pickup != null
-                  ? rupees(delivery + pickup)
-                  : "—"}
-            </span>
-          </p>
-          {deliveryQuote && !quoting ? (
-            <p className={styles.meta}>
-              {buy
-                ? `Delivery ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}`
-                : `Delivery ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM} · Pickup ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}`}
-            </p>
-          ) : null}
-          <p className={styles.total}>
+          <div id="cart-total-breakdown" className={styles.fold} data-open={openBreakdown ? "true" : "false"}>
+            <div className={styles.foldInner}>
+              <ul className={styles.breakdownList}>
+                {cart.lines.map((line) => {
+                  const name = cartLineCatalogName(line, catalog);
+                  const priced = quote.lines.find((item) => item.lineId === line.id);
+                  const lineBuy = cart.offer === "buy";
+                  const unit = priced?.amount != null && line.quantity > 0 ? priced.amount / line.quantity : null;
+                  const perDay = !lineBuy && unit != null && days ? unit / days : null;
+                  return (
+                    <li key={line.id} className={styles.breakdownLine}>
+                      <p className={styles.breakdownName}>{name}</p>
+                      {lineBuy && unit != null && priced?.amount != null ? (
+                        <>
+                          <p className={styles.meta}>{rupees(unit)} each</p>
+                          <p className={styles.meta}>
+                            {rupees(unit)} × {line.quantity} = {rupees(priced.amount)}
+                          </p>
+                        </>
+                      ) : perDay != null && priced?.amount != null && days ? (
+                        <>
+                          <p className={styles.meta}>{rupees(perDay)} per day</p>
+                          <p className={styles.meta}>
+                            {rupees(perDay)} × {days} days × {line.quantity} = {rupees(priced.amount)}
+                          </p>
+                        </>
+                      ) : (
+                        <p className={styles.meta}>
+                          {priced?.note || (lineBuy ? "Line total shows when the product has a buy price." : "Line total shows when the dates have a price.")}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {quote.securityDeposit != null ? (
+                <p className={styles.breakdownRow}>
+                  <span>Security deposit</span>
+                  <span>{rupees(quote.securityDeposit)}</span>
+                </p>
+              ) : null}
+              <p className={styles.breakdownRow}>
+                <span>GST</span>
+                <span>{quote.gst != null ? rupees(quote.gst) : "—"}</span>
+              </p>
+              <p className={styles.breakdownRow}>
+                <span>Delivery & Pickup</span>
+                <span>
+                  {quoting
+                    ? "…"
+                    : delivery != null && pickup != null
+                      ? rupees(delivery + pickup)
+                      : "—"}
+                </span>
+              </p>
+              {deliveryQuote && !quoting ? (
+                <p className={styles.meta}>
+                  {buy
+                    ? `Delivery ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km`
+                    : `Delivery ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km · Pickup ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km`}
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <button
+            type="button"
+            className={styles.totalToggle}
+            aria-expanded={openBreakdown}
+            aria-controls="cart-total-breakdown"
+            onClick={() => setOpenBreakdown((open) => !open)}
+          >
             <span>Total</span>
-            <span>{payableTotal != null ? rupees(payableTotal) : "—"}</span>
-          </p>
+            <span className={styles.totalAmount}>
+              {payableTotal != null ? rupees(payableTotal) : "—"}
+              <span className={styles.totalChevron} aria-hidden>
+                <Icon name="chevron-down" size={18} />
+              </span>
+            </span>
+          </button>
         </div>
         {quote.total == null ? (
           <p className={styles.meta}>
