@@ -41,7 +41,6 @@ export function HomeCatalogRows({ catalog }: { catalog: StoreCatalog }) {
               categories={catalog.categories}
               tags={catalog.tags}
               flat
-              scroll={false}
               catalogView
             />
           )}

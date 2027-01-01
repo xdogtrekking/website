@@ -34,7 +34,6 @@ export function ProductGrid({
   tags = [],
   collectionId,
   flat = false,
-  scroll = true,
   catalogView = false,
 }: {
   products: Product[];
@@ -42,7 +41,6 @@ export function ProductGrid({
   tags?: GearTag[];
   collectionId?: string;
   flat?: boolean;
-  scroll?: boolean;
   /** Landing, All gear, and category grids follow the stored big / square / list view. */
   catalogView?: boolean;
 }) {
@@ -60,7 +58,6 @@ export function ProductGrid({
           collectionId={collectionId}
           priority={index < 2}
           flat={flat}
-          scroll={scroll}
         />
       ))}
     </div>
@@ -74,7 +71,6 @@ function ProductCard({
   collectionId,
   priority,
   flat,
-  scroll = true,
 }: {
   product: Product;
   categories: Category[];
@@ -82,14 +78,13 @@ function ProductCard({
   collectionId?: string;
   priority?: boolean;
   flat?: boolean;
-  scroll?: boolean;
 }) {
   const category = categories.find((item) => item.id === product.categoryId);
   const href = productHref(product.slug, collectionId);
   const cardClass = flat ? `${styles.card} ${styles.flat}` : styles.card;
   return (
     <article className={cardClass}>
-      <Link href={href} scroll={scroll} className={styles.media}>
+      <Link href={href} className={styles.media}>
         <div className={styles.photo}>
           <ProductPhoto product={product} priority={priority} />
           <ProductTagMarks product={product} tags={tags} />

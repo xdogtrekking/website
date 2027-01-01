@@ -40,7 +40,7 @@ export function HomeAllGearGrid({
 
   return (
     <div aria-busy={more}>
-      <ProductGrid products={products.slice(0, shown)} categories={categories} tags={tags} flat scroll={false} catalogView />
+      <ProductGrid products={products.slice(0, shown)} categories={categories} tags={tags} flat catalogView />
       {more ? (
         <div ref={sentinel} className={styles.sentinel} aria-hidden="true">
           <Shimmer className={styles.hold} />
