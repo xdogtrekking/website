@@ -134,7 +134,6 @@ export function CustomerBookingDetail() {
   const [invoiceHref, setInvoiceHref] = useState<string | null>(null);
   const [trail, setTrail] = useState<BookingAuditTrailData | null>(null);
   const [message, setMessage] = useState("");
-  const [openBreakdown, setOpenBreakdown] = useState(false);
 
   useEffect(() => {
     if (rawSection === "audit_events" && isBookingId(id)) {
@@ -215,10 +214,6 @@ export function CustomerBookingDetail() {
       alive = false;
     };
   }, [account.ready, account.signedIn, account.customerId, catalog.combos, catalog.products, id, rawSection, router]);
-
-  useEffect(() => {
-    if (section === "breakdown") setOpenBreakdown(true);
-  }, [section]);
 
   useEffect(() => {
     if (status !== "ready" || !section) return;
@@ -343,21 +338,7 @@ export function CustomerBookingDetail() {
         </div>
 
         <div className={styles.deskMoney}>
-          <section className={styles.section} id="breakdown">
-            <button
-              type="button"
-              className={styles.breakdownToggle}
-              aria-expanded={openBreakdown}
-              aria-controls="booking-breakdown-panel"
-              onClick={() => setOpenBreakdown((open) => !open)}
-            >
-              <span>Breakdown</span>
-              <span className={styles.breakdownChevron} aria-hidden>
-                <Icon name="chevron-down" size={18} />
-              </span>
-            </button>
-            <div id="booking-breakdown-panel" className={styles.fold} data-open={openBreakdown ? "true" : "false"}>
-              <div className={styles.foldInner}>
+          <Section id="breakdown" title="Breakdown & Total">
                 {booking.offer === "rent" ? <p className={styles.breakdownDays}>{booking.days} days</p> : null}
                 <ul className={styles.breakdownList}>
                   {lines.map((line) => {
@@ -423,11 +404,6 @@ export function CustomerBookingDetail() {
                       : `Delivery ${booking.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km · Pickup ${booking.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km`}
                   </p>
                 ) : null}
-              </div>
-            </div>
-          </section>
-
-          <Section id="total" title="Total">
             <p className={styles.total}>
               <span>Total</span>
               <span>{rupees(booking.totalPrices.amount)}</span>

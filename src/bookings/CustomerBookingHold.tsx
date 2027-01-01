@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
 import { AuditTrailHold } from "./CustomerBookingAudits";
 import styles from "./CustomerBooking.module.css";
@@ -104,16 +103,23 @@ export function CustomerBookingHold({ id, offer }: { id: string; offer?: "buy" |
         </div>
 
         <div className={styles.deskMoney}>
-          <section className={styles.section} id="breakdown">
-            <div className={styles.breakdownToggle}>
-              <span>Breakdown</span>
-              <span className={styles.breakdownChevron} aria-hidden>
-                <Icon name="chevron-down" size={18} />
-              </span>
-            </div>
-          </section>
-
-          <Section id="total" title="Total">
+          <Section id="breakdown" title="Breakdown & Total">
+            {buy ? null : <Shimmer width="4.5rem" />}
+            <ul className={styles.breakdownList}>
+              <li className={styles.breakdownLine}>
+                <Shimmer width="40%" />
+                <Shimmer width="28%" />
+                <Shimmer width="64%" />
+              </li>
+            </ul>
+            <p className={styles.row}>
+              <span>GST</span>
+              <Shimmer width="4.5rem" />
+            </p>
+            <p className={styles.row}>
+              <span>Delivery & Pickup</span>
+              <Shimmer width="4.5rem" />
+            </p>
             <p className={styles.total}>
               <span>Total</span>
               <Shimmer width="5rem" />

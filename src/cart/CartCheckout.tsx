@@ -13,7 +13,6 @@ import { RATE_RS_PER_KM, fetchDeliveryQuote, legsFromKmRate, type DeliveryQuote 
 import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import { useRentalDates } from "./RentalDatesProvider";
 import { TimeMenu } from "./TimeMenu";
-import { Icon } from "@/components/Icon";
 import styles from "./CartLines.module.css";
 
 const PROFILE_CHECKOUT_ERROR = "Complete your profile before checkout.";
@@ -42,7 +41,6 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
   const [quoteReady, setQuoteReady] = useState(false);
   const [quoting, setQuoting] = useState(false);
   const [addressConfirmed, setAddressConfirmed] = useState(false);
-  const [openBreakdown, setOpenBreakdown] = useState(false);
   const handover = cart.handover;
   const times = officeHourTimes();
   const buy = cart.offer === "buy";
@@ -292,21 +290,10 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
         ) : null}
       </section>
       <section className={styles.checkout} aria-labelledby="cart-breakdown">
-        <button
-          type="button"
-          id="cart-breakdown"
-          className={styles.breakdownToggle}
-          aria-expanded={openBreakdown}
-          aria-controls="cart-breakdown-panel"
-          onClick={() => setOpenBreakdown((open) => !open)}
-        >
-          <span>Breakdown</span>
-          <span className={styles.breakdownChevron} aria-hidden>
-            <Icon name="chevron-down" size={18} />
-          </span>
-        </button>
-        <div id="cart-breakdown-panel" className={styles.fold} data-open={openBreakdown ? "true" : "false"}>
-          <div className={styles.foldInner}>
+        <h2 id="cart-breakdown" className={styles.checkoutTitle}>
+          Breakdown & Total
+        </h2>
+        <div className={styles.stack}>
             <ul className={styles.breakdownList}>
               {cart.lines.map((line) => {
                 const name = cartLineCatalogName(line, catalog);
@@ -375,13 +362,6 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
                   : `Delivery ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km · Pickup ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km`}
               </p>
             ) : null}
-          </div>
-        </div>
-      </section>
-      <section className={styles.checkout} aria-labelledby="cart-total">
-        <h2 id="cart-total" className={styles.checkoutTitle}>
-          Total
-        </h2>
         <p className={styles.total}>
           <span>Total</span>
           <span>{payableTotal != null ? rupees(payableTotal) : "—"}</span>
@@ -391,6 +371,7 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
             {buy ? "The total shows when every line has a buy price." : "The total shows when every line has a rental price."}
           </p>
         ) : null}
+        </div>
       </section>
       <section className={styles.checkout} aria-labelledby="cart-checkout">
         <h2 id="cart-checkout" className={styles.checkoutTitle}>
