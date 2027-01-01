@@ -29,8 +29,8 @@ function quoteFromCallable(data: unknown, offer: "buy" | "rent"): DeliveryQuote 
   if (!data || typeof data !== "object") return null;
   const row = data as Record<string, unknown>;
   const km = money(row.km);
-  const rate = money(row.rate) ?? RATE_RS_PER_KM;
-  if (km == null) return null;
+  const rate = money(row.pricePerKm) ?? money(row.rate);
+  if (km == null || rate == null) return null;
   return legsFromKmRate(km, rate, offer);
 }
 
@@ -41,11 +41,9 @@ export async function fetchDeliveryQuote(input: {
 }): Promise<DeliveryQuote> {
   const call = httpsCallable(getFirebaseFunctions(), "quoteDelivery");
   const result = await call({
-    rate: RATE_RS_PER_KM,
+    pricePerKm: RATE_RS_PER_KM,
     source: { lat: STORE_ORIGIN.lat, lng: STORE_ORIGIN.lng },
     dest: { lat: input.dest.lat, lng: input.dest.lng },
-    handover: "home_delivery",
-    offer: input.offer,
   });
   const quote = quoteFromCallable(result.data, input.offer);
   if (!quote) throw new Error("Delivery distance could not be quoted.");

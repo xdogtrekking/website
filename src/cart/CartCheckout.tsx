@@ -22,7 +22,9 @@ function quoteError(error: unknown): string {
     error && typeof error === "object" && "code" in error ? String((error as { code: unknown }).code) : "";
   const message =
     error && typeof error === "object" && "message" in error ? String((error as { message: unknown }).message) : "";
-  if (code.includes("failed-precondition") && message) return message;
+  if ((code.includes("failed-precondition") || code.includes("invalid-argument") || code.includes("unavailable")) && message) {
+    return message;
+  }
   return "Delivery distance could not be quoted.";
 }
 
