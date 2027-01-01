@@ -16,7 +16,7 @@
   min-height: 72px;
   max-width: var(--content-max);
   margin-inline: auto;
-  padding: 12px 16px;
+  padding: 4px 16px;
 }
 
 @media (min-width: 744px) {
@@ -34,7 +34,7 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   font-size: 20px;
   font-weight: 600;
   white-space: nowrap;
@@ -42,8 +42,9 @@
 }
 
 .mark {
-  width: var(--space-48);
-  height: var(--space-48);
+  /* Same 64px mark as admin. 64px is not a spacing token. */
+  width: 64px;
+  height: 64px;
   display: grid;
   place-items: center;
   flex: none;
@@ -51,8 +52,8 @@
 
 .mark svg {
   display: block;
-  width: var(--space-48);
-  height: var(--space-48);
+  width: 64px;
+  height: 64px;
 }
 
 .nav {
@@ -277,7 +278,7 @@ html[data-account="in"] .faceIn {
 .drawerBrand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
 }
 
