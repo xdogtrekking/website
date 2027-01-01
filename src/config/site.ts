@@ -27,6 +27,7 @@ export const siteConfig = {
   },
   icons: {
     favicon: "/favicon.ico",
+    faviconSvg: "/favicon.svg",
     apple: "/apple-touch-icon.png",
     pwa192: "/icons/icon-192.png",
     pwa512: "/icons/icon-512.png",

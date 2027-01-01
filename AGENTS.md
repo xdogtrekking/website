@@ -26,7 +26,7 @@ Use CSS variables aligned with `docs/design/DESIGN.md` (e.g., `--radius-card: 20
 ## Conventions
 - **Feature modules (mandatory, no approval needed):** Organize new components/code by feature or domain; keep shared utils separate and exports clean.
 - **No hardcoding:** Read prices, contact details, and catalog data from config or Firestore; no hardcoded colours, radii, shadows, breakpoints, or motion.
-- **Brand mark:** Header and footer use `BrandMark` (Glacier Teal ring and dots, Deep Slate monogram). App icons and favicon are a white mark on a Glacier Teal square (`npm run generate:icons`). Share images use `/brand/xdog-logo.png`.
+- **Brand mark:** Header and footer use `BrandMark` (Glacier Teal ring and dots, Deep Slate monogram). Favicon, Apple touch, and PWA icons are that colour mark on white (`npm run generate:icons`). Share images use `/brand/xdog-logo.png`.
 - **No loading sentences:** Render chrome immediately; show a shimmer in the slot while data loads.
 - **Account routes:** `/login` (phone OTP) → `/profile` (name, address, pin, alt phone, optional email/photo, KYC). Signed-in rail: Profile, Cart (`/cart/`), Bookings (`/bookings/`; `/orders/` redirects there), Settings (sign out). Horizontal row on phone; column from `744px`.
 - *(For detailed screen-by-screen UX specs, check `xdogtrekking/docs/plan.md`.)*

@@ -27,9 +27,8 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: withBasePath(siteConfig.icons.faviconSvg), type: "image/svg+xml" },
       { url: withBasePath(siteConfig.icons.favicon), sizes: "any" },
-      { url: withBasePath(siteConfig.icons.pwa192), sizes: "192x192", type: "image/png" },
-      { url: withBasePath(siteConfig.icons.pwa512), sizes: "512x512", type: "image/png" },
     ],
     apple: [{ url: withBasePath(siteConfig.icons.apple), sizes: "180x180", type: "image/png" }],
   },

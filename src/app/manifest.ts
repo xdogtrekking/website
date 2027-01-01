@@ -13,6 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: siteConfig.brand.ink,
     theme_color: siteConfig.brand.teal,
     icons: [
+      { src: withBasePath(siteConfig.icons.faviconSvg), sizes: "any", type: "image/svg+xml" },
       { src: withBasePath(siteConfig.icons.favicon), sizes: "48x48", type: "image/x-icon" },
       { src: withBasePath(siteConfig.icons.pwa192), sizes: "192x192", type: "image/png" },
       { src: withBasePath(siteConfig.icons.pwa512), sizes: "512x512", type: "image/png" },
