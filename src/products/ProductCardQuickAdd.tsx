@@ -11,7 +11,7 @@ import { productOffers, productSizes } from "@/cart/cart";
 import { useCart } from "@/cart/CartProvider";
 import styles from "./ProductCard.module.css";
 
-const ICON_SIZE = 18;
+const ICON_SIZE = 22;
 
 function listingOffer(product: Product, stored: BookingOffer | ""): BookingOffer | null {
   const allowed = productOffers(product);

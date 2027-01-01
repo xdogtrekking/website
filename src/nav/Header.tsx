@@ -60,7 +60,7 @@ export function Header() {
           <div className={styles.cartSlot} data-show={showCart ? "true" : "false"}>
             {showCart ? (
               <Link href="/cart/" className={styles.cart} aria-label="Cart">
-                <Icon name="cart" size={18} />
+                <Icon name="cart" size={22} />
                 <span className={styles.dot} aria-hidden />
                 <span className={styles.sr}>Items in cart</span>
               </Link>
