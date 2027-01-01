@@ -32,10 +32,15 @@ export const siteConfig = {
     pwa512: "/icons/icon-512.png",
   },
   contact: {
-    phoneDisplay: "+91 99455 55897",
+    phoneDisplay: "9945555897",
     phoneTel: `+${shopPhoneDigits}`,
-    email: "hello@xdogtrekking.com",
-    addressLines: ["XDog Trekking", "India"],
+    email: "manjuhassan18@gmail.com",
+    addressLines: [
+      "38/6, Hosur Rd, beside Anu Furniture, Bandepalya, Bommanahalli, Bengaluru, Karnataka 560068",
+    ],
+    gstin: "29BWNPM5546H4ZU",
+    websiteDisplay: "xdogtrekking.com",
+    websiteHref: "https://xdogtrekking.com",
     /** wa.me allows digits only. Same shop number as phoneTel, with no spaces. */
     whatsappE164: shopPhoneDigits,
   },
