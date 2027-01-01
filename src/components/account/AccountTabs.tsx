@@ -67,23 +67,21 @@ export function AccountTabs({
   );
 }
 
-/** Same chrome stack on Profile, Cart, Bookings, and Settings. */
+/** Same full-width chrome on Profile, Cart, Bookings, and Settings so the header does not jump. */
 export function AccountPage({
   current,
   title,
   heading,
-  wide = false,
   children,
 }: {
   current: "profile" | "cart" | "bookings" | "settings";
   title?: string;
   heading?: ReactNode;
-  wide?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className={`container ${styles.page}`}>
-      <div className={wide ? `${styles.frame} ${styles.frameWide}` : styles.frame}>
+      <div className={styles.frame}>
         <AccountTabs current={current} />
         {heading ?? <h1 className={styles.heading}>{title}</h1>}
         {children}

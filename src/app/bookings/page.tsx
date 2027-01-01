@@ -5,7 +5,7 @@ export const metadata = { title: "Bookings" };
 
 export default function BookingsPage() {
   return (
-    <AccountPage current="bookings" title="Bookings" wide>
+    <AccountPage current="bookings" title="Bookings">
       <BookingsList />
     </AccountPage>
   );
