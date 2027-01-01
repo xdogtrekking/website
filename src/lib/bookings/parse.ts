@@ -70,7 +70,9 @@ function itemFrom(value: unknown, bookingOffer: BookingOffer): BookingItem | nul
   // Bookings written before offer was required are rent. A stored line offer must match the booking.
   const offer = storedOffer ?? (bookingOffer === "rent" && row.offer == null ? "rent" : null);
   if (offer !== bookingOffer) return null;
-  if (bookingOffer === "buy" && (row.securityDeposit != null || row.dayPrices != null)) return null;
+  if (bookingOffer === "buy" && (row.securityDeposit != null || row.securityOverride != null || row.dayPrices != null)) {
+    return null;
+  }
   const item: BookingItem = { qty, offer };
   if (productId) item.productId = productId;
   else item.comboId = comboId;
@@ -79,6 +81,14 @@ function itemFrom(value: unknown, bookingOffer: BookingOffer): BookingItem | nul
   if (bookingOffer === "rent") {
     const securityDeposit = money(row.securityDeposit);
     if (securityDeposit != null) item.securityDeposit = securityDeposit;
+    const securityOverride = money(row.securityOverride);
+    if (
+      row.securityOverride != null &&
+      (securityOverride == null || !Number.isInteger(securityOverride))
+    ) {
+      return null;
+    }
+    if (securityOverride != null) item.securityOverride = securityOverride;
     const dayPrices = dayPricesFrom(row.dayPrices);
     if (dayPrices) item.dayPrices = dayPrices;
   }

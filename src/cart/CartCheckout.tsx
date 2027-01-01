@@ -335,12 +335,12 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
                   : "—"}
               </span>
             </p>
-            {quote.securityDeposit != null ? (
+            {buy ? null : (
               <p className={styles.breakdownRow}>
                 <span>Security deposit</span>
-                <span>{rupees(quote.securityDeposit)}</span>
+                <span>{quote.securityDeposit != null ? rupees(quote.securityDeposit) : "—"}</span>
               </p>
-            ) : null}
+            )}
             <p className={styles.breakdownRow}>
               <span>GST</span>
               <span>{quote.gst != null ? rupees(quote.gst) : "—"}</span>

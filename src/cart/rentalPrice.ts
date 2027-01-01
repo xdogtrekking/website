@@ -197,23 +197,36 @@ export function quoteCartLine(
 }
 
 /**
- * Stored deposit for each distinct product or combo line, added once.
- * A combo line uses that combo’s stored `securityDeposit`, not member deposits.
- * Quantity is not multiplied. A record with no stored amount adds nothing.
+ * Docs `3aabc0a` / `features/products.md` security-deposit.
+ * Catalogue `securityDeposit` is not the charged amount.
+ * 0–999 → 0, 1000–2999 → 300, 3000–5999 → 1000, 6000+ → 2000. Inclusive whole rupees.
  */
-export function cartSecurityDeposit(lines: CartLine[], catalog: RentalCatalog): number | null {
-  const seen = new Set<string>();
-  let sum = 0;
-  let found = false;
-  for (const line of lines) {
-    const item = pricedCatalogItem(line, catalog);
-    if (!item || seen.has(item.key)) continue;
-    seen.add(item.key);
-    if (typeof item.securityDeposit !== "number") continue;
-    sum += item.securityDeposit;
-    found = true;
-  }
-  return found ? sum : null;
+export function securityFromRentalTotal(rental: number): number {
+  const amount = Math.round(rental);
+  if (!Number.isFinite(amount) || amount < 0) return 0;
+  if (amount <= 999) return 0;
+  if (amount <= 2999) return 300;
+  if (amount <= 5999) return 1000;
+  return 2000;
+}
+
+/**
+ * Table input is rental of lines without `securityOverride`. Charged = table + overrides.
+ * Null until every line has a rental amount.
+ */
+export function chargedSecurityDeposit(
+  quoted: { amount: number | null }[],
+  overrides: (number | undefined)[] = [],
+): number | null {
+  if (quoted.length === 0 || quoted.some((line) => line.amount == null)) return null;
+  let tableRental = 0;
+  let overrideSum = 0;
+  quoted.forEach((line, index) => {
+    const override = overrides[index];
+    if (typeof override === "number") overrideSum += override;
+    else tableRental += line.amount ?? 0;
+  });
+  return securityFromRentalTotal(tableRental) + overrideSum;
 }
 
 function roundMoney(amount: number): number {
@@ -269,7 +282,7 @@ export function quoteCart(
   const quoted = lines.map((line) => quoteCartLine(line, days, catalog, offer));
   const complete = quoted.length > 0 && quoted.every((line) => line.amount != null);
   const rental = complete ? quoted.reduce((sum, line) => sum + (line.amount ?? 0), 0) : null;
-  const securityDeposit = cartSecurityDeposit(lines, catalog);
+  const securityDeposit = chargedSecurityDeposit(quoted);
   const gst = cartGst(lines, quoted, catalog);
   const total = rental == null ? null : rental + (securityDeposit ?? 0) + (gst ?? 0);
   return { offer, days, lines: quoted, securityDeposit, gst, total, complete };

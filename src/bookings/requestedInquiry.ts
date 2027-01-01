@@ -2,7 +2,7 @@ import { doc, setDoc } from "firebase/firestore";
 import type { DayPrice } from "@/config/catalog";
 import { cartDayTimestamp, mintNanoId, productAllowsOffer, productSizes, type CartLine } from "@/cart/cart";
 import { officeHourDeliveryOk, officeHourRangeOk, officeHoursRangeLabel } from "@/cart/officeHours";
-import { cartSecurityDeposit, quoteCart, type RentalCatalog } from "@/cart/rentalPrice";
+import { quoteCart, type RentalCatalog } from "@/cart/rentalPrice";
 import type { BookingDayPrice, BookingHandover, BookingItem, BookingOffer, BuyTotalPrices, RentTotalPrices } from "@/lib/bookings";
 import { getFirebaseFirestore } from "@/lib/firebase";
 
@@ -184,7 +184,7 @@ export function requestedInquiryPayload(input: RequestedInquiryInput): {
   const pickupDate = cartDayTimestamp(input.pickupDate, input.pickupTime);
   if (!deliveryDate || !pickupDate) return { error: "Choose delivery and pickup dates." };
   const rental = quote.lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
-  const security = cartSecurityDeposit(input.lines, input.catalog) ?? 0;
+  const security = quote.securityDeposit ?? 0;
   const pickup = input.pickup;
   return {
     booking: {

@@ -112,6 +112,12 @@ export function CustomerBookingHold({ id, offer }: { id: string; offer?: "buy" |
                 <Shimmer width="64%" />
               </li>
             </ul>
+            {buy ? null : (
+              <p className={styles.row}>
+                <span>Security deposit</span>
+                <Shimmer width="4.5rem" />
+              </p>
+            )}
             <p className={styles.row}>
               <span>GST</span>
               <Shimmer width="4.5rem" />

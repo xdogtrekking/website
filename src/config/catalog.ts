@@ -76,7 +76,7 @@ export type Combo = {
   priceBand?: string;
   /** Combo day map. Cart prices a combo from this map only. */
   dayPrices?: DayPrice[];
-  /** Admin-set combo security deposit in INR. Absent when the combo record has no amount. Not computed from members. */
+  /** Catalogue copy only. Charged security uses the rental-total table, not this amount. */
   securityDeposit?: number;
   /** GST percent 0–100. Absent when the combo record has no GST. Not computed from members. */
   gst?: number;
@@ -114,7 +114,7 @@ export type Product = {
   dayPrices?: DayPrice[];
   /** Buy amount from `buyPrice`. Absent when the product record has no buy price. */
   buyPrice?: BuyPrice;
-  /** Stored per-product security deposit in INR. Absent when the product record has no amount. */
+  /** Catalogue copy only. Charged security uses the rental-total table, not this amount. */
   securityDeposit?: number;
   /** GST percent 0–100. Absent when the product record has no GST. */
   gst?: number;

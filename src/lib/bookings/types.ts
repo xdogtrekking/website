@@ -37,6 +37,8 @@ export type BookingItem = {
   offer: BookingOffer;
   size?: string;
   securityDeposit?: number;
+  /** Rent only. When set, this line’s rental is excluded from the security table and this amount is added. */
+  securityOverride?: number;
   dayPrices?: BookingDayPrice[];
 };
 
