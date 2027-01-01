@@ -1,32 +1,47 @@
 /**
- * White tent mark on a Glacier Teal square, from the tent glyph.
+ * App icons: white XD mark on a Glacier Teal square.
+ * Share image: colour mark on white.
  * Writes favicon.ico (16, 32, 48), apple-touch-icon.png (180),
- * and the PWA icons (192, 512). Sharp is Next's optional dependency.
+ * PWA icons (192, 512), and public/brand/xdog-logo.png (512).
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const teal = "#0E6F73";
+const source = readFileSync(join(root, "public/brand/logo.svg"), "utf8");
 
-function tentSvg(size) {
-  const pad = size * 0.22;
-  const scale = (size - pad * 2) / 28;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-  <rect width="${size}" height="${size}" fill="${teal}"/>
-  <g transform="translate(${pad} ${pad}) scale(${scale})" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M14 6L4.5 22.5h19L14 6Z"/>
-    <path d="M12 3.5L14 6l2-2.5M10.5 22.5L14 14.5l3.5 8"/>
-  </g>
-</svg>`;
+function whiteMark() {
+  return source.replace(/fill="#[0-9A-Fa-f]+"/g, 'fill="#FFFFFF"');
+}
+
+async function composite(size, svg, background, padRatio) {
+  const pad = Math.round(size * padRatio);
+  const inner = Math.max(1, size - pad * 2);
+  const mark = await sharp(Buffer.from(svg)).resize(inner, inner).png().toBuffer();
+  return sharp({
+    create: { width: size, height: size, channels: 4, background },
+  })
+    .composite([{ input: mark, left: pad, top: pad }])
+    .png()
+    .toBuffer();
+}
+
+async function appIcon(size) {
+  return composite(size, whiteMark(), teal, 0.12);
+}
+
+async function shareIcon(size) {
+  return composite(size, source, { r: 255, g: 255, b: 255, alpha: 1 }, 0.08);
 }
 
 const outputs = [
-  { file: "public/apple-touch-icon.png", size: 180 },
-  { file: "public/icons/icon-192.png", size: 192 },
-  { file: "public/icons/icon-512.png", size: 512 },
+  { file: "public/apple-touch-icon.png", size: 180, kind: "app" },
+  { file: "public/icons/icon-192.png", size: 192, kind: "app" },
+  { file: "public/icons/icon-512.png", size: 512, kind: "app" },
+  { file: "public/brand/xdog-logo.png", size: 512, kind: "share" },
 ];
 
 const faviconSizes = [16, 32, 48];
@@ -53,21 +68,16 @@ function icoFromPngs(images) {
   return Buffer.concat([header, ...entries, ...images.map((image) => image.buffer)]);
 }
 
-async function png(size) {
-  return sharp(Buffer.from(tentSvg(size))).png().toBuffer();
-}
-
 const faviconImages = [];
 for (const size of faviconSizes) {
-  faviconImages.push({ size, buffer: await png(size) });
+  faviconImages.push({ size, buffer: await appIcon(size) });
 }
-const ico = icoFromPngs(faviconImages);
-writeFileSync(join(root, "public/favicon.ico"), ico);
+writeFileSync(join(root, "public/favicon.ico"), icoFromPngs(faviconImages));
 
 for (const output of outputs) {
   const file = join(root, output.file);
   mkdirSync(dirname(file), { recursive: true });
-  const buffer = await png(output.size);
+  const buffer = output.kind === "share" ? await shareIcon(output.size) : await appIcon(output.size);
   writeFileSync(file, buffer);
   const meta = await sharp(buffer).metadata();
   if (meta.width !== output.size || meta.height !== output.size) {
@@ -75,13 +85,13 @@ for (const output of outputs) {
   }
 }
 
-const icoMeta = [];
-let cursor = 6;
-for (let index = 0; index < faviconSizes.length; index += 1) {
-  const width = ico.readUInt8(cursor) || 256;
-  const height = ico.readUInt8(cursor + 1) || 256;
-  const bytes = ico.readUInt32LE(cursor + 8);
-  icoMeta.push({ width, height, bytes });
-  cursor += 16;
-}
-console.log(JSON.stringify({ favicon: icoMeta, png: outputs.map((item) => item.file) }, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      favicon: faviconSizes,
+      png: outputs.map((item) => item.file),
+    },
+    null,
+    2,
+  ),
+);

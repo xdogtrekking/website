@@ -8,6 +8,7 @@ import { Icon } from "@/components/Icon";
 import { useCart } from "@/cart/CartProvider";
 import { CollectionsNav } from "@/collections/CollectionsNav";
 import { CombosNav } from "@/combos/CombosNav";
+import { BrandMark } from "./BrandMark";
 import { NavDates } from "./NavDates";
 import styles from "./Header.module.css";
 
@@ -41,7 +42,7 @@ export function Header() {
       <div className={styles.inner}>
         <Link href="/" className={styles.brand} aria-label={siteConfig.brand.shortName}>
           <span className={styles.mark} aria-hidden>
-            <Icon name="tent" size={48} />
+            <BrandMark size={48} />
           </span>
           {siteConfig.brand.shortName}
         </Link>
@@ -106,7 +107,7 @@ export function Header() {
           <div id={drawerId} className={styles.drawer} role="dialog" aria-modal="true" aria-label="Menu">
             <div className={styles.drawerHead}>
               <span className={styles.drawerBrand}>
-                <Icon name="tent" size={32} />
+                <BrandMark size={32} />
                 <strong>{siteConfig.brand.name}</strong>
               </span>
               <button type="button" className={styles.close} aria-label="Close menu" onClick={() => setOpen(false)}>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { BrandMark } from "./BrandMark";
 import { PublicContact } from "./PublicContact";
 import styles from "./Footer.module.css";
 
@@ -8,7 +9,10 @@ export function Footer() {
     <footer className={styles.footer}>
       <div className={`container ${styles.grid}`}>
         <div>
-          <p className={styles.brand}>{siteConfig.brand.footerName}</p>
+          <p className={styles.brand}>
+            <BrandMark size={40} />
+            {siteConfig.brand.footerName}
+          </p>
           <p className={styles.muted}>{siteConfig.brand.tagline}</p>
         </div>
         <div>
