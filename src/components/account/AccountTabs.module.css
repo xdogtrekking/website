@@ -30,13 +30,15 @@
 .tabs {
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-self: stretch;
   flex: 0 0 auto;
   gap: var(--space-8);
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 .tabSlot {
