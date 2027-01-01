@@ -2,7 +2,8 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-12);
+  /* Same tabs-to-heading space on Profile, Cart, Bookings, and Settings. */
+  gap: var(--space-8);
   width: 100%;
   /* 560px is the unverified form measure. Phone is one column (DESIGN.md < --bp-md). */
   max-width: 560px;
@@ -13,9 +14,15 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  gap: var(--space-8);
   width: 100%;
   min-width: 0;
   max-width: 560px;
+}
+
+/* listing.title and pageHeading also use 8px bottom margin — don't stack it on the body gap. */
+.body > :first-child {
+  margin-bottom: 0;
 }
 
 .frameWide,
@@ -134,7 +141,6 @@
 .status {
   width: 100%;
   max-width: 560px;
-  margin-bottom: 24px;
   color: var(--text-gray);
   font-size: 14px;
 }
