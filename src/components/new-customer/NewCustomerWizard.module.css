@@ -20,6 +20,14 @@
   }
 }
 
+/* Profile page only. Walk-in signup keeps the 560px form. */
+.form.accountWide,
+.panel.accountWide {
+  max-width: none;
+  width: 100%;
+  margin-inline: 0;
+}
+
 .form h2 {
   font-size: 20px;
   font-weight: 600;

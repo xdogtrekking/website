@@ -20,13 +20,6 @@
   line-height: var(--line-height-tight);
 }
 
-/* Profile card matches Bookings width; walk-in signup keeps the 560px form. */
-.profileCard {
-  max-width: none;
-  width: 100%;
-  margin-inline: 0;
-}
-
 @media (min-width: 744px) {
   .heading {
     font-size: var(--font-size-28);

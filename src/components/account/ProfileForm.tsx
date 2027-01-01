@@ -35,7 +35,6 @@ import { DocumentChoice, PhoneControl, StableLabel } from "@/components/new-cust
 import { PhotoCropField } from "@/components/PhotoCropField";
 import { Icon } from "@/components/Icon";
 import { Shimmer } from "@/components/Shimmer";
-import account from "@/components/account/AccountTabs.module.css";
 import styles from "@/components/new-customer/NewCustomerWizard.module.css";
 
 const submitLabels = ["Save", "Saving…"] as const;
@@ -45,7 +44,7 @@ const billingNote =
 
 function ProfileFormHold() {
   return (
-    <div className={`${styles.form} ${account.profileCard}`} aria-busy="true">
+    <div className={`${styles.form} ${styles.accountWide}`} aria-busy="true">
       <h2>Your details</h2>
       <div className={styles.photoRow}>
         <Shimmer className={styles.photoHold} />
@@ -391,7 +390,7 @@ export function ProfileForm() {
 
   if (loadError) {
     return (
-      <div className={`${styles.panel} ${account.profileCard}`}>
+      <div className={`${styles.panel} ${styles.accountWide}`}>
         <p className={styles.error} role="alert">
           {loadError}
         </p>
@@ -403,7 +402,7 @@ export function ProfileForm() {
   }
 
   return (
-    <form className={`${styles.form} ${account.profileCard}`} onSubmit={onSave} noValidate>
+    <form className={`${styles.form} ${styles.accountWide}`} onSubmit={onSave} noValidate>
       <h2>Your details</h2>
       <PhotoCropField
         preview={photoFile ? photoPreview : record?.photo ?? ""}
