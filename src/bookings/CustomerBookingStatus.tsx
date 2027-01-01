@@ -2,9 +2,11 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { type BookingOffer, type BookingStatus, type BookingType } from "@/lib/bookings";
+import { collection, getDocs } from "firebase/firestore";
+import { auditFromData, type BookingOffer, type BookingStatus, type BookingType } from "@/lib/bookings";
+import { getFirebaseFirestore } from "@/lib/firebase";
 import { Icon } from "@/components/Icon";
-import { STATUS_ICONS } from "./statusFlow";
+import { PENDING_CANCEL_TRAIL, REQUESTED_CANCEL_TRAIL, STATUS_ICONS } from "./statusFlow";
 import styles from "./CustomerBooking.module.css";
 
 const OFFLINE_PATH: BookingStatus[] = ["pending", "confirmed", "delivered", "returned", "completed"];
@@ -17,16 +19,28 @@ function fulfillmentPath(type: BookingType, offer: BookingOffer): BookingStatus[
   return type === "online" ? ONLINE_PATH : OFFLINE_PATH;
 }
 
+function reached(seen: BookingStatus[], status: BookingStatus): boolean {
+  return seen.includes(status);
+}
+
 /** Same trail as admin. Cancelled is the current crumb only. Buy never shows returned. */
 export function statusSteps(
   type: BookingType,
   status: BookingStatus,
   paid = true,
   offer: BookingOffer = "rent",
+  seen: BookingStatus[] = [],
 ): BookingStatus[] {
   if (status === "cancelled") {
-    if (type === "online") return paid ? ["requested", "pending", "confirmed", "cancelled"] : ["requested", "pending", "cancelled"];
-    return paid ? ["pending", "confirmed", "cancelled"] : ["pending", "cancelled"];
+    const confirmed = paid || reached(seen, "confirmed");
+    const pending = confirmed || reached(seen, "pending");
+    if (type === "online") {
+      if (confirmed) return ["requested", "pending", "confirmed", "cancelled"];
+      if (pending) return ["requested", "pending", "cancelled"];
+      return REQUESTED_CANCEL_TRAIL;
+    }
+    if (confirmed) return ["pending", "confirmed", "cancelled"];
+    return PENDING_CANCEL_TRAIL;
   }
   return fulfillmentPath(type, offer);
 }
@@ -96,17 +110,44 @@ function statusesHref(status: BookingStatus, type: BookingType, offer: BookingOf
 
 /** Read-only status trail. Smooth-scrolls the active crumb, including completed on a phone. */
 export function CustomerBookingStatus({
+  bookingId,
   type,
   status,
   paid = true,
   offer = "rent",
 }: {
+  bookingId: string;
   type: BookingType;
   status: BookingStatus;
   paid?: boolean;
   offer?: BookingOffer;
 }) {
-  const steps = statusSteps(type, status, paid, offer);
+  const [seen, setSeen] = useState<BookingStatus[]>([]);
+  const steps = statusSteps(type, status, paid, offer, seen);
+
+  useEffect(() => {
+    if (status !== "cancelled" || !bookingId) {
+      setSeen([]);
+      return;
+    }
+    let closed = false;
+    void getDocs(collection(getFirebaseFirestore(), "bookings", bookingId, "audits"))
+      .then((snap) => {
+        if (closed) return;
+        const events = snap.docs.flatMap((row) => {
+          const audit = auditFromData(row.id, row.data() as Record<string, unknown>);
+          if (!audit || audit.eventType === "others" || audit.eventType === "cancelled") return [];
+          return [audit.eventType];
+        });
+        setSeen(events);
+      })
+      .catch(() => {
+        if (!closed) setSeen([]);
+      });
+    return () => {
+      closed = true;
+    };
+  }, [status, bookingId]);
   const navRef = useRef<HTMLElement>(null);
   const flowRef = useRef<HTMLDivElement>(null);
 
@@ -127,7 +168,7 @@ export function CustomerBookingStatus({
     reveal();
     const frame = requestAnimationFrame(reveal);
     return () => cancelAnimationFrame(frame);
-  }, [status, type, paid]);
+  }, [status, type, paid, seen]);
 
   return (
     <div className={styles.statusTrack} id="status">

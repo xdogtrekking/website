@@ -242,6 +242,7 @@ export function CustomerBookingDetail() {
   return (
     <div className={styles.desk}>
       <CustomerBookingStatus
+        bookingId={booking.id}
         type={booking.type}
         status={booking.status}
         paid={Boolean(booking.payment)}
