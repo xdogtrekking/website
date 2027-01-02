@@ -9,7 +9,7 @@ import { NavDates } from "@/nav/NavDates";
 import { useCart } from "./CartProvider";
 import { clearCustomerCart } from "./firestoreCart";
 import { officeHourDeliveryOk, officeHourLabel, officeHourRangeOk, officeHourTimes, officeHoursRangeLabel } from "./officeHours";
-import { RATE_RS_PER_KM, fetchDeliveryQuote, legsFromKmRate, type DeliveryQuote } from "./quoteDelivery";
+import { RATE_RS_PER_KM, deliveryPickupKmCopy, fetchDeliveryQuote, legsFromKmRate, type DeliveryQuote } from "./quoteDelivery";
 import { cartLineCatalogName, rupees, type CartQuote } from "./rentalPrice";
 import { useRentalDates } from "./RentalDatesProvider";
 import { TimeMenu } from "./TimeMenu";
@@ -326,6 +326,20 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
                   </li>
                 );
               })}
+              {deliveryQuote && !quoting ? (
+                <li className={styles.breakdownLine}>
+                  <p className={styles.breakdownName}>Delivery & Pickup</p>
+                  <p className={styles.meta}>
+                    {deliveryPickupKmCopy(deliveryQuote.km, buy ? "buy" : "rent")}
+                    {delivery != null && pickup != null ? ` = ${rupees(delivery + pickup)}` : ""}
+                  </p>
+                </li>
+              ) : quoting ? (
+                <li className={styles.breakdownLine}>
+                  <p className={styles.breakdownName}>Delivery & Pickup</p>
+                  <p className={styles.meta}>…</p>
+                </li>
+              ) : null}
             </ul>
             <p className={styles.breakdownRow}>
               <span>{buy ? "Sale" : "Rental"}</span>
@@ -355,13 +369,6 @@ export function CartCheckout({ quote }: { quote: CartQuote }) {
                     : "—"}
               </span>
             </p>
-            {deliveryQuote && !quoting ? (
-              <p className={styles.meta}>
-                {buy
-                  ? `Delivery ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km`
-                  : `Delivery ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km · Pickup ${deliveryQuote.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km`}
-              </p>
-            ) : null}
         <p className={styles.total}>
           <span>Total</span>
           <span>{payableTotal != null ? rupees(payableTotal) : "—"}</span>

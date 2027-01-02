@@ -14,7 +14,7 @@ import {
   type BookingStatus,
 } from "@/lib/bookings";
 import { getFirebaseFirestore, getFirebaseStorage } from "@/lib/firebase";
-import { RATE_RS_PER_KM } from "@/cart/quoteDelivery";
+import { deliveryPickupKmCopy } from "@/cart/quoteDelivery";
 import { gstOnAmount, rentalAmountForDays, rupees } from "@/cart/rentalPrice";
 import { buyPayableAmount } from "@/products/buyPrice";
 import { useAccountStatus } from "@/components/account/accountStatus";
@@ -378,6 +378,17 @@ export function CustomerBookingDetail() {
                       </li>
                     );
                   })}
+                  {booking.handover === "home_delivery" && booking.km != null ? (
+                    <li className={styles.breakdownLine}>
+                      <p className={styles.breakdownName}>Delivery & Pickup</p>
+                      <p className={styles.hitMeta}>
+                        {deliveryPickupKmCopy(booking.km, booking.offer === "buy" ? "buy" : "rent")}
+                        {` = ${rupees(
+                          booking.totalPrices.delivery + (booking.offer === "rent" ? booking.totalPrices.pickup : 0),
+                        )}`}
+                      </p>
+                    </li>
+                  ) : null}
                 </ul>
                 {booking.offer === "rent" ? (
                   <p className={styles.row}>
@@ -397,13 +408,6 @@ export function CustomerBookingDetail() {
                     )}
                   </span>
                 </p>
-                {booking.handover === "home_delivery" && booking.km != null ? (
-                  <p className={styles.hitMeta}>
-                    {booking.offer === "buy"
-                      ? `Delivery ${booking.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km`
-                      : `Delivery ${booking.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km · Pickup ${booking.km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km × ${RATE_RS_PER_KM}₹/km`}
-                  </p>
-                ) : null}
             <p className={styles.total}>
               <span>Total</span>
               <span>{rupees(booking.totalPrices.amount)}</span>

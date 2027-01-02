@@ -4,6 +4,13 @@ import { getFirebaseFunctions } from "@/lib/firebase";
 /** Docs `quote-delivery/quote.js` RATE_RS_PER_KM. Website sends this; it does not invent a rate. */
 export const RATE_RS_PER_KM = 15;
 
+/** Km × rate copy for the product-section Delivery & Pickup line. */
+export function deliveryPickupKmCopy(km: number, offer: "buy" | "rent"): string {
+  const kmText = km.toLocaleString("en-IN", { maximumFractionDigits: 1 });
+  const delivery = `Delivery ${kmText} km × ${RATE_RS_PER_KM}₹/km`;
+  return offer === "buy" ? delivery : `${delivery} · Pickup ${kmText} km × ${RATE_RS_PER_KM}₹/km`;
+}
+
 /** Docs store pin (`!3d` / `!4d` from the contracted Maps short URL). */
 export const STORE_ORIGIN = { lat: 12.8978844, lng: 77.6348662 } as const;
 
