@@ -8,7 +8,9 @@ const basePath = useBasePath ? `/${repoName}` : "";
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
-    NEXT_PUBLIC_SITE_ORIGIN: useBasePath ? "https://xdogtrekking.github.io" : "http://localhost:3000",
+    NEXT_PUBLIC_SITE_ORIGIN: useBasePath
+      ? "https://xdogtrekking.github.io"
+      : (process.env.NEXT_PUBLIC_SITE_ORIGIN ?? "http://localhost:3000"),
   },
   output: "export",
   trailingSlash: true,

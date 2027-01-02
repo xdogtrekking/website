@@ -15,3 +15,6 @@ npm-debug.log*
 
 # Written at next build / CI from published Firestore products
 /public/catalog.json
+
+# Firebase CLI cache from Hosting deploys
+.firebase/

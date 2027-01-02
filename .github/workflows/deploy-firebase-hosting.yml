@@ -1,0 +1,74 @@
+name: Deploy Firebase Hosting
+
+# Separate from GitHub Pages (deploy-pages.yml). Storefront Hosting site
+# xdogtrekking-website in project xdogtrekking-799a1. Build has no /website
+# basePath.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 * * * *"
+      timezone: "Asia/Kolkata"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'refs/heads/main' }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Fetch shared design/common.css from docs (pinned)
+        env:
+          DOCS_READ_TOKEN: ${{ secrets.DOCS_READ_TOKEN }}
+          DOCS_COMMIT: "695e7e8530f8964818bb25b8701122b489cdd87b"
+        run: |
+          set -euo pipefail
+          if [ -z "${DOCS_READ_TOKEN:-}" ]; then
+            echo "::error::DOCS_READ_TOKEN secret is missing on xdogtrekking/website."
+            exit 1
+          fi
+          npm run fetch:common-css
+
+      - name: Build static export (no GitHub Pages basePath)
+        env:
+          DOCS_READ_TOKEN: ${{ secrets.DOCS_READ_TOKEN }}
+          DOCS_COMMIT: "695e7e8530f8964818bb25b8701122b489cdd87b"
+          NEXT_PUBLIC_SITE_ORIGIN: https://xdogtrekking-website.web.app
+        run: npm run build
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Ensure Hosting site exists
+        run: |
+          set -euo pipefail
+          npx --yes firebase-tools@14 hosting:sites:create xdogtrekking-website \
+            --project xdogtrekking-799a1 --non-interactive \
+            || true
+
+      - name: Deploy Hosting
+        run: |
+          npx --yes firebase-tools@14 deploy --only hosting \
+            --project xdogtrekking-799a1 --non-interactive

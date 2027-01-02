@@ -28,7 +28,11 @@ Push to `main`, or the hourly catalog refresh (`.github/workflows/refresh-catalo
 
 **Required secret:** `DOCS_READ_TOKEN` — fine-grained PAT with **Contents: Read** on **`xdogtrekking/docs` only**. Without it the Pages build fails on purpose so a site without the shared stylesheet is not published.
 
-Live: https://xdogtrekking.github.io/website/
+Firebase Hosting (storefront site `xdogtrekking-website`, no `/website` basePath): `.github/workflows/deploy-firebase-hosting.yml` on push to `main`, hourly IST, and `workflow_dispatch`. Needs `FIREBASE_SERVICE_ACCOUNT` (same JSON as admin) plus `DOCS_READ_TOKEN`. Does not replace GitHub Pages.
+
+Live Pages: https://xdogtrekking.github.io/website/
+
+Hosting (after first deploy): https://xdogtrekking-website.web.app/
 
 Walk-in sign-up: https://xdogtrekking.github.io/website/forms/new-customer/
 
