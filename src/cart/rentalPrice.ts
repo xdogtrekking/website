@@ -197,17 +197,18 @@ export function quoteCartLine(
 }
 
 /**
- * Docs `3aabc0a` / `features/products.md` security-deposit.
+ * Docs `features/products.md` security-deposit.
  * Catalogue `securityDeposit` is not the charged amount.
- * 0–999 → 0, 1000–2999 → 300, 3000–5999 → 1000, 6000+ → 2000. Inclusive whole rupees.
+ * 0 → 0; 1–2500 → 1000; 2501–4000 → 1500; 4001–5000 → 2000; 5001+ → 3000.
+ * Inclusive whole rupees. Override lines stay out of the table (see chargedSecurityDeposit).
  */
 export function securityFromRentalTotal(rental: number): number {
   const amount = Math.round(rental);
-  if (!Number.isFinite(amount) || amount < 0) return 0;
-  if (amount <= 999) return 0;
-  if (amount <= 2999) return 300;
-  if (amount <= 5999) return 1000;
-  return 2000;
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  if (amount <= 2500) return 1000;
+  if (amount <= 4000) return 1500;
+  if (amount <= 5000) return 2000;
+  return 3000;
 }
 
 /**
