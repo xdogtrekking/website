@@ -24,7 +24,7 @@ Shared design CSS is pinned to docs commit [`5ba2770`](https://github.com/xdogtr
 
 ## Deploy
 
-Push to `main`, or the hourly schedule (`30 * * * *`, :00 IST). Workflow: `.github/workflows/deploy-pages.yml` (checkout/setup-node v5, Node 24, fetch shared CSS, write `public/catalog.json` from published products, upload-pages-artifact v5, deploy-pages v5). A scheduled run checks out the latest `main` at run time, not a stale SHA.
+Push to `main`, or the hourly catalog refresh (`.github/workflows/refresh-catalog.yml`, `0 * * * *` Asia/Kolkata = :00 IST) which `workflow_dispatch`es Pages. Do not put `schedule` on `deploy-pages.yml`: GitHub drops most public-repo cron ticks on that workflow (hours-long gaps, no skip/fail row). Workflow: `.github/workflows/deploy-pages.yml` (checkout/setup-node v5, Node 24, fetch shared CSS, write `public/catalog.json` from published products, upload-pages-artifact v5, deploy-pages v5). A `workflow_dispatch` run checks out the latest `main` at run time, not a stale SHA.
 
 **Required secret:** `DOCS_READ_TOKEN` — fine-grained PAT with **Contents: Read** on **`xdogtrekking/docs` only**. Without it the Pages build fails on purpose so a site without the shared stylesheet is not published.
 

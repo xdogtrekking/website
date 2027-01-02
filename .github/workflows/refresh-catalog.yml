@@ -1,0 +1,28 @@
+# Public-repo `schedule` on the Pages workflow was in GitHub's slow
+# sweep (~4 runs/day, 6–9h gaps, dropped ticks leave no skip/fail).
+# A tiny dispatcher is a new scheduled workflow; it starts Pages via
+# workflow_dispatch (GITHUB_TOKEN may do that in the same repo).
+name: Refresh catalog
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+      timezone: "Asia/Kolkata"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: refresh-catalog
+  cancel-in-progress: false
+
+jobs:
+  dispatch-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch Deploy GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --repo "${GITHUB_REPOSITORY}" --ref main
