@@ -378,17 +378,18 @@ export function CustomerBookingDetail() {
                       </li>
                     );
                   })}
-                  {booking.handover === "home_delivery" && booking.km != null ? (
-                    <li className={styles.breakdownLine}>
-                      <p className={styles.breakdownName}>Delivery & Pickup</p>
-                      <p className={styles.hitMeta}>
-                        {deliveryPickupKmCopy(booking.km, booking.offer === "buy" ? "buy" : "rent")}
-                        {` = ${rupees(
-                          booking.totalPrices.delivery + (booking.offer === "rent" ? booking.totalPrices.pickup : 0),
-                        )}`}
-                      </p>
-                    </li>
-                  ) : null}
+                  <li className={styles.breakdownLine}>
+                    <p className={styles.breakdownName}>Delivery & Pickup</p>
+                    <p className={styles.hitMeta}>
+                      {deliveryPickupKmCopy(
+                        booking.km ?? 0,
+                        booking.offer === "buy" ? "buy" : "rent",
+                      )}
+                      {` = ${rupees(
+                        booking.totalPrices.delivery + (booking.offer === "rent" ? booking.totalPrices.pickup : 0),
+                      )}`}
+                    </p>
+                  </li>
                 </ul>
                 {booking.offer === "rent" ? (
                   <p className={styles.row}>
